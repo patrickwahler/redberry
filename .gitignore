@@ -12,8 +12,8 @@ coverage.out
 backend/internal/webui/dist/*
 !backend/internal/webui/dist/.gitkeep
 
-# Local runtime data
-data/
+# Local runtime data (root folder only, never website/src/data/)
+/data/
 *.db
 *.db-wal
 *.db-shm
