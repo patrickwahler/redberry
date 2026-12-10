@@ -54,13 +54,14 @@ func TestAPIIntegration(t *testing.T) {
 	sum := sha256.Sum256(jarBytes)
 	jarHash := hex.EncodeToString(sum[:])
 
-	paperMock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var paperMock *httptest.Server
+	paperMock = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/v2/projects/paper":
-			_, _ = w.Write([]byte(`{"project_id":"paper","versions":["1.21.4"]}`))
-		case "/v2/projects/paper/versions/1.21.4/builds":
-			fmt.Fprintf(w, `{"project_id":"paper","version":"1.21.4","builds":[{"build":50,"channel":"default","downloads":{"application":{"name":"paper-1.21.4-50.jar","sha256":"%s"}}}]}`, jarHash)
-		case "/v2/projects/paper/versions/1.21.4/builds/50/downloads/paper-1.21.4-50.jar":
+		case "/v3/projects/paper":
+			_, _ = w.Write([]byte(`{"project":{"id":"paper","name":"Paper"},"versions":{"1.21":["1.21.4"]}}`))
+		case "/v3/projects/paper/versions/1.21.4/builds/latest":
+			fmt.Fprintf(w, `{"id":50,"channel":"STABLE","downloads":{"server:default":{"name":"paper-1.21.4-50.jar","checksums":{"sha256":"%s"},"size":%d,"url":"%s/objects/paper-1.21.4-50.jar"}}}`, jarHash, len(jarBytes), paperMock.URL)
+		case "/objects/paper-1.21.4-50.jar":
 			_, _ = w.Write(jarBytes)
 		default:
 			http.NotFound(w, r)

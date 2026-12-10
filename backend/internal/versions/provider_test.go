@@ -117,21 +117,25 @@ func TestPaperMCListResolveAndHashMismatch(t *testing.T) {
 	sum := sha256.Sum256(jarBytes)
 	jarSHA256 := hex.EncodeToString(sum[:])
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/v2/projects/paper":
-			_, _ = w.Write([]byte(`{"project_id":"paper","versions":["1.20.4","1.21.1","1.21.4"]}`))
-		case "/v2/projects/paper/versions/1.21.4/builds":
+		case "/v3/projects/paper":
+			_, _ = w.Write([]byte(`{"project":{"id":"paper","name":"Paper"},"versions":{"1.21":["1.21.4","1.21.1"],"1.20":["1.20.4"]}}`))
+		case "/v3/projects/paper/versions/1.21.4/builds/latest":
 			fmt.Fprintf(w, `{
-				"project_id": "paper",
-				"version": "1.21.4",
-				"builds": [
-					{"build": 100, "channel": "default", "downloads": {"application": {"name": "paper-1.21.4-100.jar", "sha256": "oldhash"}}},
-					{"build": 120, "channel": "default", "downloads": {"application": {"name": "paper-1.21.4-120.jar", "sha256": "%s"}}},
-					{"build": 121, "channel": "experimental", "downloads": {"application": {"name": "paper-1.21.4-121.jar", "sha256": "exphash"}}}
-				]
-			}`, jarSHA256)
-		case "/v2/projects/paper/versions/1.21.4/builds/120/downloads/paper-1.21.4-120.jar":
+				"id": 120,
+				"channel": "STABLE",
+				"downloads": {
+					"server:default": {
+						"name": "paper-1.21.4-120.jar",
+						"checksums": {"sha256": "%s"},
+						"size": %d,
+						"url": "%s/objects/paper-1.21.4-120.jar"
+					}
+				}
+			}`, jarSHA256, len(jarBytes), srv.URL)
+		case "/objects/paper-1.21.4-120.jar":
 			_, _ = w.Write(jarBytes)
 		default:
 			http.NotFound(w, r)

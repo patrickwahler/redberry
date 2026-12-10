@@ -16,6 +16,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -26,7 +28,7 @@ const (
 	EnginePaper   = "paper"
 
 	DefaultMojangBaseURL = "https://piston-meta.mojang.com"
-	DefaultPaperBaseURL  = "https://api.papermc.io"
+	DefaultPaperBaseURL  = "https://fill.papermc.io"
 	DefaultCacheTTL      = 15 * time.Minute
 	DefaultUserAgent     = "RedBerry-MC-Daemon/0.1 (+https://github.com/patrickwahler/redberry)"
 
@@ -426,28 +428,27 @@ func (p *Provider) resolveVanillaDownload(ctx context.Context, version string) (
 	}, nil
 }
 
-// --- PaperMC ---
+// --- PaperMC (Fill v3 API) ---
 
 type paperProject struct {
-	ProjectID string   `json:"project_id"`
-	Versions  []string `json:"versions"`
-	fetched   time.Time
+	Project struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"project"`
+	Versions map[string][]string `json:"versions"`
+	fetched  time.Time
 }
 
-type paperBuildsResponse struct {
-	ProjectID string       `json:"project_id"`
-	Version   string       `json:"version"`
-	Builds    []paperBuild `json:"builds"`
-}
-
-type paperBuild struct {
-	Build     int    `json:"build"`
+type paperFillBuild struct {
+	ID        int    `json:"id"`
 	Channel   string `json:"channel"`
-	Downloads struct {
-		Application *struct {
-			Name   string `json:"name"`
+	Downloads map[string]struct {
+		Name      string `json:"name"`
+		Checksums struct {
 			SHA256 string `json:"sha256"`
-		} `json:"application"`
+		} `json:"checksums"`
+		Size int64  `json:"size"`
+		URL  string `json:"url"`
 	} `json:"downloads"`
 }
 
@@ -460,7 +461,7 @@ func (p *Provider) getPaperProject(ctx context.Context) (*paperProject, error) {
 	}
 	p.mu.RUnlock()
 
-	endpoint := p.paperBaseURL + "/v2/projects/paper"
+	endpoint := p.paperBaseURL + "/v3/projects/paper"
 	var proj paperProject
 	if err := p.fetchJSON(ctx, endpoint, &proj); err != nil {
 		return nil, fmt.Errorf("fetch paper project: %w", err)
@@ -483,19 +484,42 @@ func (p *Provider) listPaperVersions(ctx context.Context) (*VersionList, error) 
 		return nil, err
 	}
 
-	n := len(proj.Versions)
-	out := make([]VersionInfo, 0, n)
-	var latest string
-	if n > 0 {
-		latest = proj.Versions[n-1]
+	seen := make(map[string]struct{})
+	all := make([]string, 0, 64)
+	for _, group := range proj.Versions {
+		for _, v := range group {
+			if _, ok := seen[v]; ok {
+				continue
+			}
+			seen[v] = struct{}{}
+			all = append(all, v)
+		}
 	}
 
-	// PaperMC returns oldest -> newest; reverse so newest versions appear first.
-	for i := n - 1; i >= 0; i-- {
-		v := proj.Versions[i]
+	sort.Slice(all, func(i, j int) bool {
+		return compareMCVersionDesc(all[i], all[j])
+	})
+
+	var latest string
+	for _, v := range all {
+		if !strings.Contains(v, "-") {
+			latest = v
+			break
+		}
+	}
+	if latest == "" && len(all) > 0 {
+		latest = all[0]
+	}
+
+	out := make([]VersionInfo, 0, len(all))
+	for _, v := range all {
+		vType := "release"
+		if strings.Contains(v, "-") {
+			vType = "prerelease"
+		}
 		out = append(out, VersionInfo{
 			ID:     v,
-			Type:   "release",
+			Type:   vType,
 			Latest: v == latest,
 		})
 	}
@@ -508,53 +532,57 @@ func (p *Provider) listPaperVersions(ctx context.Context) (*VersionList, error) 
 	}, nil
 }
 
+func compareMCVersionDesc(a, b string) bool {
+	aBase, aPre, aHasPre := strings.Cut(a, "-")
+	bBase, bPre, bHasPre := strings.Cut(b, "-")
+	aParts := strings.Split(aBase, ".")
+	bParts := strings.Split(bBase, ".")
+	maxLen := len(aParts)
+	if len(bParts) > maxLen {
+		maxLen = len(bParts)
+	}
+	for i := 0; i < maxLen; i++ {
+		var an, bn int
+		if i < len(aParts) {
+			an, _ = strconv.Atoi(aParts[i])
+		}
+		if i < len(bParts) {
+			bn, _ = strconv.Atoi(bParts[i])
+		}
+		if an != bn {
+			return an > bn
+		}
+	}
+	if aHasPre != bHasPre {
+		return !aHasPre // stable release sorts before pre-release/rc
+	}
+	return aPre > bPre
+}
+
 func (p *Provider) resolvePaperDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
-	endpoint := fmt.Sprintf("%s/v2/projects/paper/versions/%s/builds", p.paperBaseURL, url.PathEscape(version))
-	var buildsResp paperBuildsResponse
-	if err := p.fetchJSON(ctx, endpoint, &buildsResp); err != nil {
+	endpoint := fmt.Sprintf("%s/v3/projects/paper/versions/%s/builds/latest", p.paperBaseURL, url.PathEscape(version))
+	var build paperFillBuild
+	if err := p.fetchJSON(ctx, endpoint, &build); err != nil {
 		if errors.Is(err, ErrVersionNotFound) {
 			return nil, fmt.Errorf("%w: paper %q", ErrVersionNotFound, version)
 		}
-		return nil, fmt.Errorf("fetch paper builds for %q: %w", version, err)
+		return nil, fmt.Errorf("fetch paper latest build for %q: %w", version, err)
 	}
 
-	var chosen *paperBuild
-	// Prefer latest "default" (stable) channel build with an application JAR.
-	for i := len(buildsResp.Builds) - 1; i >= 0; i-- {
-		b := buildsResp.Builds[i]
-		if b.Downloads.Application == nil || b.Downloads.Application.Name == "" {
-			continue
-		}
-		if b.Channel == "default" {
-			chosen = &b
-			break
-		}
-		if chosen == nil {
-			bc := b
-			chosen = &bc
-		}
+	dl, ok := build.Downloads["server:default"]
+	if !ok || dl.URL == "" || dl.Name == "" {
+		return nil, fmt.Errorf("%w: no downloadable server JAR for paper %q", ErrVersionNotFound, version)
 	}
-	if chosen == nil {
-		return nil, fmt.Errorf("%w: no downloadable builds for paper %q", ErrVersionNotFound, version)
-	}
-
-	app := chosen.Downloads.Application
-	dlURL := fmt.Sprintf(
-		"%s/v2/projects/paper/versions/%s/builds/%d/downloads/%s",
-		p.paperBaseURL,
-		url.PathEscape(version),
-		chosen.Build,
-		url.PathEscape(app.Name),
-	)
 
 	return &DownloadArtifact{
 		Engine:   EnginePaper,
 		Version:  version,
-		Build:    chosen.Build,
-		URL:      dlURL,
-		Filename: app.Name,
+		Build:    build.ID,
+		URL:      dl.URL,
+		Filename: dl.Name,
 		HashAlgo: "sha256",
-		Hash:     app.SHA256,
+		Hash:     dl.Checksums.SHA256,
+		Size:     dl.Size,
 	}, nil
 }
 

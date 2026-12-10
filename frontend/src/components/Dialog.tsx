@@ -27,6 +27,8 @@ export function Dialog({
 }: DialogProps) {
   const { t } = useI18n();
   const panelRef = useRef<HTMLDialogElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -34,8 +36,13 @@ export function Dialog({
     const previousFocus = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
 
+    const firstField = panel?.querySelector<HTMLElement>(
+      'input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+    );
     const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    if (focusables && focusables.length > 0) {
+    if (firstField) {
+      firstField.focus();
+    } else if (focusables && focusables.length > 0) {
       focusables[0].focus();
     } else {
       panel?.focus();
@@ -44,7 +51,7 @@ export function Dialog({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab' && panel) {
@@ -67,7 +74,7 @@ export function Dialog({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
