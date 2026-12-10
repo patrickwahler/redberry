@@ -34,6 +34,18 @@ if command -v raspi-config >/dev/null 2>&1; then
 	raspi-config --expand-rootfs || true
 fi
 
+# Configure UFW firewall safely on real hardware kernel (avoids chroot netfilter issues during pi-gen)
+if command -v ufw >/dev/null 2>&1; then
+	log "Configuring UFW firewall rules..."
+	ufw default deny incoming || true
+	ufw default allow outgoing || true
+	ufw allow 22/tcp comment 'SSH' || true
+	ufw allow 80/tcp comment 'RedBerry Web UI' || true
+	ufw allow 5353/udp comment 'Avahi mDNS (redberry.local)' || true
+	ufw allow 25565:25600/tcp comment 'Minecraft Server Ports' || true
+	ufw --force enable || true
+fi
+
 # Ensure Avahi mDNS daemon is running so http://redberry.local resolves immediately.
 if command -v systemctl >/dev/null 2>&1; then
 	systemctl enable --now avahi-daemon.service || true

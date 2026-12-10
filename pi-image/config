@@ -1,6 +1,6 @@
 # pi-gen configuration for RedBerry OS (64-bit Raspberry Pi OS Lite / arm64)
 IMG_NAME="redberry"
-RELEASE="bookworm"
+RELEASE="trixie"
 DEPLOY_COMPRESSION="xz"
 COMPRESSION_LEVEL="6"
 

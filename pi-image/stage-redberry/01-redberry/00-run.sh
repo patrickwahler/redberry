@@ -48,16 +48,7 @@ fi
 
 chown -R redberry:redberry /opt/redberry /var/lib/redberry /etc/redberry
 
-# Configure UFW firewall rules
-ufw default deny incoming
-ufw default allow outgoing
-ufw allow 22/tcp comment 'SSH'
-ufw allow 80/tcp comment 'RedBerry Web UI'
-ufw allow 5353/udp comment 'Avahi mDNS (redberry.local)'
-ufw allow 25565:25600/tcp comment 'Minecraft Server Ports'
-ufw --force enable
-
-# Enable services for automatic startup
+# Enable services for automatic startup (UFW firewall rules are applied safely on first boot)
 systemctl enable avahi-daemon.service
 systemctl enable redberry-firstboot.service
 systemctl enable redberry.service
