@@ -449,14 +449,14 @@ export function SettingsView({
           ) : null}
         </section>
 
-        {/* 4. About RedBerry */}
+        {/* 4. About RedBerry & Credits */}
         <section className="card" aria-labelledby="sec-about-heading">
           <h2 id="sec-about-heading">{t('settings.aboutHeading')}</h2>
           <p>{t('settings.aboutBody')}</p>
           <p className="form-hint">{t('settings.aboutLicense')}</p>
           <div className="btn-group">
             <a
-              href="https://github.com/redberry-mc/redberry"
+              href="https://github.com/patrickwahler/redberry"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn--sm"
@@ -464,12 +464,20 @@ export function SettingsView({
               {t('settings.aboutGithub')}
             </a>
             <a
-              href="https://github.com/sponsors/redberry-mc"
+              href="https://bitekenny.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn--ghost btn--sm"
+              className="btn btn--sm"
             >
-              {t('settings.aboutSponsor')}
+              {t('settings.aboutWebsite')}
+            </a>
+            <a
+              href="https://ko-fi.com/bitekenny"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary btn--sm"
+            >
+              {t('settings.aboutKofi')}
             </a>
           </div>
         </section>

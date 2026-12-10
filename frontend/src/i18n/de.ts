@@ -396,11 +396,13 @@ export const de = {
   'settings.updaterLoadError': 'Update-Status konnte nicht abgerufen werden.',
   'settings.updaterApplyError': 'Update konnte nicht installiert werden.',
 
-  'settings.aboutHeading': 'Über RedBerry',
+  'settings.aboutHeading': 'Über RedBerry & Credits',
   'settings.aboutBody':
     'RedBerry ist ein schlanker, barrierefreier Open-Source Minecraft Server Manager speziell für Raspberry Pi und Linux-Server — entwickelt mit Go, SQLite und Preact.',
-  'settings.aboutLicense': 'Lizenz: MIT License · Frei und quelloffen.',
+  'settings.aboutLicense': 'Lizenz: MIT License · Frei und quelloffen · Erstellt von bitekenny.',
   'settings.aboutGithub': 'GitHub-Repository',
+  'settings.aboutWebsite': 'bitekenny.com',
+  'settings.aboutKofi': 'Auf Ko-fi unterstützen',
   'settings.aboutSponsor': 'Projekt freiwillig unterstützen (Sponsor)',
 
   // App Announcements & Errors

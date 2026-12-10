@@ -392,11 +392,13 @@ export const en: Translations = {
   'settings.updaterLoadError': 'Failed to check update status.',
   'settings.updaterApplyError': 'Failed to install update.',
 
-  'settings.aboutHeading': 'About RedBerry',
+  'settings.aboutHeading': 'About RedBerry & Credits',
   'settings.aboutBody':
     'RedBerry is a lightweight, accessible open-source Minecraft server manager built for Raspberry Pi and Linux servers — powered by Go, SQLite, and Preact.',
-  'settings.aboutLicense': 'License: MIT License · Free and open source.',
+  'settings.aboutLicense': 'License: MIT License · Free and open source · Created by bitekenny.',
   'settings.aboutGithub': 'GitHub Repository',
+  'settings.aboutWebsite': 'bitekenny.com',
+  'settings.aboutKofi': 'Support on Ko-fi',
   'settings.aboutSponsor': 'Voluntarily support this project (Sponsor)',
 
   // App Announcements & Errors

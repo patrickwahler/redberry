@@ -24,7 +24,8 @@ export const SITE = {
   contributingUrl: 'https://github.com/patrickwahler/redberry/blob/main/CONTRIBUTING.md',
   licenseUrl: 'https://github.com/patrickwahler/redberry/blob/main/LICENSE',
   sponsorsUrl: 'https://github.com/sponsors/patrickwahler',
-  kofiUrl: 'https://ko-fi.com/redberrymc',
+  kofiUrl: 'https://ko-fi.com/bitekenny',
+  creatorUrl: 'https://bitekenny.com/',
   imagerUrl: 'https://www.raspberrypi.com/software/',
 } as const;
 

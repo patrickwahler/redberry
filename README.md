@@ -12,6 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Raspberry%20Pi-64--bit%20ARM64-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](#minimum--recommended-hardware)
 [![WCAG 2.2 AA](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-116b3a?style=for-the-badge)](#features)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20bitekenny-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/bitekenny)
 
 </div>
 
@@ -130,6 +131,11 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o ../dist/redberry-linux-arm64 .
 
 ---
 
-## License
+## Support & Credits
 
-Released under the [MIT License](./LICENSE).
+Created by **[bitekenny](https://bitekenny.com/)** — 100% free and open source under the [MIT License](./LICENSE).
+
+If RedBerry helps you run your Minecraft server on a Raspberry Pi, consider supporting further development:
+
+[![Support on Ko-fi](https://img.shields.io/badge/Support%20on%20Ko--fi-bitekenny-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/bitekenny)
+[![Website](https://img.shields.io/badge/Website-bitekenny.com-14171f?style=for-the-badge)](https://bitekenny.com/)
