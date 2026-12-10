@@ -1,0 +1,16 @@
+[Unit]
+Description=RedBerry First-Boot Initialization
+Before=redberry.service
+After=local-fs.target
+ConditionPathExists=!/var/lib/redberry/.firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/redberry/firstboot.sh
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=redberry-firstboot
+
+[Install]
+WantedBy=multi-user.target

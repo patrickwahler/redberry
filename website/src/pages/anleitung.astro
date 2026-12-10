@@ -1,0 +1,316 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SponsorSection from '../components/SponsorSection.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Schritt-für-Schritt Anleitung"
+  description="Anfängerfreundliche Anleitung für RedBerry: SD-Karte mit Raspberry Pi Imager flashen, redberry.local öffnen, erste Minecraft-Instanz starten und OTA-Updates nutzen."
+  currentPath="/anleitung"
+>
+  <section class="page-header" aria-labelledby="guide-heading">
+    <div class="container">
+      <span class="badge">Dauer: ca. 5–10 Minuten · Keine Linux-Kenntnisse nötig</span>
+      <h1 id="guide-heading">Schritt-für-Schritt Anleitung</h1>
+      <p class="lead">
+        In sechs klaren Schritten von der leeren microSD-Karte bis zur laufenden Minecraft-Welt auf
+        deinem Raspberry Pi 4 oder Raspberry Pi 5.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-heading">
+    <div class="container container--narrow">
+      <h2 id="steps-heading">Einrichtung in 6 Schritten</h2>
+
+      <ol class="guide-list">
+        <li class="guide-step" id="schritt-1">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">1</span>
+            <h3 class="guide-step-title">RedBerry Image (<code>.img.xz</code>) herunterladen</h3>
+          </div>
+          <p>
+            Lade zuerst die aktuelle RedBerry-Image-Datei <code>{SITE.imageFilename}</code> über
+            unsere <a href="/download">Download-Seite</a> oder direkt bei GitHub Releases herunter.
+          </p>
+          <div class="callout">
+            <span class="callout-title">Tipp: Nicht entpacken!</span>
+            <p>
+              Du musst die <code>.img.xz</code>-Datei <strong>nicht</strong> vorher entpacken. Der
+              Raspberry Pi Imager liest komprimierte <code>.img.xz</code>-Dateien direkt ein.
+            </p>
+          </div>
+          <div class="btn-group">
+            <a class="btn btn--primary btn--sm" href="/download">Zur Download-Seite</a>
+            <a
+              class="btn btn--secondary btn--sm"
+              href={SITE.imagerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Raspberry Pi Imager herunterladen
+            </a>
+          </div>
+        </li>
+
+        <li class="guide-step" id="schritt-2">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">2</span>
+            <h3 class="guide-step-title">SD-Karte mit dem Raspberry Pi Imager flashen</h3>
+          </div>
+          <p>
+            Stecke deine microSD-Karte (mind. 32 GB) in deinen PC oder Mac und starte den offiziellen
+            <strong>Raspberry Pi Imager</strong>. Wähle dein Betriebssystem für die passenden Hinweise:
+          </p>
+
+          <div class="tabs" data-tabs>
+            <div class="tablist" role="tablist" aria-label="Betriebssystem für Raspberry Pi Imager">
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-windows"
+                aria-selected="true"
+                aria-controls="panel-windows"
+                tabindex="0"
+              >
+                Windows
+              </button>
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-macos"
+                aria-selected="false"
+                aria-controls="panel-macos"
+                tabindex="-1"
+              >
+                macOS
+              </button>
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-linux"
+                aria-selected="false"
+                aria-controls="panel-linux"
+                tabindex="-1"
+              >
+                Linux
+              </button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" tabindex="0">
+              <ol class="checklist">
+                <li>Installiere den Raspberry Pi Imager über die heruntergeladene <code>.exe</code>-Datei und starte das Programm.</li>
+                <li>Klicke bei <strong>Raspberry Pi Gerät</strong> auf <em>Raspberry Pi 5</em> oder <em>Raspberry Pi 4</em>.</li>
+                <li>Klicke auf <strong>Betriebssystem wählen</strong>, scrolle ganz nach unten und wähle <strong>Eigenes Image verwenden</strong>.</li>
+                <li>Wähle die heruntergeladene Datei <code>{SITE.imageFilename}</code> aus deinem Downloads-Ordner.</li>
+                <li>Klicke auf <strong>SD-Karte wählen</strong> und wähle deine microSD-Karte (alle bisherigen Daten auf der Karte werden überschrieben).</li>
+                <li>Klicke auf <strong>Weiter</strong>. Bei der Frage nach „OS-Anpassungen anwenden“ wähle <strong>Nein</strong> — RedBerry bringt bereits alles fertig konfiguriert mit.</li>
+                <li>Warte, bis der Schreib- und Prüfvorgang abgeschlossen ist, und entnimm die Karte sicher.</li>
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-macos" aria-labelledby="tab-macos" tabindex="0" hidden>
+              <ol class="checklist">
+                <li>Öffne die <code>.dmg</code>-Datei des Raspberry Pi Imagers, ziehe die App in <em>Programme</em> und starte sie.</li>
+                <li>Wähle dein Raspberry Pi Modell (Pi 5 oder Pi 4).</li>
+                <li>Klicke auf <strong>Betriebssystem wählen</strong> → ganz unten <strong>Eigenes Image verwenden</strong> und wähle <code>{SITE.imageFilename}</code>.</li>
+                <li>Wähle unter <strong>SD-Karte wählen</strong> deine microSD-Karte aus.</li>
+                <li>Klicke auf <strong>Weiter</strong> und bestätige mit <strong>Nein</strong> bei den OS-Anpassungen (kein manuelles SSH nötig).</li>
+                <li>Gib bei Bedarf dein macOS-Admin-Passwort ein, damit der Imager die SD-Karte beschreiben darf.</li>
+                <li>Sobald „Schreiben erfolgreich“ erscheint, wirft macOS die Karte automatisch aus.</li>
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" tabindex="0" hidden>
+              <ol class="checklist">
+                <li>Installiere den Imager über deine Paketverwaltung (z. B. <code>sudo apt install rpi-imager</code> oder Flatpak) und starte <code>rpi-imager</code>.</li>
+                <li>Wähle dein Raspberry Pi Modell (Pi 5 oder Pi 4).</li>
+                <li>Wähle <strong>Betriebssystem wählen</strong> → <strong>Eigenes Image verwenden</strong> → <code>{SITE.imageFilename}</code>.</li>
+                <li>Wähle deine microSD-Karte unter <strong>SD-Karte wählen</strong>.</li>
+                <li>Klicke auf <strong>Weiter</strong> und wähle bei OS-Anpassungen <strong>Nein</strong> — RedBerry konfiguriert Netzwerk, mDNS und Dienste vollautomatisch.</li>
+                <li>Warte auf den Abschluss der Verifizierung und entnimm die microSD-Karte.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="callout callout--success">
+            <span class="callout-title">Kein manuelles SSH nötig</span>
+            <p>
+              Du musst im Raspberry Pi Imager weder SSH aktivieren noch Benutzer anlegen. RedBerry
+              startet direkt als eigenständige Server-Appliance mit fertiger Web-Oberfläche.
+            </p>
+          </div>
+        </li>
+
+        <li class="guide-step" id="schritt-3">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">3</span>
+            <h3 class="guide-step-title">SD-Karte einlegen, anschließen &amp; 1–2 Minuten warten</h3>
+          </div>
+          <ol class="checklist">
+            <li>Stecke die geflashte microSD-Karte in den Kartenslot deines Raspberry Pi.</li>
+            <li>Verbinde deinen Raspberry Pi per <strong>Ethernet-Kabel</strong> mit deinem Router oder Switch.</li>
+            <li>Schließe zuletzt das offizielle <strong>USB-C Netzteil</strong> an. Der Pi startet automatisch.</li>
+            <li>
+              Warte beim allerersten Start etwa <strong>1 bis 2 Minuten</strong>: RedBerry erweitert
+              einmalig das Dateisystem auf die volle Größe deiner SD-Karte und startet den Dienst.
+            </li>
+          </ol>
+        </li>
+
+        <li class="guide-step" id="schritt-4">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">4</span>
+            <h3 class="guide-step-title">Web-Oberfläche unter <code>http://redberry.local</code> öffnen</h3>
+          </div>
+          <p>
+            Öffne auf einem PC, Smartphone oder Tablet im selben Heimnetz deinen Browser und gib
+            folgende Adresse ein:
+          </p>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span>Browser-Adresse im Heimnetz</span>
+              <button type="button" class="copy-btn" data-copy-target="url-redberry">Kopieren</button>
+            </div>
+            <pre><code id="url-redberry">http://redberry.local</code></pre>
+          </div>
+          <p>
+            Damit der Einstieg so einfach wie möglich ist, startet RedBerry im Heimnetz zunächst
+            <strong>ohne Passwort-Abfrage</strong>. Du landest sofort auf dem Dashboard.
+          </p>
+          <div class="callout callout--neutral">
+            <span class="callout-title">Falls <code>redberry.local</code> nicht lädt</span>
+            <p>
+              Schau in der Weboberfläche deines Routers (z. B. FRITZ!Box unter <em>Heimnetz → Netzwerk</em>)
+              nach dem Gerät <code>redberry</code> und gib stattdessen dessen IP-Adresse im Browser
+              ein — zum Beispiel <code>http://192.168.178.42</code>.
+            </p>
+          </div>
+        </li>
+
+        <li class="guide-step" id="schritt-5">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">5</span>
+            <h3 class="guide-step-title">Erste Minecraft-Instanz anlegen, starten &amp; verbinden</h3>
+          </div>
+          <ol class="checklist">
+            <li>Klicke im RedBerry Dashboard auf <strong>Neue Instanz erstellen</strong>.</li>
+            <li>Vergib einen Namen (z. B. <em>Survival-Welt</em>) und wähle <strong>PaperMC</strong> (empfohlen für beste Pi-Performance) oder <strong>Vanilla</strong>.</li>
+            <li>Wähle die gewünschte Minecraft-Version und das RAM-Limit (der RAM-Guard schlägt automatisch einen sicheren Wert vor).</li>
+            <li>Bestätige die <strong>Mojang Minecraft EULA</strong> per Häkchen und klicke auf <strong>Erstellen</strong>.</li>
+            <li>Klicke auf <strong>Starten</strong> — RedBerry lädt die Server-JAR herunter und generiert deine Welt (dauert beim ersten Mal 1–3 Minuten).</li>
+            <li>
+              Öffne Minecraft Java Edition → <strong>Mehrspieler → Server hinzufügen</strong> und
+              trage als Serveradresse <code>redberry.local:25565</code> (oder <code>DEINE-IP:25565</code>) ein.
+            </li>
+          </ol>
+        </li>
+
+        <li class="guide-step" id="schritt-6">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">6</span>
+            <h3 class="guide-step-title">Optional: Passwort schützen &amp; 1-Klick OTA-Updates</h3>
+          </div>
+          <p>
+            Sobald dein Server läuft, kannst du zwei praktische Sicherheits- und Komfortfunktionen
+            direkt im Browser nutzen:
+          </p>
+          <ul class="checklist">
+            <li>
+              <strong>Admin-Passwort aktivieren:</strong> Unter <em>System → Sicherheit</em> kannst
+              du jederzeit einen Benutzernamen und ein Passwort (sicher gespeichert mit Argon2id)
+              festlegen, wenn weitere Personen im Netzwerk keinen Zugriff auf die Verwaltung haben sollen.
+            </li>
+            <li>
+              <strong>1-Klick OTA-Updates:</strong> Unter <em>System → Updates</em> prüft RedBerry
+              auf neue Releases und aktualisiert sich per Klick automatisch. Deine Welten, Backups
+              und Einstellungen liegen strikt getrennt in <code>/var/lib/redberry</code>, während
+              die Anwendung in <code>/opt/redberry</code> ausgetauscht wird — inklusive automatischem
+              Rollback bei einem Fehler.
+            </li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="faq" aria-labelledby="faq-heading">
+    <div class="container container--narrow">
+      <div class="section-header">
+        <h2 id="faq-heading">Häufige Fragen (FAQ)</h2>
+        <p>Antworten zu Updates, Netzwerk, mehreren Instanzen und Spielen mit Freunden.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Bleiben meine Minecraft-Welten bei einem 1-Klick-Update wirklich erhalten?</summary>
+          <div class="faq-content">
+            <p>
+              Ja. RedBerry trennt Programmdateien (<code>/opt/redberry</code>) strikt von deinen
+              Daten (<code>/var/lib/redberry</code>). Beim OTA-Update werden laufende Instanzen
+              sauber gespeichert, das Binary atomar ausgetauscht und ein Healthcheck ausgeführt.
+              Schlägt der Check fehl, stellt RedBerry automatisch die vorherige Version wieder her.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Wie finde ich die IP-Adresse, wenn <code>redberry.local</code> nicht funktioniert?</summary>
+          <div class="faq-content">
+            <p>
+              Manche Router oder ältere Windows-Konfigurationen lösen mDNS (<code>.local</code>)
+              nicht automatisch auf. Öffne einfach die Oberfläche deines Routers (z. B.
+              <code>fritz.box</code> oder <code>192.168.1.1</code>) und suche in der Geräteliste
+              nach dem Hostnamen <code>redberry</code>. Die dort angezeigte IPv4-Adresse kannst du
+              direkt im Browser und in Minecraft verwenden.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kann ich mehrere Minecraft-Server gleichzeitig laufen lassen?</summary>
+          <div class="faq-content">
+            <p>
+              Ja! Jede Instanz erhält einen eigenen Port (z. B. <code>25565</code>,
+              <code>25566</code>, <code>25567</code>). Der integrierte RAM-Guard prüft vor jedem
+              Start, ob genügend freier Arbeitsspeicher plus System-Reserve vorhanden ist, damit
+              dein Raspberry Pi stabil bleibt.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Wie können Freunde außerhalb meines Heimnetzes mitspielen?</summary>
+          <div class="faq-content">
+            <p>
+              Standardmäßig ist RedBerry nur in deinem lokalen Netzwerk erreichbar. Wenn Freunde über
+              das Internet mitspielen sollen, hast du zwei Optionen: eine Portfreigabe (TCP Port
+              <code>25565</code>) im Router auf die IP deines Raspberry Pi — oder besonders sicher
+              ein VPN-Tunnel wie WireGuard (z. B. direkt über eine FRITZ!Box). Gib niemals den
+              Admin-Port <code>80</code> ungeschützt ins Internet frei.
+            </p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kann ich RedBerry auch über WLAN statt Ethernet nutzen?</summary>
+          <div class="faq-content">
+            <p>
+              Für einen Minecraft-Server empfehlen wir klar ein Ethernet-Kabel für stabilen Ping
+              ohne Paketverlust. Möchtest du dennoch WLAN nutzen, kannst du im Raspberry Pi Imager
+              vor dem Schreiben unter den OS-Anpassungen ausschließlich die WLAN-Zugangsdaten
+              hinterlegen.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection />
+  <script src="../scripts/tabs.ts"></script>
+</BaseLayout>

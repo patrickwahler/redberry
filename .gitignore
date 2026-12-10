@@ -1,0 +1,35 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.astro/
+*.exe
+*.out
+*.test
+coverage.out
+
+# Backend embedded frontend placeholder (built artifacts)
+backend/internal/webui/dist/*
+!backend/internal/webui/dist/.gitkeep
+
+# Local runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Pi Image build artifacts
+pi-image/work/
+pi-image/deploy/
+pi-image/stage-redberry/01-redberry/files/redberry
+*.img
+*.img.xz
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.local

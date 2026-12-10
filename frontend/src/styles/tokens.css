@@ -1,0 +1,113 @@
+/* RedBerry Design Tokens — WCAG 2.2 AA verified in Light & Dark Mode */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf0f5;
+  --bg-inset: #e2e6ee;
+  --bg-console: #14171f;
+
+  /* Text (all >= 4.5:1 on surfaces) */
+  --text-primary: #14171f;
+  --text-secondary: #3f4656;
+  --text-muted: #565e71;
+  --text-on-accent: #ffffff;
+  --text-console: #e6eaf2;
+  --text-console-muted: #98a2b8;
+
+  /* Borders (>= 3:1 for interactive inputs/controls) */
+  --border-subtle: #d2d7e2;
+  --border-strong: #727b90;
+
+  /* Brand Accent (RedBerry Crimson) */
+  --accent: #b8143a;
+  --accent-btn-bg: #b8143a;
+  --accent-btn-hover: #960f2e;
+  --accent-soft: #fce8ed;
+  --accent-soft-text: #9a1030;
+
+  /* Semantic Statuses */
+  --status-ok: #116b3a;
+  --status-ok-bg: #e5f6ec;
+  --status-warn: #804400;
+  --status-warn-bg: #fef3dc;
+  --status-error: #b41825;
+  --status-error-bg: #fde9eb;
+  --status-info: #135096;
+  --status-info-bg: #e7f1fd;
+
+  /* Focus */
+  --focus-ring: #b8143a;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(20, 23, 31, 0.06);
+  --shadow-md: 0 6px 20px rgba(20, 23, 31, 0.1);
+  --shadow-lg: 0 16px 40px rgba(20, 23, 31, 0.22);
+  --backdrop-bg: rgba(15, 17, 23, 0.56);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 9999px;
+
+  --sidebar-width: 16rem;
+  --header-height: 3.75rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-page: #0e1117;
+  --bg-surface: #161b24;
+  --bg-subtle: #1e2431;
+  --bg-inset: #272e3e;
+  --bg-console: #0b0d12;
+
+  /* Text */
+  --text-primary: #f2f4f8;
+  --text-secondary: #c4cad8;
+  --text-muted: #9aa3b8;
+  --text-on-accent: #ffffff;
+  --text-console: #e8ecf4;
+  --text-console-muted: #9aa3b8;
+
+  /* Borders */
+  --border-subtle: #2d3547;
+  --border-strong: #7b859e;
+
+  /* Brand Accent */
+  --accent: #f45b7c;
+  --accent-btn-bg: #c41840;
+  --accent-btn-hover: #da204b;
+  --accent-soft: #381722;
+  --accent-soft-text: #ff9cb2;
+
+  /* Semantic Statuses */
+  --status-ok: #5be095;
+  --status-ok-bg: #132d20;
+  --status-warn: #facc15;
+  --status-warn-bg: #33260d;
+  --status-error: #fb7185;
+  --status-error-bg: #3a161e;
+  --status-info: #7ab8ff;
+  --status-info-bg: #142740;
+
+  /* Focus */
+  --focus-ring: #ff7090;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
+  --backdrop-bg: rgba(5, 7, 11, 0.72);
+}

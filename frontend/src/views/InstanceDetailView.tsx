@@ -1,0 +1,222 @@
+import { useRef, useState } from 'preact/hooks';
+import { ArrowLeftIcon, PlayIcon, RefreshIcon, StopIcon } from '../components/Icons';
+import type { InstanceView } from '../types/api';
+import { engineLabel, getHostDisplay, statusLabel } from '../utils/format';
+import { BackupsTab } from './tabs/BackupsTab';
+import { ConsoleTab } from './tabs/ConsoleTab';
+import { ListsTab } from './tabs/ListsTab';
+import { OptionsTab } from './tabs/OptionsTab';
+import { PropertiesTab } from './tabs/PropertiesTab';
+
+interface InstanceDetailViewProps {
+  instance: InstanceView | undefined;
+  busy: boolean;
+  onBack: () => void;
+  onStart: (inst: InstanceView) => void;
+  onStop: (inst: InstanceView) => void;
+  onRestart: (inst: InstanceView) => void;
+  onUpdated: (inst: InstanceView) => void;
+  onDeleted: () => void;
+  onAnnounce: (msg: string) => void;
+}
+
+const TABS = [
+  { id: 'console', label: 'Konsole & Status' },
+  { id: 'properties', label: 'Server-Einstellungen' },
+  { id: 'lists', label: 'Spieler & Listen' },
+  { id: 'backups', label: 'Backups' },
+  { id: 'options', label: 'Instanz-Optionen' },
+] as const;
+
+export function InstanceDetailView({
+  instance,
+  busy,
+  onBack,
+  onStart,
+  onStop,
+  onRestart,
+  onUpdated,
+  onDeleted,
+  onAnnounce,
+}: InstanceDetailViewProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  if (!instance) {
+    return (
+      <section className="empty-state">
+        <h1>Instanz nicht gefunden</h1>
+        <p className="empty-state__desc">
+          Die angeforderte Minecraft-Instanz existiert nicht oder wurde gelöscht.
+        </p>
+        <button type="button" className="btn btn--primary" onClick={onBack}>
+          <ArrowLeftIcon />
+          <span>Zurück zum Dashboard</span>
+        </button>
+      </section>
+    );
+  }
+
+  const st = instance.runtime.status;
+  const isRunning = st === 'running';
+  const isTransitioning =
+    busy || st === 'starting' || st === 'stopping' || st === 'downloading';
+
+  const handleTabKeyDown = (e: KeyboardEvent, idx: number) => {
+    let nextIdx = idx;
+    if (e.key === 'ArrowRight') {
+      nextIdx = (idx + 1) % TABS.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIdx = (idx - 1 + TABS.length) % TABS.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = TABS.length - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    setActiveIndex(nextIdx);
+    tabRefs.current[nextIdx]?.focus();
+  };
+
+  return (
+    <>
+      <div>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>
+          <ArrowLeftIcon />
+          <span>Zurück zum Dashboard</span>
+        </button>
+      </div>
+
+      <div className="page-header">
+        <div className="page-header__title-group">
+          <div className="inline-row">
+            <h1>{instance.name}</h1>
+            <span className={`badge badge--${st}`}>
+              {statusLabel(st, instance.runtime.download_progress)}
+            </span>
+          </div>
+          <p className="page-subtitle">
+            {engineLabel(instance.engine)} {instance.mc_version} ·{' '}
+            <span className="mono">
+              {getHostDisplay()}:{instance.port}
+            </span>{' '}
+            · ID: <span className="mono">{instance.id}</span>
+          </p>
+        </div>
+
+        <div className="btn-group">
+          {!isRunning ? (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => onStart(instance)}
+              disabled={isTransitioning}
+            >
+              <PlayIcon />
+              <span>Starten</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn--danger"
+                onClick={() => onStop(instance)}
+                disabled={isTransitioning}
+              >
+                <StopIcon />
+                <span>Stoppen</span>
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onRestart(instance)}
+                disabled={isTransitioning}
+              >
+                <RefreshIcon />
+                <span>Neustarten</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <section aria-label="Instanzverwaltung">
+        <div role="tablist" aria-label="Instanzbereiche" className="tabs-bar">
+          {TABS.map((tab, idx) => (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-selected={activeIndex === idx}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={activeIndex === idx ? 0 : -1}
+              className="tab-btn"
+              onClick={() => setActiveIndex(idx)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-console"
+          aria-labelledby="tab-console"
+          hidden={activeIndex !== 0}
+        >
+          {activeIndex === 0 && <ConsoleTab instance={instance} />}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-properties"
+          aria-labelledby="tab-properties"
+          hidden={activeIndex !== 1}
+        >
+          {activeIndex === 1 && <PropertiesTab instance={instance} onAnnounce={onAnnounce} />}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-lists"
+          aria-labelledby="tab-lists"
+          hidden={activeIndex !== 2}
+        >
+          {activeIndex === 2 && <ListsTab instance={instance} onAnnounce={onAnnounce} />}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-backups"
+          aria-labelledby="tab-backups"
+          hidden={activeIndex !== 3}
+        >
+          {activeIndex === 3 && <BackupsTab instance={instance} onAnnounce={onAnnounce} />}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-options"
+          aria-labelledby="tab-options"
+          hidden={activeIndex !== 4}
+        >
+          {activeIndex === 4 && (
+            <OptionsTab
+              instance={instance}
+              onUpdated={onUpdated}
+              onDeleted={onDeleted}
+              onAnnounce={onAnnounce}
+            />
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

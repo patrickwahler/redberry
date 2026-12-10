@@ -1,0 +1,178 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import { NAV_ITEMS, SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath: string;
+}
+
+const { title, description, currentPath } = Astro.props;
+const fullTitle = currentPath === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Direkt zum Hauptinhalt springen</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/" aria-label="RedBerry Startseite">
+          <img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32" />
+          <span>{SITE.name}</span>
+        </a>
+
+        <nav class="site-nav" id="primary-navigation" aria-label="Hauptnavigation" data-site-nav data-open="false">
+          <ul class="nav-list">
+            {
+              NAV_ITEMS.map((item) => {
+                const isCurrent =
+                  item.href === '/'
+                    ? currentPath === '/'
+                    : currentPath === item.href || currentPath === `${item.href}/`;
+                return (
+                  <li>
+                    <a
+                      class="nav-link"
+                      href={item.href}
+                      aria-current={isCurrent ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })
+            }
+            <li>
+              <a
+                class="nav-link"
+                href={SITE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Zu dunklem Design wechseln"
+          >
+            <svg
+              class="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span data-theme-label>Dunkel</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-toggle"
+            data-nav-toggle
+            aria-expanded="false"
+            aria-controls="primary-navigation"
+          >
+            Menü
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <div class="sr-only" role="status" aria-live="polite" data-copy-status></div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-heading">{SITE.name} — Open-Source Minecraft OS</p>
+            <p>
+              Kostenlose, ressourcenschonende Minecraft-Server-Software für den Raspberry Pi 4 &amp; 5.
+              Veröffentlicht unter der <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">MIT-Lizenz</a>.
+            </p>
+          </div>
+
+          <div>
+            <h2 class="footer-heading">Dokumentation</h2>
+            <ul class="footer-links">
+              <li><a href="/">Startseite</a></li>
+              <li><a href="/anleitung">Schritt-für-Schritt Anleitung</a></li>
+              <li><a href="/hardware">Hardware-Checkliste</a></li>
+              <li><a href="/download">Image herunterladen</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="footer-heading">Open Source &amp; Community</h2>
+            <ul class="footer-links">
+              <li>
+                <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+                  GitHub Repository
+                </a>
+              </li>
+              <li>
+                <a href={SITE.contributingUrl} target="_blank" rel="noopener noreferrer">
+                  Mitwirken (Contributing)
+                </a>
+              </li>
+              <li>
+                <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">
+                  Releases &amp; Changelog
+                </a>
+              </li>
+              <li>
+                <a href={SITE.sponsorsUrl} target="_blank" rel="noopener noreferrer">
+                  Projekt freiwillig unterstützen
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>RedBerry ist 100 % Open Source (MIT-Lizenz) — keine Abos, keine Paywalls.</span>
+          <span>Minecraft ist eine Marke von Mojang AB. Nicht offiziell mit Mojang oder Raspberry Pi verbunden.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../scripts/theme.ts"></script>
+    <script src="../scripts/nav.ts"></script>
+  </body>
+</html>

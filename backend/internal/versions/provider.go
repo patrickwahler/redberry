@@ -1,0 +1,587 @@
+package versions
+
+import (
+	"context"
+	"crypto/sha1"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"hash"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	EngineVanilla = "vanilla"
+	EnginePaper   = "paper"
+
+	DefaultMojangBaseURL = "https://piston-meta.mojang.com"
+	DefaultPaperBaseURL  = "https://api.papermc.io"
+	DefaultCacheTTL      = 15 * time.Minute
+	DefaultUserAgent     = "RedBerry-MC-Daemon/0.1 (+https://github.com/patrickwahler/redberry)"
+
+	maxMetadataBytes = 10 * 1024 * 1024 // 10 MiB safety cap for JSON metadata
+)
+
+var (
+	// ErrInvalidEngine indicates an unsupported Minecraft server engine.
+	ErrInvalidEngine = errors.New("invalid engine: must be 'vanilla' or 'paper'")
+	// ErrVersionNotFound indicates the requested Minecraft version does not exist.
+	ErrVersionNotFound = errors.New("version not found")
+	// ErrHashMismatch indicates the downloaded artifact failed integrity verification.
+	ErrHashMismatch = errors.New("downloaded file hash mismatch")
+
+	validVersionRe = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+)
+
+// VersionInfo describes a single Minecraft version available for an engine.
+type VersionInfo struct {
+	ID          string     `json:"id"`
+	Type        string     `json:"type"`
+	ReleaseTime *time.Time `json:"release_time,omitempty"`
+	Latest      bool       `json:"latest"`
+}
+
+// VersionList is returned by ListVersions.
+type VersionList struct {
+	Engine    string        `json:"engine"`
+	Latest    string        `json:"latest"`
+	Versions  []VersionInfo `json:"versions"`
+	FetchedAt time.Time     `json:"fetched_at"`
+}
+
+// DownloadArtifact contains the verified download metadata for a server JAR.
+type DownloadArtifact struct {
+	Engine   string `json:"engine"`
+	Version  string `json:"version"`
+	Build    int    `json:"build,omitempty"`
+	URL      string `json:"url"`
+	Filename string `json:"filename"`
+	HashAlgo string `json:"hash_algo"`
+	Hash     string `json:"hash"`
+	Size     int64  `json:"size,omitempty"`
+}
+
+// ProgressFunc is called periodically during DownloadFile with bytes written and total bytes (-1 if unknown).
+type ProgressFunc func(downloaded int64, total int64)
+
+// Options configures a Provider instance.
+type Options struct {
+	MojangBaseURL string
+	PaperBaseURL  string
+	CacheTTL      time.Duration
+	HTTPClient    *http.Client
+	DownloadClient *http.Client
+	UserAgent     string
+}
+
+type cacheEntry[T any] struct {
+	value     T
+	expiresAt time.Time
+}
+
+// Provider fetches and caches version lists and server JAR download metadata
+// from Mojang and PaperMC APIs.
+type Provider struct {
+	mojangBaseURL  string
+	paperBaseURL   string
+	cacheTTL       time.Duration
+	httpClient     *http.Client
+	downloadClient *http.Client
+	userAgent      string
+
+	mu            sync.RWMutex
+	mojangCache   *cacheEntry[*mojangManifest]
+	paperCache    *cacheEntry[*paperProject]
+	artifactCache map[string]cacheEntry[*DownloadArtifact]
+}
+
+// NewProvider creates a Provider with sensible production defaults.
+func NewProvider(opts ...Options) *Provider {
+	var o Options
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	if o.MojangBaseURL == "" {
+		o.MojangBaseURL = DefaultMojangBaseURL
+	}
+	if o.PaperBaseURL == "" {
+		o.PaperBaseURL = DefaultPaperBaseURL
+	}
+	if o.CacheTTL <= 0 {
+		o.CacheTTL = DefaultCacheTTL
+	}
+	if o.HTTPClient == nil {
+		o.HTTPClient = &http.Client{Timeout: 15 * time.Second}
+	}
+	if o.DownloadClient == nil {
+		o.DownloadClient = &http.Client{Timeout: 10 * time.Minute}
+	}
+	if o.UserAgent == "" {
+		o.UserAgent = DefaultUserAgent
+	}
+
+	return &Provider{
+		mojangBaseURL:  strings.TrimRight(o.MojangBaseURL, "/"),
+		paperBaseURL:   strings.TrimRight(o.PaperBaseURL, "/"),
+		cacheTTL:       o.CacheTTL,
+		httpClient:     o.HTTPClient,
+		downloadClient: o.DownloadClient,
+		userAgent:      o.UserAgent,
+		artifactCache:  make(map[string]cacheEntry[*DownloadArtifact]),
+	}
+}
+
+// ListVersions returns available Minecraft versions for the given engine.
+func (p *Provider) ListVersions(ctx context.Context, engine string, includeSnapshots bool) (*VersionList, error) {
+	switch strings.ToLower(strings.TrimSpace(engine)) {
+	case EngineVanilla:
+		return p.listVanillaVersions(ctx, includeSnapshots)
+	case EnginePaper:
+		return p.listPaperVersions(ctx)
+	default:
+		return nil, ErrInvalidEngine
+	}
+}
+
+// ResolveDownload resolves the server JAR URL and expected cryptographic hash for an engine and version.
+func (p *Provider) ResolveDownload(ctx context.Context, engine, version string) (*DownloadArtifact, error) {
+	eng := strings.ToLower(strings.TrimSpace(engine))
+	ver := strings.TrimSpace(version)
+	if !validVersionRe.MatchString(ver) {
+		return nil, fmt.Errorf("%w: invalid version format %q", ErrVersionNotFound, version)
+	}
+
+	cacheKey := eng + ":" + ver
+	p.mu.RLock()
+	if entry, ok := p.artifactCache[cacheKey]; ok && time.Now().Before(entry.expiresAt) {
+		cp := *entry.value
+		p.mu.RUnlock()
+		return &cp, nil
+	}
+	p.mu.RUnlock()
+
+	var (
+		art *DownloadArtifact
+		err error
+	)
+	switch eng {
+	case EngineVanilla:
+		art, err = p.resolveVanillaDownload(ctx, ver)
+	case EnginePaper:
+		art, err = p.resolvePaperDownload(ctx, ver)
+	default:
+		return nil, ErrInvalidEngine
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	p.mu.Lock()
+	p.artifactCache[cacheKey] = cacheEntry[*DownloadArtifact]{
+		value:     art,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	cp := *art
+	return &cp, nil
+}
+
+// DownloadFile streams the artifact to destPath, reporting progress via onProgress,
+// and verifies the SHA1 or SHA256 digest before atomically committing the file.
+func (p *Provider) DownloadFile(ctx context.Context, artifact *DownloadArtifact, destPath string, onProgress ProgressFunc) error {
+	if artifact == nil || artifact.URL == "" {
+		return fmt.Errorf("download artifact URL is required")
+	}
+	parsedURL, err := url.Parse(artifact.URL)
+	if err != nil || (parsedURL.Scheme != "https" && parsedURL.Scheme != "http") {
+		return fmt.Errorf("invalid download URL %q", artifact.URL)
+	}
+
+	var hasher hash.Hash
+	switch strings.ToLower(artifact.HashAlgo) {
+	case "sha256":
+		hasher = sha256.New()
+	case "sha1":
+		hasher = sha1.New()
+	default:
+		return fmt.Errorf("unsupported hash algorithm %q", artifact.HashAlgo)
+	}
+	expectedHash := strings.ToLower(strings.TrimSpace(artifact.Hash))
+	if expectedHash == "" {
+		return fmt.Errorf("artifact hash is required for verification")
+	}
+
+	destDir := filepath.Dir(destPath)
+	if err := os.MkdirAll(destDir, 0o750); err != nil {
+		return fmt.Errorf("create destination directory: %w", err)
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, artifact.URL, nil)
+	if err != nil {
+		return fmt.Errorf("build download request: %w", err)
+	}
+	req.Header.Set("User-Agent", p.userAgent)
+
+	resp, err := p.downloadClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("download %s: %w", artifact.URL, err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("download %s: unexpected HTTP %d", artifact.URL, resp.StatusCode)
+	}
+
+	tmpFile, err := os.CreateTemp(destDir, ".redberry-dl-*.tmp")
+	if err != nil {
+		return fmt.Errorf("create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	cleanup := true
+	defer func() {
+		_ = tmpFile.Close()
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+
+	total := resp.ContentLength
+	if total <= 0 && artifact.Size > 0 {
+		total = artifact.Size
+	}
+
+	writer := io.MultiWriter(tmpFile, hasher)
+	buf := make([]byte, 32*1024)
+	var downloaded int64
+
+	for {
+		n, readErr := resp.Body.Read(buf)
+		if n > 0 {
+			if _, wErr := writer.Write(buf[:n]); wErr != nil {
+				return fmt.Errorf("write download: %w", wErr)
+			}
+			downloaded += int64(n)
+			if onProgress != nil {
+				onProgress(downloaded, total)
+			}
+		}
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			return fmt.Errorf("read download stream: %w", readErr)
+		}
+	}
+
+	actualHash := hex.EncodeToString(hasher.Sum(nil))
+	if subtle.ConstantTimeCompare([]byte(actualHash), []byte(expectedHash)) != 1 {
+		return fmt.Errorf("%w: expected %s (%s), got %s", ErrHashMismatch, expectedHash, artifact.HashAlgo, actualHash)
+	}
+
+	if err := tmpFile.Sync(); err != nil {
+		return fmt.Errorf("sync downloaded file: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("close downloaded file: %w", err)
+	}
+	if err := os.Chmod(tmpPath, 0o640); err != nil {
+		return fmt.Errorf("chmod downloaded file: %w", err)
+	}
+	if err := os.Rename(tmpPath, destPath); err != nil {
+		return fmt.Errorf("commit downloaded file: %w", err)
+	}
+
+	cleanup = false
+	return nil
+}
+
+// --- Mojang Vanilla ---
+
+type mojangManifest struct {
+	Latest struct {
+		Release  string `json:"release"`
+		Snapshot string `json:"snapshot"`
+	} `json:"latest"`
+	Versions []mojangVersionEntry `json:"versions"`
+	fetched  time.Time
+}
+
+type mojangVersionEntry struct {
+	ID          string    `json:"id"`
+	Type        string    `json:"type"`
+	URL         string    `json:"url"`
+	ReleaseTime time.Time `json:"releaseTime"`
+}
+
+type mojangVersionDetail struct {
+	ID        string `json:"id"`
+	Downloads struct {
+		Server *struct {
+			SHA1 string `json:"sha1"`
+			Size int64  `json:"size"`
+			URL  string `json:"url"`
+		} `json:"server"`
+	} `json:"downloads"`
+}
+
+func (p *Provider) getMojangManifest(ctx context.Context) (*mojangManifest, error) {
+	p.mu.RLock()
+	if p.mojangCache != nil && time.Now().Before(p.mojangCache.expiresAt) {
+		val := p.mojangCache.value
+		p.mu.RUnlock()
+		return val, nil
+	}
+	p.mu.RUnlock()
+
+	endpoint := p.mojangBaseURL + "/mc/game/version_manifest_v2.json"
+	var manifest mojangManifest
+	if err := p.fetchJSON(ctx, endpoint, &manifest); err != nil {
+		return nil, fmt.Errorf("fetch mojang manifest: %w", err)
+	}
+	manifest.fetched = time.Now().UTC()
+
+	p.mu.Lock()
+	p.mojangCache = &cacheEntry[*mojangManifest]{
+		value:     &manifest,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	return &manifest, nil
+}
+
+func (p *Provider) listVanillaVersions(ctx context.Context, includeSnapshots bool) (*VersionList, error) {
+	manifest, err := p.getMojangManifest(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]VersionInfo, 0, len(manifest.Versions))
+	for _, v := range manifest.Versions {
+		if v.Type != "release" && !(includeSnapshots && v.Type == "snapshot") {
+			continue
+		}
+		rt := v.ReleaseTime
+		out = append(out, VersionInfo{
+			ID:          v.ID,
+			Type:        v.Type,
+			ReleaseTime: &rt,
+			Latest:      v.ID == manifest.Latest.Release,
+		})
+	}
+
+	return &VersionList{
+		Engine:    EngineVanilla,
+		Latest:    manifest.Latest.Release,
+		Versions:  out,
+		FetchedAt: manifest.fetched,
+	}, nil
+}
+
+func (p *Provider) resolveVanillaDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
+	manifest, err := p.getMojangManifest(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var metaURL string
+	for _, v := range manifest.Versions {
+		if v.ID == version {
+			metaURL = v.URL
+			break
+		}
+	}
+	if metaURL == "" {
+		return nil, fmt.Errorf("%w: vanilla %q", ErrVersionNotFound, version)
+	}
+
+	var detail mojangVersionDetail
+	if err := p.fetchJSON(ctx, metaURL, &detail); err != nil {
+		return nil, fmt.Errorf("fetch vanilla version %q metadata: %w", version, err)
+	}
+	if detail.Downloads.Server == nil || detail.Downloads.Server.URL == "" {
+		return nil, fmt.Errorf("vanilla version %q does not provide a server JAR", version)
+	}
+
+	return &DownloadArtifact{
+		Engine:   EngineVanilla,
+		Version:  version,
+		URL:      detail.Downloads.Server.URL,
+		Filename: fmt.Sprintf("minecraft_server.%s.jar", version),
+		HashAlgo: "sha1",
+		Hash:     detail.Downloads.Server.SHA1,
+		Size:     detail.Downloads.Server.Size,
+	}, nil
+}
+
+// --- PaperMC ---
+
+type paperProject struct {
+	ProjectID string   `json:"project_id"`
+	Versions  []string `json:"versions"`
+	fetched   time.Time
+}
+
+type paperBuildsResponse struct {
+	ProjectID string       `json:"project_id"`
+	Version   string       `json:"version"`
+	Builds    []paperBuild `json:"builds"`
+}
+
+type paperBuild struct {
+	Build     int    `json:"build"`
+	Channel   string `json:"channel"`
+	Downloads struct {
+		Application *struct {
+			Name   string `json:"name"`
+			SHA256 string `json:"sha256"`
+		} `json:"application"`
+	} `json:"downloads"`
+}
+
+func (p *Provider) getPaperProject(ctx context.Context) (*paperProject, error) {
+	p.mu.RLock()
+	if p.paperCache != nil && time.Now().Before(p.paperCache.expiresAt) {
+		val := p.paperCache.value
+		p.mu.RUnlock()
+		return val, nil
+	}
+	p.mu.RUnlock()
+
+	endpoint := p.paperBaseURL + "/v2/projects/paper"
+	var proj paperProject
+	if err := p.fetchJSON(ctx, endpoint, &proj); err != nil {
+		return nil, fmt.Errorf("fetch paper project: %w", err)
+	}
+	proj.fetched = time.Now().UTC()
+
+	p.mu.Lock()
+	p.paperCache = &cacheEntry[*paperProject]{
+		value:     &proj,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	return &proj, nil
+}
+
+func (p *Provider) listPaperVersions(ctx context.Context) (*VersionList, error) {
+	proj, err := p.getPaperProject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	n := len(proj.Versions)
+	out := make([]VersionInfo, 0, n)
+	var latest string
+	if n > 0 {
+		latest = proj.Versions[n-1]
+	}
+
+	// PaperMC returns oldest -> newest; reverse so newest versions appear first.
+	for i := n - 1; i >= 0; i-- {
+		v := proj.Versions[i]
+		out = append(out, VersionInfo{
+			ID:     v,
+			Type:   "release",
+			Latest: v == latest,
+		})
+	}
+
+	return &VersionList{
+		Engine:    EnginePaper,
+		Latest:    latest,
+		Versions:  out,
+		FetchedAt: proj.fetched,
+	}, nil
+}
+
+func (p *Provider) resolvePaperDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
+	endpoint := fmt.Sprintf("%s/v2/projects/paper/versions/%s/builds", p.paperBaseURL, url.PathEscape(version))
+	var buildsResp paperBuildsResponse
+	if err := p.fetchJSON(ctx, endpoint, &buildsResp); err != nil {
+		if errors.Is(err, ErrVersionNotFound) {
+			return nil, fmt.Errorf("%w: paper %q", ErrVersionNotFound, version)
+		}
+		return nil, fmt.Errorf("fetch paper builds for %q: %w", version, err)
+	}
+
+	var chosen *paperBuild
+	// Prefer latest "default" (stable) channel build with an application JAR.
+	for i := len(buildsResp.Builds) - 1; i >= 0; i-- {
+		b := buildsResp.Builds[i]
+		if b.Downloads.Application == nil || b.Downloads.Application.Name == "" {
+			continue
+		}
+		if b.Channel == "default" {
+			chosen = &b
+			break
+		}
+		if chosen == nil {
+			bc := b
+			chosen = &bc
+		}
+	}
+	if chosen == nil {
+		return nil, fmt.Errorf("%w: no downloadable builds for paper %q", ErrVersionNotFound, version)
+	}
+
+	app := chosen.Downloads.Application
+	dlURL := fmt.Sprintf(
+		"%s/v2/projects/paper/versions/%s/builds/%d/downloads/%s",
+		p.paperBaseURL,
+		url.PathEscape(version),
+		chosen.Build,
+		url.PathEscape(app.Name),
+	)
+
+	return &DownloadArtifact{
+		Engine:   EnginePaper,
+		Version:  version,
+		Build:    chosen.Build,
+		URL:      dlURL,
+		Filename: app.Name,
+		HashAlgo: "sha256",
+		Hash:     app.SHA256,
+	}, nil
+}
+
+func (p *Provider) fetchJSON(ctx context.Context, endpoint string, dest any) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("User-Agent", p.userAgent)
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return ErrVersionNotFound
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("upstream returned HTTP %d", resp.StatusCode)
+	}
+
+	limited := io.LimitReader(resp.Body, maxMetadataBytes)
+	if err := json.NewDecoder(limited).Decode(dest); err != nil {
+		return fmt.Errorf("decode JSON: %w", err)
+	}
+	return nil
+}
