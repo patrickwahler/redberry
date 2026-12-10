@@ -4,6 +4,15 @@
 
 RedBerry turns your Raspberry Pi (Pi 4 / Pi 5, 64-bit) into a modern, lightweight Minecraft host with multi-instance management, real-time performance monitoring, a complete server configuration editor, safe 1-click OTA updates, and an accessible web admin panel (Light & Dark mode, WCAG 2.2 AA, English & German).
 
+## Quick Start (3 Steps)
+
+1. **Download the RedBerry Image**  
+   Grab the latest `redberry-vX.Y.Z-arm64.img.xz` file from the [GitHub Releases](https://github.com/patrickwahler/redberry/releases/latest) page.
+2. **Flash It to Your microSD Card**  
+   Use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (*Operating System → Use custom*) or [balenaEtcher](https://etcher.balena.io/) to flash the `.img.xz` image onto your microSD card (32 GB+ A2 recommended).
+3. **Boot Your Raspberry Pi & Open RedBerry**  
+   Insert the microSD card into your Raspberry Pi, connect Ethernet and power, and wait ~1–2 minutes for first boot. Then open **`http://redberry.local`** or **`http://<raspberry-pi-ip>`** in your browser — no login required initially, so you can create and start your first Minecraft server right away.
+
 ## Features
 
 - **Plug & Play SD Card Image (`.img.xz`)**: Flash directly with Raspberry Pi Imager and open `http://redberry.local` (or your Pi's IP address).
