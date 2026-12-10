@@ -31,7 +31,8 @@ export function CreateInstanceDialog({
   const [versionsError, setVersionsError] = useState<string | null>(null);
   const [mcVersion, setMcVersion] = useState('');
   const [port, setPort] = useState(() => suggestNextPort(instances));
-  const [ramMB, setRamMB] = useState(1024);
+  const defaultRamMB = (metrics?.ram_total_mb ?? 4096) >= 3072 ? 2048 : 1024;
+  const [ramMB, setRamMB] = useState(defaultRamMB);
   const [motd, setMotd] = useState(() => t('create.motdDefault'));
   const [eulaAccepted, setEulaAccepted] = useState(false);
   const [autoStart, setAutoStart] = useState(false);
