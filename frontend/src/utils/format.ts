@@ -1,14 +1,25 @@
+import type { Language, TranslateFn } from '../i18n';
 import type { EngineType, InstanceStatus, InstanceView } from '../types/api';
 
-export function formatMB(mb: number): string {
+function formatDecimal(val: number, lang: Language): string {
+  const str = val.toFixed(1);
+  return lang === 'de' ? str.replace('.', ',') : str;
+}
+
+export function formatNumber1(val: number, lang: Language = 'de'): string {
+  if (!Number.isFinite(val)) return '0';
+  return formatDecimal(val, lang);
+}
+
+export function formatMB(mb: number, lang: Language = 'de'): string {
   if (!Number.isFinite(mb) || mb < 0) return '0 MB';
   if (mb >= 1024) {
-    return `${(mb / 1024).toFixed(1).replace('.', ',')} GB`;
+    return `${formatDecimal(mb / 1024, lang)} GB`;
   }
   return `${Math.round(mb)} MB`;
 }
 
-export function formatBytes(bytes: number): string {
+export function formatBytes(bytes: number, lang: Language = 'de'): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let val = bytes;
@@ -17,38 +28,46 @@ export function formatBytes(bytes: number): string {
     val /= 1024;
     idx += 1;
   }
-  const formatted = idx === 0 ? String(Math.round(val)) : val.toFixed(1).replace('.', ',');
+  const formatted = idx === 0 ? String(Math.round(val)) : formatDecimal(val, lang);
   return `${formatted} ${units[idx]}`;
 }
 
-export function formatUptime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0 Min.';
+export function formatUptime(seconds: number, lang: Language = 'de'): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return lang === 'de' ? '0 Min.' : '0m';
+  }
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const mins = Math.floor((seconds % 3600) / 60);
 
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days} T`);
-  if (hours > 0) parts.push(`${hours} Std.`);
-  if (mins > 0 || parts.length === 0) parts.push(`${mins} Min.`);
+  if (lang === 'de') {
+    if (days > 0) parts.push(`${days} T`);
+    if (hours > 0) parts.push(`${hours} Std.`);
+    if (mins > 0 || parts.length === 0) parts.push(`${mins} Min.`);
+  } else {
+    if (days > 0) parts.push(`${days}d`);
+    if (hours > 0) parts.push(`${hours}h`);
+    if (mins > 0 || parts.length === 0) parts.push(`${mins}m`);
+  }
   return parts.join(' ');
 }
 
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string, lang: Language = 'de'): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('de-DE', {
+  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(d);
 }
 
-export function formatTime(iso: string): string {
+export function formatTime(iso: string, lang: Language = 'de'): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('de-DE', {
+  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -76,22 +95,26 @@ export function suggestNextPort(instances: InstanceView[]): number {
   return port;
 }
 
-export function statusLabel(status: InstanceStatus, downloadProgress?: number): string {
+export function statusLabel(
+  status: InstanceStatus,
+  t: TranslateFn,
+  downloadProgress?: number
+): string {
   switch (status) {
     case 'running':
-      return 'Läuft';
+      return t('status.running');
     case 'stopped':
-      return 'Gestoppt';
+      return t('status.stopped');
     case 'starting':
-      return 'Startet…';
+      return t('status.starting');
     case 'stopping':
-      return 'Stoppt…';
+      return t('status.stopping');
     case 'downloading':
       return typeof downloadProgress === 'number' && downloadProgress > 0
-        ? `Lädt herunter (${downloadProgress} %)`
-        : 'Lädt herunter…';
+        ? t('status.downloadingPct', { pct: downloadProgress })
+        : t('status.downloading');
     case 'error':
-      return 'Fehler';
+      return t('status.error');
     default:
       return status;
   }

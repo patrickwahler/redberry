@@ -3,6 +3,7 @@ import { api, InsufficientRAMError } from './api/client';
 import { CreateInstanceDialog } from './components/CreateInstanceDialog';
 import { Layout } from './components/Layout';
 import { RamOverloadDialog } from './components/RamOverloadDialog';
+import { useI18n } from './i18n';
 import type {
   AuthStatus,
   InstanceView,
@@ -32,6 +33,7 @@ function getCurrentPath(): string {
 }
 
 export function App() {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [path, setPath] = useState<string>(() => getCurrentPath());
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
@@ -48,7 +50,6 @@ export function App() {
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
-  // Apply theme & listen to system preference changes
   useEffect(() => {
     applyTheme(theme, false);
   }, [theme]);
@@ -65,7 +66,6 @@ export function App() {
     });
   };
 
-  // Client-side routing
   useEffect(() => {
     const onPopState = () => setPath(getCurrentPath());
     window.addEventListener('popstate', onPopState);
@@ -84,25 +84,22 @@ export function App() {
     });
   }, []);
 
-  // Update page title on route change
   useEffect(() => {
     if (path === '/settings') {
-      document.title = 'Einstellungen & Updates — RedBerry';
+      document.title = t('title.settings');
     } else if (path.startsWith('/instances/')) {
       const id = decodeURIComponent(path.slice('/instances/'.length));
       const found = instances.find((i) => i.id === id);
-      document.title = found ? `${found.name} — RedBerry` : 'Instanz — RedBerry';
+      document.title = found
+        ? t('title.instance', { name: found.name })
+        : t('title.instanceFallback');
     } else {
-      document.title = 'Dashboard — RedBerry Minecraft Manager';
+      document.title = t('title.dashboard');
     }
-  }, [path, instances]);
+  }, [path, instances, t]);
 
-  // Initial auth & health check
   useEffect(() => {
-    Promise.all([
-      api.getAuthStatus(),
-      api.getHealth().catch(() => null),
-    ])
+    Promise.all([api.getAuthStatus(), api.getHealth().catch(() => null)])
       .then(([auth, health]) => {
         setAuthStatus(auth);
         if (health?.version) {
@@ -127,7 +124,6 @@ export function App() {
     }
   }, []);
 
-  // Real-time SSE stream with automatic fallback polling
   useEffect(() => {
     if (!isAuthorized) return;
 
@@ -197,7 +193,7 @@ export function App() {
     try {
       const updated = await api.startInstance(inst.id);
       setInstances((prev) => prev.map((i) => (i.id === inst.id ? updated : i)));
-      announce(`Instanz ${inst.name} wird gestartet.`);
+      announce(t('app.announceStarting', { name: inst.name }));
     } catch (err) {
       if (err instanceof InsufficientRAMError) {
         setRamDialog({
@@ -206,7 +202,7 @@ export function App() {
           instanceName: inst.name,
         });
       } else {
-        setGlobalError(err instanceof Error ? err.message : 'Instanz konnte nicht gestartet werden.');
+        setGlobalError(err instanceof Error ? err.message : t('app.errStart'));
       }
     } finally {
       setBusyInstanceId(null);
@@ -219,9 +215,9 @@ export function App() {
     try {
       const updated = await api.stopInstance(id);
       setInstances((prev) => prev.map((i) => (i.id === id ? updated : i)));
-      announce(`Instanz ${updated.name || id} wurde gestoppt.`);
+      announce(t('app.announceStopped', { name: updated.name || id }));
     } catch (err) {
-      setGlobalError(err instanceof Error ? err.message : 'Instanz konnte nicht gestoppt werden.');
+      setGlobalError(err instanceof Error ? err.message : t('app.errStop'));
       throw err;
     } finally {
       setBusyInstanceId(null);
@@ -238,7 +234,7 @@ export function App() {
     try {
       const updated = await api.restartInstance(inst.id);
       setInstances((prev) => prev.map((i) => (i.id === inst.id ? updated : i)));
-      announce(`Instanz ${inst.name} wird neu gestartet.`);
+      announce(t('app.announceRestarting', { name: inst.name }));
     } catch (err) {
       if (err instanceof InsufficientRAMError) {
         setRamDialog({
@@ -247,7 +243,7 @@ export function App() {
           instanceName: inst.name,
         });
       } else {
-        setGlobalError(err instanceof Error ? err.message : 'Neustart fehlgeschlagen.');
+        setGlobalError(err instanceof Error ? err.message : t('app.errRestart'));
       }
     } finally {
       setBusyInstanceId(null);
@@ -257,13 +253,13 @@ export function App() {
   const handleRetryStart = async (id: string) => {
     const updated = await api.startInstance(id);
     setInstances((prev) => prev.map((i) => (i.id === id ? updated : i)));
-    announce(`Instanz ${updated.name || id} wird gestartet.`);
+    announce(t('app.announceStarting', { name: updated.name || id }));
   };
 
   if (authLoading || !authStatus) {
     return (
       <div className="auth-page" role="status" aria-live="polite">
-        <p>RedBerry wird geladen…</p>
+        <p>{t('app.loading')}</p>
       </div>
     );
   }
@@ -299,7 +295,6 @@ export function App() {
       streamConnected={streamConnected}
       appVersion={appVersion}
     >
-      {/* Screen reader live announcement region */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
@@ -312,7 +307,7 @@ export function App() {
             className="btn btn--ghost btn--sm"
             onClick={() => setGlobalError(null)}
           >
-            Schließen
+            {t('common.close')}
           </button>
         </div>
       )}
@@ -363,7 +358,7 @@ export function App() {
         metrics={metrics}
         onCreated={(created) => {
           setInstances((prev) => [...prev, created]);
-          announce(`Instanz ${created.name} wurde erstellt.`);
+          announce(t('app.announceCreated', { name: created.name }));
         }}
       />
 

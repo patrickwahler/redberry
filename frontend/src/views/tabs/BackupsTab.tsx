@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../api/client';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { PlusIcon, TrashIcon } from '../../components/Icons';
+import { useI18n } from '../../i18n';
 import type { Backup, InstanceView } from '../../types/api';
 import { formatBytes, formatDateTime } from '../../utils/format';
 
@@ -11,6 +12,7 @@ interface BackupsTabProps {
 }
 
 export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
+  const { lang, t } = useI18n();
   const [backups, setBackups] = useState<Backup[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -32,7 +34,7 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
       const list = await api.listBackups(instance.id);
       setBackups(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Backups konnten nicht geladen werden.');
+      setError(err instanceof Error ? err.message : t('backups.loadError'));
     } finally {
       setLoading(false);
     }
@@ -49,11 +51,11 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
     try {
       const bak = await api.createBackup(instance.id);
       setBackups((prev) => [bak, ...prev]);
-      const msg = `Backup ${bak.filename} erfolgreich erstellt.`;
+      const msg = t('backups.createdNotice', { filename: bak.filename });
       setNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Backup konnte nicht erstellt werden.');
+      setError(err instanceof Error ? err.message : t('backups.createError'));
     } finally {
       setCreating(false);
     }
@@ -66,12 +68,12 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
     setNotice(null);
     try {
       await api.restoreBackup(instance.id, restoreTarget.id);
-      const msg = `Backup ${restoreTarget.filename} wurde wiederhergestellt.`;
+      const msg = t('backups.restoredNotice', { filename: restoreTarget.filename });
       setNotice(msg);
       onAnnounce(msg);
       setRestoreTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Wiederherstellung fehlgeschlagen.');
+      setError(err instanceof Error ? err.message : t('backups.restoreError'));
     } finally {
       setBusyId(null);
     }
@@ -85,12 +87,12 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
     try {
       await api.deleteBackup(instance.id, deleteTarget.id);
       setBackups((prev) => prev.filter((b) => b.id !== deleteTarget.id));
-      const msg = `Backup ${deleteTarget.filename} gelöscht.`;
+      const msg = t('backups.deletedNotice', { filename: deleteTarget.filename });
       setNotice(msg);
       onAnnounce(msg);
       setDeleteTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Backup konnte nicht gelöscht werden.');
+      setError(err instanceof Error ? err.message : t('backups.deleteError'));
     } finally {
       setBusyId(null);
     }
@@ -100,10 +102,8 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
     <div className="tab-panel">
       <div className="inline-row inline-row--between">
         <div>
-          <h2>Sicherungen dieser Instanz</h2>
-          <p className="form-hint">
-            Komprimierte Archive der Welt- und Konfigurationsdaten.
-          </p>
+          <h3>{t('backups.heading')}</h3>
+          <p className="form-hint">{t('backups.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -112,16 +112,13 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
           disabled={creating}
         >
           <PlusIcon />
-          <span>{creating ? 'Erstellt Backup…' : 'Neues Backup erstellen'}</span>
+          <span>{creating ? t('backups.creatingBtn') : t('backups.createBtn')}</span>
         </button>
       </div>
 
       {isRunning && (
         <div className="alert alert--info" role="status">
-          <span>
-            Hinweis: Die Instanz läuft derzeit. Zum Wiederherstellen eines Backups muss der Server
-            zuerst gestoppt werden.
-          </span>
+          <span>{t('backups.runningNotice')}</span>
         </div>
       )}
 
@@ -138,25 +135,23 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
 
       {loading ? (
         <p role="status" aria-live="polite">
-          Backups werden geladen…
+          {t('backups.loading')}
         </p>
       ) : backups.length === 0 ? (
         <div className="empty-state">
-          <h2>Noch keine Backups vorhanden</h2>
-          <p className="empty-state__desc">
-            Erstelle regelmäßig Sicherungen deiner Welt, um im Notfall schnell zurückkehren zu können.
-          </p>
+          <h3>{t('backups.emptyTitle')}</h3>
+          <p className="empty-state__desc">{t('backups.emptyDesc')}</p>
         </div>
       ) : (
         <div className="table-wrap">
           <table className="data-table">
-            <caption>Verfügbare Backups ({backups.length})</caption>
+            <caption>{t('backups.tableCaption', { count: backups.length })}</caption>
             <thead>
               <tr>
-                <th scope="col">Dateiname</th>
-                <th scope="col">Größe</th>
-                <th scope="col">Erstellt am</th>
-                <th scope="col">Aktionen</th>
+                <th scope="col">{t('backups.colFilename')}</th>
+                <th scope="col">{t('backups.colSize')}</th>
+                <th scope="col">{t('backups.colCreated')}</th>
+                <th scope="col">{t('backups.colActions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -165,8 +160,8 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
                   <th scope="row" className="mono">
                     {bak.filename}
                   </th>
-                  <td>{formatBytes(bak.size_bytes)}</td>
-                  <td>{formatDateTime(bak.created_at)}</td>
+                  <td>{formatBytes(bak.size_bytes, lang)}</td>
+                  <td>{formatDateTime(bak.created_at, lang)}</td>
                   <td>
                     <div className="data-table__actions">
                       <button
@@ -174,23 +169,19 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
                         className="btn btn--sm"
                         onClick={() => setRestoreTarget(bak)}
                         disabled={isRunning || busyId === bak.id}
-                        title={
-                          isRunning
-                            ? 'Server zuerst stoppen, um ein Backup wiederherzustellen'
-                            : undefined
-                        }
+                        title={isRunning ? t('backups.restoreDisabledTitle') : undefined}
                       >
-                        Wiederherstellen
+                        {t('backups.restoreBtn')}
                       </button>
                       <button
                         type="button"
                         className="btn btn--danger btn--sm"
                         onClick={() => setDeleteTarget(bak)}
                         disabled={busyId === bak.id}
-                        aria-label={`Backup ${bak.filename} löschen`}
+                        aria-label={t('backups.ariaDelete', { filename: bak.filename })}
                       >
                         <TrashIcon />
-                        <span>Löschen</span>
+                        <span>{t('common.delete')}</span>
                       </button>
                     </div>
                   </td>
@@ -203,13 +194,13 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
 
       <ConfirmDialog
         open={Boolean(restoreTarget)}
-        title="Backup wiederherstellen?"
+        title={t('backups.confirmRestoreTitle')}
         description={
           restoreTarget
-            ? `Möchtest du wirklich das Backup „${restoreTarget.filename}“ wiederherstellen? Alle aktuellen Welt- und Serverdateien dieser Instanz werden überschrieben.`
+            ? t('backups.confirmRestoreDesc', { filename: restoreTarget.filename })
             : ''
         }
-        confirmLabel="Jetzt wiederherstellen"
+        confirmLabel={t('backups.confirmRestoreBtn')}
         danger
         busy={Boolean(busyId)}
         onConfirm={handleConfirmRestore}
@@ -218,13 +209,13 @@ export function BackupsTab({ instance, onAnnounce }: BackupsTabProps) {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Backup löschen?"
+        title={t('backups.confirmDeleteTitle')}
         description={
           deleteTarget
-            ? `Soll die Sicherung „${deleteTarget.filename}“ dauerhaft gelöscht werden?`
+            ? t('backups.confirmDeleteDesc', { filename: deleteTarget.filename })
             : ''
         }
-        confirmLabel="Dauerhaft löschen"
+        confirmLabel={t('backups.confirmDeleteBtn')}
         danger
         busy={Boolean(busyId)}
         onConfirm={handleConfirmDelete}

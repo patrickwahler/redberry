@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { Dialog } from './Dialog';
 
 interface ConfirmDialogProps {
@@ -21,6 +22,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
+
   return (
     <Dialog
       open={open}
@@ -30,7 +33,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button type="button" className="btn" onClick={onCancel} disabled={busy}>
-            Abbrechen
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -38,7 +41,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
           >
-            {busy ? 'Bitte warten…' : confirmLabel}
+            {busy ? t('common.pleaseWait') : confirmLabel}
           </button>
         </>
       }

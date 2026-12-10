@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { api } from '../api/client';
 import { BerryIcon, MoonIcon, SunIcon } from '../components/Icons';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { useI18n } from '../i18n';
 import type { AuthStatus } from '../types/api';
 import type { ThemeMode } from '../utils/theme';
 
@@ -11,6 +13,7 @@ interface LoginViewProps {
 }
 
 export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) {
+  const { t } = useI18n();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -20,7 +23,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
     e.preventDefault();
     setError(null);
     if (!username.trim() || !password) {
-      setError('Bitte gib Benutzername und Passwort ein.');
+      setError(t('login.errorEmpty'));
       return;
     }
 
@@ -29,9 +32,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
       const status = await api.login(username.trim(), password);
       onLoggedIn(status);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.'
-      );
+      setError(err instanceof Error ? err.message : t('login.errorFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -40,21 +41,24 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
   return (
     <div className="auth-page">
       <a href="#main-content" className="skip-link">
-        Zum Anmeldeformular springen
+        {t('nav.skipToLogin')}
       </a>
       <main id="main-content" className="auth-card" tabIndex={-1}>
         <div className="auth-card__theme-row">
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm"
-            onClick={onToggleTheme}
-            aria-label={
-              theme === 'dark' ? 'Zum hellen Design wechseln' : 'Zum dunklen Design wechseln'
-            }
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-            <span>{theme === 'dark' ? 'Hell' : 'Dunkel'}</span>
-          </button>
+          <div className="inline-row">
+            <LanguageSwitcher />
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={onToggleTheme}
+              aria-label={
+                theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')
+              }
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+              <span>{theme === 'dark' ? t('theme.light') : t('theme.dark')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="auth-card__brand">
@@ -62,8 +66,8 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
             <BerryIcon />
           </span>
           <div>
-            <h1>RedBerry Anmeldung</h1>
-            <p className="page-subtitle">Minecraft Server Manager</p>
+            <h1>{t('login.title')}</h1>
+            <p className="page-subtitle">{t('login.subtitle')}</p>
           </div>
         </div>
 
@@ -76,7 +80,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
         <form className="dialog-body" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label htmlFor="login-username" className="form-label">
-              Benutzername
+              {t('login.username')}
             </label>
             <input
               id="login-username"
@@ -93,7 +97,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
 
           <div className="form-field">
             <label htmlFor="login-password" className="form-label">
-              Passwort
+              {t('login.password')}
             </label>
             <input
               id="login-password"
@@ -109,7 +113,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
           </div>
 
           <button type="submit" className="btn btn--primary" disabled={submitting}>
-            {submitting ? 'Wird angemeldet…' : 'Anmelden'}
+            {submitting ? t('login.submitting') : t('login.submit')}
           </button>
         </form>
       </main>

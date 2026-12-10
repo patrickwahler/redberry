@@ -45,17 +45,17 @@ function initCopyButtons(): void {
 
       try {
         await navigator.clipboard.writeText(text);
-        const originalText = button.textContent ?? 'Kopieren';
-        button.textContent = 'Kopiert';
+        const originalText = button.textContent ?? 'Copy';
+        button.textContent = 'Copied';
         if (liveRegion) {
-          liveRegion.textContent = 'Befehl in die Zwischenablage kopiert.';
+          liveRegion.textContent = 'Command copied to clipboard.';
         }
         window.setTimeout(() => {
           button.textContent = originalText;
         }, 2000);
       } catch {
         if (liveRegion) {
-          liveRegion.textContent = 'Kopieren fehlgeschlagen. Bitte manuell markieren.';
+          liveRegion.textContent = 'Copy failed. Please select and copy the text manually.';
         }
       }
     });

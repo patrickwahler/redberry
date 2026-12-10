@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { api } from '../../api/client';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { TrashIcon } from '../../components/Icons';
+import { useI18n } from '../../i18n';
 import type { InstanceView } from '../../types/api';
 
 interface OptionsTabProps {
@@ -17,6 +18,7 @@ export function OptionsTab({
   onDeleted,
   onAnnounce,
 }: OptionsTabProps) {
+  const { t } = useI18n();
   const [name, setName] = useState(instance.name);
   const [port, setPort] = useState(instance.port);
   const [ramMB, setRamMB] = useState(instance.ram_mb);
@@ -47,11 +49,11 @@ export function OptionsTab({
         eula_accepted: eulaAccepted,
       });
       onUpdated(updated);
-      const msg = 'Instanz-Optionen erfolgreich gespeichert.';
+      const msg = t('options.savedNotice');
       setNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.');
+      setError(err instanceof Error ? err.message : t('options.saveError'));
     } finally {
       setSaving(false);
     }
@@ -62,11 +64,11 @@ export function OptionsTab({
     setError(null);
     try {
       await api.deleteInstance(instance.id);
-      onAnnounce(`Instanz „${instance.name}“ wurde gelöscht.`);
+      onAnnounce(t('options.deletedNotice', { name: instance.name }));
       setDeleteDialogOpen(false);
       onDeleted();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Instanz konnte nicht gelöscht werden.');
+      setError(err instanceof Error ? err.message : t('options.deleteError'));
       setDeleteDialogOpen(false);
     } finally {
       setDeleting(false);
@@ -87,12 +89,12 @@ export function OptionsTab({
       )}
 
       <form className="card" onSubmit={handleSave}>
-        <h2>Konfiguration</h2>
+        <h3>{t('options.configHeading')}</h3>
 
         <div className="form-grid form-grid--2">
           <div className="form-field">
             <label htmlFor="opt-name" className="form-label">
-              Anzeigename
+              {t('options.nameLabel')}
             </label>
             <input
               id="opt-name"
@@ -106,7 +108,7 @@ export function OptionsTab({
 
           <div className="form-field">
             <label htmlFor="opt-port" className="form-label">
-              Server-Port
+              {t('options.portLabel')}
             </label>
             <input
               id="opt-port"
@@ -122,7 +124,7 @@ export function OptionsTab({
 
           <div className="form-field">
             <label htmlFor="opt-ram" className="form-label">
-              Maximaler Arbeitsspeicher (MB)
+              {t('options.ramLabel')}
             </label>
             <input
               id="opt-ram"
@@ -139,18 +141,16 @@ export function OptionsTab({
 
         <div className="form-field">
           <label htmlFor="opt-jvm" className="form-label">
-            Zusätzliche JVM-Argumente (optional)
+            {t('options.jvmLabel')}
           </label>
           <textarea
             id="opt-jvm"
             className="form-textarea mono"
             value={jvmArgs}
             onInput={(e) => setJvmArgs((e.target as HTMLTextAreaElement).value)}
-            placeholder="Leer lassen für optimierte Aikar G1GC-Flags"
+            placeholder={t('options.jvmPlaceholder')}
           />
-          <span className="form-hint">
-            Standardmäßig nutzt RedBerry optimierte Aikar G1GC-Flags für Raspberry Pi / ARM64.
-          </span>
+          <span className="form-hint">{t('options.jvmHint')}</span>
         </div>
 
         <label className="checkbox-row">
@@ -159,7 +159,7 @@ export function OptionsTab({
             checked={autoStart}
             onChange={(e) => setAutoStart((e.target as HTMLInputElement).checked)}
           />
-          <span>Automatisch starten, wenn der RedBerry-Daemon startet</span>
+          <span>{t('options.autoStart')}</span>
         </label>
 
         <label className="checkbox-row">
@@ -168,26 +168,20 @@ export function OptionsTab({
             checked={eulaAccepted}
             onChange={(e) => setEulaAccepted((e.target as HTMLInputElement).checked)}
           />
-          <span>Minecraft-EULA akzeptiert</span>
+          <span>{t('options.eulaAccepted')}</span>
         </label>
 
         <div>
           <button type="submit" className="btn btn--primary" disabled={saving}>
-            {saving ? 'Speichert…' : 'Optionen speichern'}
+            {saving ? t('common.saving') : t('options.saveBtn')}
           </button>
         </div>
       </form>
 
       <section className="card danger-zone" aria-labelledby="danger-zone-heading">
-        <h2 id="danger-zone-heading">Gefahrenbereich</h2>
-        <p className="form-hint">
-          Das Löschen entfernt die Instanz, ihre Weltdaten und alle zugehörigen Backups unwiderruflich.
-        </p>
-        {isRunning && (
-          <p className="form-error">
-            Bitte stoppe die Instanz zuerst, bevor du sie löschst.
-          </p>
-        )}
+        <h3 id="danger-zone-heading">{t('options.dangerHeading')}</h3>
+        <p className="form-hint">{t('options.dangerDesc')}</p>
+        {isRunning && <p className="form-error">{t('options.stopFirst')}</p>}
         <div>
           <button
             type="button"
@@ -196,16 +190,19 @@ export function OptionsTab({
             disabled={isRunning || deleting}
           >
             <TrashIcon />
-            <span>Instanz dauerhaft löschen</span>
+            <span>{t('options.deleteBtn')}</span>
           </button>
         </div>
       </section>
 
       <ConfirmDialog
         open={deleteDialogOpen}
-        title="Instanz dauerhaft löschen?"
-        description={`Möchtest du die Instanz „${instance.name}“ (${instance.id}) wirklich vollständig löschen? Alle Welten, Einstellungen und Backups gehen dabei verloren.`}
-        confirmLabel="Ja, dauerhaft löschen"
+        title={t('options.confirmDeleteTitle')}
+        description={t('options.confirmDeleteDesc', {
+          name: instance.name,
+          id: instance.id,
+        })}
+        confirmLabel={t('options.confirmDeleteBtn')}
         danger
         busy={deleting}
         onConfirm={handleDelete}

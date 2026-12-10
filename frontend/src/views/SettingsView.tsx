@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api/client';
 import { LogoutIcon, RefreshIcon, ShieldIcon } from '../components/Icons';
+import { useI18n } from '../i18n';
 import type { AuthStatus, UpdaterStatus } from '../types/api';
 
 interface SettingsViewProps {
@@ -16,7 +17,8 @@ export function SettingsView({
   onLogout,
   onAnnounce,
 }: SettingsViewProps) {
-  // Security form state
+  const { t } = useI18n();
+
   const [setupUser, setSetupUser] = useState('admin');
   const [setupPass, setSetupPass] = useState('');
   const [setupPassConfirm, setSetupPassConfirm] = useState('');
@@ -25,14 +27,12 @@ export function SettingsView({
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // System settings state
   const [ramBuffer, setRamBuffer] = useState(512);
   const [sysLoading, setSysLoading] = useState(true);
   const [sysSaving, setSysSaving] = useState(false);
   const [sysError, setSysError] = useState<string | null>(null);
   const [sysNotice, setSysNotice] = useState<string | null>(null);
 
-  // Updater state
   const [updater, setUpdater] = useState<UpdaterStatus | null>(null);
   const [updaterLoading, setUpdaterLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -49,11 +49,11 @@ export function SettingsView({
         }
       })
       .catch((err) => {
-        setSysError(err instanceof Error ? err.message : 'Einstellungen konnten nicht geladen werden.');
+        setSysError(err instanceof Error ? err.message : t('settings.sysLoadError'));
       })
       .finally(() => setSysLoading(false));
 
-    loadUpdaterStatus();
+    loadUpdaterStatus(false);
   }, []);
 
   const loadUpdaterStatus = (forceRefresh = false) => {
@@ -63,9 +63,7 @@ export function SettingsView({
       .getUpdaterStatus(forceRefresh)
       .then((status) => setUpdater(status))
       .catch((err) => {
-        setUpdaterError(
-          err instanceof Error ? err.message : 'Update-Status konnte nicht abgerufen werden.'
-        );
+        setUpdaterError(err instanceof Error ? err.message : t('settings.updaterLoadError'));
       })
       .finally(() => setUpdaterLoading(false));
   };
@@ -76,15 +74,15 @@ export function SettingsView({
     setAuthNotice(null);
 
     if (setupUser.trim().length < 2) {
-      setAuthError('Der Benutzername muss mindestens 2 Zeichen lang sein.');
+      setAuthError(t('settings.authErrUser'));
       return;
     }
     if (setupPass.length < 8) {
-      setAuthError('Das Passwort muss mindestens 8 Zeichen lang sein.');
+      setAuthError(t('settings.authErrPassLen'));
       return;
     }
     if (setupPass !== setupPassConfirm) {
-      setAuthError('Die Passwörter stimmen nicht überein.');
+      setAuthError(t('settings.authErrPassMatch'));
       return;
     }
 
@@ -94,11 +92,11 @@ export function SettingsView({
       onAuthChanged(nextStatus);
       setSetupPass('');
       setSetupPassConfirm('');
-      const msg = 'Passwortschutz erfolgreich aktiviert.';
+      const msg = t('settings.authEnabledNotice');
       setAuthNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Passwortschutz konnte nicht aktiviert werden.');
+      setAuthError(err instanceof Error ? err.message : t('settings.authEnableFailed'));
     } finally {
       setAuthBusy(false);
     }
@@ -109,7 +107,7 @@ export function SettingsView({
     setAuthError(null);
     setAuthNotice(null);
     if (!disablePass) {
-      setAuthError('Bitte gib dein aktuelles Passwort ein, um den Schutz zu deaktivieren.');
+      setAuthError(t('settings.authErrDisableEmpty'));
       return;
     }
     setAuthBusy(true);
@@ -117,11 +115,11 @@ export function SettingsView({
       const nextStatus = await api.disableAuth(disablePass);
       onAuthChanged(nextStatus);
       setDisablePass('');
-      const msg = 'Passwortschutz wurde deaktiviert.';
+      const msg = t('settings.authDisabledNotice');
       setAuthNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Deaktivierung fehlgeschlagen.');
+      setAuthError(err instanceof Error ? err.message : t('settings.authDisableFailed'));
     } finally {
       setAuthBusy(false);
     }
@@ -134,11 +132,11 @@ export function SettingsView({
     setSysSaving(true);
     try {
       await api.updateSettings({ system_ram_buffer_mb: ramBuffer });
-      const msg = `RAM-Guard System-Puffer auf ${ramBuffer} MB gespeichert.`;
+      const msg = t('settings.sysSavedNotice', { mb: ramBuffer });
       setSysNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setSysError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.');
+      setSysError(err instanceof Error ? err.message : t('props.saveError'));
     } finally {
       setSysSaving(false);
     }
@@ -150,12 +148,11 @@ export function SettingsView({
     setUpdaterNotice(null);
     try {
       const res = await api.applyUpdate();
-      const msg =
-        res.message || 'Update wird installiert. Der RedBerry-Dienst startet in Kürze neu.';
+      const msg = res.message || t('settings.updaterInstallNotice');
       setUpdaterNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setUpdaterError(err instanceof Error ? err.message : 'Update konnte nicht installiert werden.');
+      setUpdaterError(err instanceof Error ? err.message : t('settings.updaterApplyError'));
     } finally {
       setUpdating(false);
     }
@@ -165,23 +162,21 @@ export function SettingsView({
     <>
       <div className="page-header">
         <div className="page-header__title-group">
-          <h1>Einstellungen & Updates</h1>
-          <p className="page-subtitle">
-            Sicherheit, RAM-Guard, RedBerry-Updates und Projektinformationen.
-          </p>
+          <h1>{t('settings.title')}</h1>
+          <p className="page-subtitle">{t('settings.subtitle')}</p>
         </div>
       </div>
 
       <div className="settings-grid">
-        {/* 1. Sicherheit (Opt-In Auth) */}
+        {/* 1. Security (Opt-In Auth) */}
         <section className="card" aria-labelledby="sec-auth-heading">
           <div className="card__header">
             <div className="inline-row">
               <ShieldIcon />
-              <h2 id="sec-auth-heading">Sicherheit (Opt-In Passwortschutz)</h2>
+              <h2 id="sec-auth-heading">{t('settings.authHeading')}</h2>
             </div>
             <span className={authStatus.enabled ? 'badge badge--running' : 'badge badge--stopped'}>
-              {authStatus.enabled ? 'Aktiv' : 'Deaktiviert'}
+              {authStatus.enabled ? t('settings.authActive') : t('settings.authInactive')}
             </span>
           </div>
 
@@ -198,15 +193,12 @@ export function SettingsView({
 
           {!authStatus.enabled ? (
             <form className="dialog-body" onSubmit={handleEnableAuth}>
-              <p className="form-hint">
-                Aktiviere optional einen lokalen Login mit Argon2id-Passworthashing, um RedBerry
-                vor unbefugtem Zugriff im Netzwerk zu schützen.
-              </p>
+              <p className="form-hint">{t('settings.authIntro')}</p>
 
               <div className="form-grid form-grid--2">
                 <div className="form-field">
                   <label htmlFor="auth-setup-user" className="form-label">
-                    Admin-Benutzername *
+                    {t('settings.authUserLabel')}
                   </label>
                   <input
                     id="auth-setup-user"
@@ -220,7 +212,7 @@ export function SettingsView({
 
                 <div className="form-field">
                   <label htmlFor="auth-setup-pass" className="form-label">
-                    Passwort (mind. 8 Zeichen) *
+                    {t('settings.authPassLabel')}
                   </label>
                   <input
                     id="auth-setup-pass"
@@ -236,7 +228,7 @@ export function SettingsView({
 
                 <div className="form-field">
                   <label htmlFor="auth-setup-pass2" className="form-label">
-                    Passwort bestätigen *
+                    {t('settings.authPassConfirmLabel')}
                   </label>
                   <input
                     id="auth-setup-pass2"
@@ -253,35 +245,32 @@ export function SettingsView({
 
               <div>
                 <button type="submit" className="btn btn--primary" disabled={authBusy}>
-                  {authBusy ? 'Wird aktiviert…' : 'Passwortschutz aktivieren'}
+                  {authBusy ? t('settings.authEnablingBtn') : t('settings.authEnableBtn')}
                 </button>
               </div>
             </form>
           ) : (
             <div className="dialog-body">
               <p>
-                Der Passwortschutz ist aktiv für Benutzer{' '}
+                {t('settings.authActiveFor')}
                 <strong>{authStatus.username || 'admin'}</strong>.
               </p>
 
               <div className="btn-group">
                 <button type="button" className="btn" onClick={onLogout}>
                   <LogoutIcon />
-                  <span>Jetzt abmelden</span>
+                  <span>{t('settings.authLogoutNow')}</span>
                 </button>
               </div>
 
               <hr className="divider" />
 
               <form className="dialog-body" onSubmit={handleDisableAuth}>
-                <h3>Passwortschutz deaktivieren</h3>
-                <p className="form-hint">
-                  Um das Passwort zu entfernen (oder danach ein neues festzulegen), bestätige dein
-                  aktuelles Passwort.
-                </p>
+                <h3>{t('settings.authDisableHeading')}</h3>
+                <p className="form-hint">{t('settings.authDisableHint')}</p>
                 <div className="form-field">
                   <label htmlFor="auth-disable-pass" className="form-label">
-                    Aktuelles Passwort *
+                    {t('settings.authCurrentPassLabel')}
                   </label>
                   <input
                     id="auth-disable-pass"
@@ -295,7 +284,7 @@ export function SettingsView({
                 </div>
                 <div>
                   <button type="submit" className="btn btn--danger" disabled={authBusy}>
-                    {authBusy ? 'Bitte warten…' : 'Passwortschutz deaktivieren'}
+                    {authBusy ? t('common.pleaseWait') : t('settings.authDisableBtn')}
                   </button>
                 </div>
               </form>
@@ -305,7 +294,7 @@ export function SettingsView({
 
         {/* 2. System (RAM-Guard) */}
         <section className="card" aria-labelledby="sec-system-heading">
-          <h2 id="sec-system-heading">System & RAM-Guard</h2>
+          <h2 id="sec-system-heading">{t('settings.sysHeading')}</h2>
 
           {sysError && (
             <div className="alert alert--error" role="alert">
@@ -321,7 +310,7 @@ export function SettingsView({
           <form className="dialog-body" onSubmit={handleSaveSystem}>
             <div className="form-field">
               <label htmlFor="ram-buffer-input" className="form-label">
-                RAM-Guard System-Puffer (MB)
+                {t('settings.ramBufferLabel')}
               </label>
               <input
                 id="ram-buffer-input"
@@ -336,8 +325,7 @@ export function SettingsView({
                 aria-describedby="ram-buffer-hint"
               />
               <span id="ram-buffer-hint" className="form-hint">
-                Mindest-Arbeitsspeicher, der immer für das Betriebssystem (z. B. Raspberry Pi OS)
-                und den RedBerry-Daemon reserviert bleibt. Empfohlen: 512 MB.
+                {t('settings.ramBufferHint')}
               </span>
             </div>
 
@@ -347,7 +335,7 @@ export function SettingsView({
                 className="btn btn--primary"
                 disabled={sysLoading || sysSaving}
               >
-                {sysSaving ? 'Speichert…' : 'System-Einstellungen speichern'}
+                {sysSaving ? t('common.saving') : t('settings.sysSaveBtn')}
               </button>
             </div>
           </form>
@@ -356,7 +344,7 @@ export function SettingsView({
         {/* 3. RedBerry Updates (OTA) */}
         <section className="card" aria-labelledby="sec-updater-heading">
           <div className="card__header">
-            <h2 id="sec-updater-heading">RedBerry Updates (OTA)</h2>
+            <h2 id="sec-updater-heading">{t('settings.updaterHeading')}</h2>
             <button
               type="button"
               className="btn btn--sm"
@@ -364,13 +352,14 @@ export function SettingsView({
               disabled={updaterLoading}
             >
               <RefreshIcon />
-              <span>Prüfen</span>
+              <span>{t('settings.updaterCheck')}</span>
             </button>
           </div>
 
           <p className="form-hint">
-            Hinweis: Bei einem RedBerry-Update bleiben alle Minecraft-Welten, Backups und
-            Einstellungen in <code className="mono">/var/lib/redberry</code> vollständig erhalten.
+            {t('settings.updaterPreservePrefix')}
+            <code className="mono">/var/lib/redberry</code>
+            {t('settings.updaterPreserveSuffix')}
           </p>
 
           {updaterError && (
@@ -386,31 +375,29 @@ export function SettingsView({
 
           {updaterLoading ? (
             <p role="status" aria-live="polite">
-              Prüfe auf neue Versionen…
+              {t('settings.updaterChecking')}
             </p>
           ) : updater ? (
             <div className="dialog-body">
               <div className="instance-stats">
                 <div className="instance-stat">
-                  <span className="instance-stat__label">Installierte Version</span>
+                  <span className="instance-stat__label">{t('settings.updaterInstalled')}</span>
                   <span className="instance-stat__val mono">{updater.current_version}</span>
                 </div>
                 <div className="instance-stat">
-                  <span className="instance-stat__label">Neueste Version</span>
+                  <span className="instance-stat__label">{t('settings.updaterLatest')}</span>
                   <span className="instance-stat__val mono">
                     {updater.latest_version || updater.current_version}
                   </span>
                 </div>
                 <div className="instance-stat">
-                  <span className="instance-stat__label">Status</span>
+                  <span className="instance-stat__label">{t('settings.updaterStatus')}</span>
                   <span className="instance-stat__val">
-                    {updater.update_available
-                      ? updater.can_self_update
-                        ? 'Update verfügbar'
-                        : 'Update verfügbar (manuell)'
-                      : updater.can_self_update
-                        ? 'Aktuell'
-                        : 'Nur Anzeige'}
+                    {!updater.can_self_update && !updater.update_available
+                      ? t('settings.updaterStatusUnavailable')
+                      : updater.update_available
+                        ? t('settings.updaterStatusAvailable')
+                        : t('settings.updaterStatusUpToDate')}
                   </span>
                 </div>
               </div>
@@ -419,7 +406,7 @@ export function SettingsView({
 
               {updater.release_notes && (
                 <div>
-                  <h3>Änderungen (Changelog)</h3>
+                  <h3>{t('settings.updaterChangelog')}</h3>
                   <div className="changelog-box">{updater.release_notes}</div>
                 </div>
               )}
@@ -432,7 +419,9 @@ export function SettingsView({
                     onClick={handleApplyUpdate}
                     disabled={updating}
                   >
-                    {updating ? 'Installiert Update…' : 'Update installieren'}
+                    {updating
+                      ? t('settings.updaterInstallingBtn')
+                      : t('settings.updaterInstallBtn')}
                   </button>
                 </div>
               )}
@@ -440,30 +429,27 @@ export function SettingsView({
           ) : null}
         </section>
 
-        {/* 4. Über RedBerry */}
+        {/* 4. About RedBerry */}
         <section className="card" aria-labelledby="sec-about-heading">
-          <h2 id="sec-about-heading">Über RedBerry</h2>
-          <p>
-            RedBerry ist ein schlanker, barrierefreier Open-Source Minecraft Server Manager speziell
-            für Raspberry Pi und Linux-Server — entwickelt mit Go, SQLite und Preact.
-          </p>
-          <p className="form-hint">Lizenz: MIT License · Frei und quelloffen.</p>
+          <h2 id="sec-about-heading">{t('settings.aboutHeading')}</h2>
+          <p>{t('settings.aboutBody')}</p>
+          <p className="form-hint">{t('settings.aboutLicense')}</p>
           <div className="btn-group">
             <a
-              href="https://github.com/patrickwahler/redberry"
+              href="https://github.com/redberry-mc/redberry"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn--sm"
             >
-              GitHub-Repository
+              {t('settings.aboutGithub')}
             </a>
             <a
-              href="https://github.com/sponsors/patrickwahler"
+              href="https://github.com/sponsors/redberry-mc"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn--ghost btn--sm"
             >
-              Projekt freiwillig unterstützen (Sponsor)
+              {t('settings.aboutSponsor')}
             </a>
           </div>
         </section>

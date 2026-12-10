@@ -160,7 +160,9 @@ export interface PropertySchema {
   min?: number;
   max?: number;
   label: string;
+  label_en?: string;
   description: string;
+  description_en?: string;
 }
 
 export type ListType = 'ops' | 'whitelist' | 'banned-players' | 'banned-ips';

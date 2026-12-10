@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { api } from '../../api/client';
+import { useI18n, type TranslationKey } from '../../i18n';
 import type { InstanceView, PropertyCategory, PropertySchema } from '../../types/api';
 
 interface PropertiesTabProps {
@@ -7,17 +8,18 @@ interface PropertiesTabProps {
   onAnnounce: (msg: string) => void;
 }
 
-const CATEGORIES: Array<{ id: 'all' | PropertyCategory; label: string }> = [
-  { id: 'all', label: 'Alle' },
-  { id: 'gameplay', label: 'Gameplay' },
-  { id: 'world', label: 'Welt' },
-  { id: 'network', label: 'Netzwerk' },
-  { id: 'security', label: 'Sicherheit' },
-  { id: 'performance', label: 'Performance' },
-  { id: 'advanced', label: 'Erweitert' },
+const CATEGORIES: Array<{ id: 'all' | PropertyCategory; labelKey: TranslationKey }> = [
+  { id: 'all', labelKey: 'props.catAll' },
+  { id: 'gameplay', labelKey: 'props.catGameplay' },
+  { id: 'world', labelKey: 'props.catWorld' },
+  { id: 'network', labelKey: 'props.catNetwork' },
+  { id: 'security', labelKey: 'props.catSecurity' },
+  { id: 'performance', labelKey: 'props.catPerformance' },
+  { id: 'advanced', labelKey: 'props.catAdvanced' },
 ];
 
 export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
+  const { lang, t } = useI18n();
   const [schema, setSchema] = useState<PropertySchema[]>([]);
   const [original, setOriginal] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -41,7 +43,7 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Einstellungen konnten nicht geladen werden.');
+        setError(err instanceof Error ? err.message : t('props.loadError'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -50,7 +52,7 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
     return () => {
       active = false;
     };
-  }, [instance.id]);
+  }, [instance.id, t]);
 
   const dirtyKeys = useMemo(() => {
     const changed: Record<string, string> = {};
@@ -71,13 +73,15 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
     return schema.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!q) return true;
+      const label = (lang === 'en' ? item.label_en || item.label : item.label).toLowerCase();
+      const desc = (
+        lang === 'en' ? item.description_en || item.description : item.description
+      ).toLowerCase();
       return (
-        item.key.toLowerCase().includes(q) ||
-        item.label.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q)
+        item.key.toLowerCase().includes(q) || label.includes(q) || desc.includes(q)
       );
     });
-  }, [schema, category, search]);
+  }, [schema, category, search, lang]);
 
   const handleChange = (key: string, value: string) => {
     setSavedNotice(null);
@@ -96,12 +100,12 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
       setDraft({ ...updated });
       const msg =
         instance.runtime.status === 'running'
-          ? 'server.properties gespeichert. Bitte starte die Instanz neu, damit die Änderungen wirksam werden.'
-          : 'server.properties erfolgreich gespeichert.';
+          ? t('props.savedRunning')
+          : t('props.savedStopped');
       setSavedNotice(msg);
       onAnnounce(msg);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.');
+      setError(err instanceof Error ? err.message : t('props.saveError'));
     } finally {
       setSaving(false);
     }
@@ -115,7 +119,7 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
   if (loading) {
     return (
       <div className="tab-panel" role="status" aria-live="polite">
-        <p>Lade server.properties…</p>
+        <p>{t('props.loading')}</p>
       </div>
     );
   }
@@ -135,7 +139,7 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
       )}
 
       <div className="properties-toolbar">
-        <div className="pill-bar" role="group" aria-label="Kategorien filtern">
+        <div className="pill-bar" role="group" aria-label={t('props.filterAria')}>
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
@@ -144,14 +148,14 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
               aria-pressed={category === cat.id}
               onClick={() => setCategory(cat.id)}
             >
-              {cat.label}
+              {t(cat.labelKey)}
             </button>
           ))}
         </div>
 
         <div className="properties-search">
           <label htmlFor="prop-search" className="sr-only">
-            Einstellungen durchsuchen
+            {t('props.searchLabel')}
           </label>
           <input
             id="prop-search"
@@ -159,13 +163,13 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
             className="form-input"
             value={search}
             onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
-            placeholder="Einstellung suchen (z. B. pvp, motd, view-distance)…"
+            placeholder={t('props.searchPlaceholder')}
           />
         </div>
       </div>
 
       <p className="form-hint" role="status" aria-live="polite">
-        {filteredSchema.length} von {schema.length} Einstellungen angezeigt.
+        {t('props.showingCount', { shown: filteredSchema.length, total: schema.length })}
       </p>
 
       <div className="properties-list">
@@ -174,6 +178,9 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
           const isDirty = Object.prototype.hasOwnProperty.call(dirtyKeys, prop.key);
           const inputId = `prop-${prop.key}`;
           const descId = `prop-desc-${prop.key}`;
+          const displayLabel = lang === 'en' ? prop.label_en || prop.label : prop.label;
+          const displayDesc =
+            lang === 'en' ? prop.description_en || prop.description : prop.description;
 
           return (
             <div
@@ -181,20 +188,14 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
               className={isDirty ? 'property-item property-item--dirty' : 'property-item'}
             >
               <div className="property-item__head">
-                {prop.type === 'bool' ? (
-                  <span id={`prop-lbl-${prop.key}`} className="form-label">
-                    {prop.label}
-                  </span>
-                ) : (
-                  <label htmlFor={inputId} className="form-label">
-                    {prop.label}
-                  </label>
-                )}
+                <label htmlFor={inputId} className="form-label">
+                  {displayLabel}
+                </label>
                 <code className="property-item__key">{prop.key}</code>
               </div>
 
               <span id={descId} className="form-hint">
-                {prop.description}
+                {displayDesc}
               </span>
 
               {prop.type === 'bool' ? (
@@ -203,13 +204,17 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
                     id={inputId}
                     type="checkbox"
                     checked={val === 'true'}
-                    aria-labelledby={`prop-lbl-${prop.key}`}
                     aria-describedby={descId}
                     onChange={(e) =>
-                      handleChange(prop.key, (e.target as HTMLInputElement).checked ? 'true' : 'false')
+                      handleChange(
+                        prop.key,
+                        (e.target as HTMLInputElement).checked ? 'true' : 'false'
+                      )
                     }
                   />
-                  <span>{val === 'true' ? 'Aktiviert (true)' : 'Deaktiviert (false)'}</span>
+                  <span>
+                    {val === 'true' ? t('common.enabledTrue') : t('common.disabledFalse')}
+                  </span>
                 </label>
               ) : prop.type === 'enum' && prop.options ? (
                 <select
@@ -252,17 +257,17 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
       </div>
 
       {dirtyCount > 0 && (
-        <div className="sticky-save-bar" role="region" aria-label="Ungespeicherte Änderungen">
+        <div className="sticky-save-bar" role="region" aria-label={t('props.unsavedAria')}>
           <span>
-            <strong>{dirtyCount}</strong> ungespeicherte{' '}
-            {dirtyCount === 1 ? 'Änderung' : 'Änderungen'}
+            <strong>{dirtyCount}</strong>{' '}
+            {dirtyCount === 1 ? t('props.unsavedOne') : t('props.unsavedMany')}
           </span>
           <div className="btn-group">
             <button type="button" className="btn btn--sm" onClick={handleReset} disabled={saving}>
-              Verwerfen
+              {t('props.discard')}
             </button>
             <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>
-              {saving ? 'Speichert…' : 'Änderungen speichern'}
+              {saving ? t('common.saving') : t('props.saveChanges')}
             </button>
           </div>
         </div>

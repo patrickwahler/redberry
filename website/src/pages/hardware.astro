@@ -5,25 +5,25 @@ import { HARDWARE_ITEMS } from '../data/site';
 ---
 
 <BaseLayout
-  title="Hardware-Checkliste"
-  description="Welche Hardware du für deinen RedBerry Raspberry Pi Minecraft-Server brauchst: Raspberry Pi 4/5, A2 microSD-Karte, Netzteil, Kühlung und Ethernet."
+  title="Hardware Checklist"
+  description="Recommended hardware for running a RedBerry Raspberry Pi Minecraft server: Raspberry Pi 4/5, A2 microSD card, official power supply, cooling, and Ethernet."
   currentPath="/hardware"
 >
   <section class="page-header" aria-labelledby="hardware-page-heading">
     <div class="container">
-      <span class="badge">Empfohlene Hardware · Raspberry Pi 4 &amp; 5</span>
-      <h1 id="hardware-page-heading">Hardware-Checkliste für deinen Minecraft-Server</h1>
+      <span class="badge">Recommended Hardware · Raspberry Pi 4 &amp; 5</span>
+      <h1 id="hardware-page-heading">Hardware Checklist for Your Minecraft Server</h1>
       <p class="lead">
-        RedBerry läuft auf jedem 64-Bit Raspberry Pi 4 oder Raspberry Pi 5. Mit der richtigen
-        Stromversorgung, Kühlung und einer schnellen A2-microSD-Karte läuft dein Server rund um die
-        Uhr stabil und flüssig.
+        RedBerry runs on any 64-bit Raspberry Pi 4 or Raspberry Pi 5. Pairing your board with a
+        reliable power supply, active cooling, and a fast A2 microSD card keeps your server fast
+        and stable 24/7.
       </p>
     </div>
   </section>
 
   <section class="section" aria-labelledby="checklist-heading">
     <div class="container">
-      <h2 id="checklist-heading">Die 5 wichtigen Komponenten</h2>
+      <h2 id="checklist-heading">The 5 Essential Components</h2>
 
       <div class="card-grid">
         {
@@ -51,10 +51,9 @@ import { HARDWARE_ITEMS } from '../data/site';
       </div>
 
       <p class="disclosure-note">
-        <strong>Transparenz-Hinweis:</strong> Mit <code>*</code> gekennzeichnete Links sind
-        empfohlene Hardware-Verweise und können künftig als Partner- bzw. Affiliate-Links
-        eingerichtet werden. Für dich ändert sich der Preis dadurch nicht; RedBerry selbst bleibt
-        zu 100 % kostenlos und Open Source.
+        <strong>Transparency note:</strong> Links marked with <code>*</code> are recommended
+        hardware references and may be configured as affiliate links in the future at no extra cost
+        to you. RedBerry itself is always 100% free and open source.
       </p>
     </div>
   </section>
@@ -62,53 +61,53 @@ import { HARDWARE_ITEMS } from '../data/site';
   <section class="section section--alt" aria-labelledby="comparison-heading">
     <div class="container">
       <div class="section-header">
-        <h2 id="comparison-heading">Welcher Raspberry Pi passt zu deiner Spielgruppe?</h2>
+        <h2 id="comparison-heading">Which Raspberry Pi fits your player group?</h2>
         <p>
-          Richtwerte für aktuelle Minecraft-Versionen (1.21+) mit PaperMC und sinnvoller
-          Sichtweite (<code>view-distance=8</code> bis <code>10</code>).
+          Typical sizing guidelines for modern Minecraft versions (1.21+) running PaperMC with a
+          balanced view distance (<code>view-distance=8</code> to <code>10</code>).
         </p>
       </div>
 
       <div class="table-wrap">
         <table class="data-table">
-          <caption>Leistungs-Vergleich der unterstützten Raspberry Pi Modelle für RedBerry</caption>
+          <caption>Performance comparison of supported Raspberry Pi models for RedBerry</caption>
           <thead>
             <tr>
-              <th scope="col">Modell</th>
-              <th scope="col">Empfohlene Spieler</th>
-              <th scope="col">Parallele Instanzen</th>
-              <th scope="col">Typischer Stromverbrauch</th>
-              <th scope="col">Einschätzung</th>
+              <th scope="col">Model</th>
+              <th scope="col">Recommended Players</th>
+              <th scope="col">Concurrent Instances</th>
+              <th scope="col">Typical Power Draw</th>
+              <th scope="col">Summary</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">Raspberry Pi 4 (4 GB)</th>
-              <td>4–8 Spieler</td>
-              <td>1 Instanz (bis ~2,8 GB RAM)</td>
+              <td>4–8 players</td>
+              <td>1 instance (up to ~2.8 GB RAM)</td>
               <td>~4–6 W</td>
-              <td>Guter Einstieg für kleine Freundesgruppen</td>
+              <td>Great entry point for small friend groups</td>
             </tr>
             <tr>
               <th scope="row">Raspberry Pi 4 (8 GB)</th>
-              <td>6–12 Spieler</td>
-              <td>1–2 Instanzen</td>
+              <td>6–12 players</td>
+              <td>1–2 instances</td>
               <td>~5–7 W</td>
-              <td>Viel Spielraum für Backups &amp; Zweitwelt</td>
+              <td>Extra headroom for backups and a second world</td>
             </tr>
             <tr>
               <th scope="row">Raspberry Pi 5 (4 GB)</th>
-              <td>6–12 Spieler</td>
-              <td>1 Instanz (bis ~2,8 GB RAM)</td>
+              <td>6–12 players</td>
+              <td>1 instance (up to ~2.8 GB RAM)</td>
               <td>~5–9 W</td>
-              <td>Deutlich schnellere Chunk-Generierung</td>
+              <td>Much faster chunk generation and world saves</td>
             </tr>
             <tr>
               <th scope="row">Raspberry Pi 5 (8 GB)</th>
-              <td>10–20+ Spieler</td>
-              <td>2–3 Instanzen parallel</td>
+              <td>10–20+ players</td>
+              <td>2–3 concurrent instances</td>
               <td>~6–10 W</td>
-              <td>Empfohlene Wahl für optimale Performance</td>
+              <td>Best overall choice for smooth performance</td>
             </tr>
           </tbody>
         </table>
@@ -116,8 +115,8 @@ import { HARDWARE_ITEMS } from '../data/site';
 
       <div class="card-footer">
         <div class="btn-group">
-          <a class="btn btn--primary" href="/download">RedBerry Image herunterladen</a>
-          <a class="btn btn--secondary" href="/anleitung">Weiter zur Schritt-für-Schritt Anleitung</a>
+          <a class="btn btn--primary" href="/download">Download RedBerry Image</a>
+          <a class="btn btn--secondary" href="/guide">Continue to Setup Guide</a>
         </div>
       </div>
     </div>

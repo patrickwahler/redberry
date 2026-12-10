@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { ArrowLeftIcon, PlayIcon, RefreshIcon, StopIcon } from '../components/Icons';
+import { useI18n, type TranslationKey } from '../i18n';
 import type { InstanceView } from '../types/api';
 import { engineLabel, getHostDisplay, statusLabel } from '../utils/format';
 import { BackupsTab } from './tabs/BackupsTab';
@@ -20,13 +21,13 @@ interface InstanceDetailViewProps {
   onAnnounce: (msg: string) => void;
 }
 
-const TABS = [
-  { id: 'console', label: 'Konsole & Status' },
-  { id: 'properties', label: 'Server-Einstellungen' },
-  { id: 'lists', label: 'Spieler & Listen' },
-  { id: 'backups', label: 'Backups' },
-  { id: 'options', label: 'Instanz-Optionen' },
-] as const;
+const TABS: Array<{ id: string; labelKey: TranslationKey }> = [
+  { id: 'console', labelKey: 'detail.tabConsole' },
+  { id: 'properties', labelKey: 'detail.tabProperties' },
+  { id: 'lists', labelKey: 'detail.tabLists' },
+  { id: 'backups', labelKey: 'detail.tabBackups' },
+  { id: 'options', labelKey: 'detail.tabOptions' },
+];
 
 export function InstanceDetailView({
   instance,
@@ -39,19 +40,18 @@ export function InstanceDetailView({
   onDeleted,
   onAnnounce,
 }: InstanceDetailViewProps) {
+  const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   if (!instance) {
     return (
       <section className="empty-state">
-        <h1>Instanz nicht gefunden</h1>
-        <p className="empty-state__desc">
-          Die angeforderte Minecraft-Instanz existiert nicht oder wurde gelöscht.
-        </p>
+        <h1>{t('detail.notFoundTitle')}</h1>
+        <p className="empty-state__desc">{t('detail.notFoundDesc')}</p>
         <button type="button" className="btn btn--primary" onClick={onBack}>
           <ArrowLeftIcon />
-          <span>Zurück zum Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </button>
       </section>
     );
@@ -85,7 +85,7 @@ export function InstanceDetailView({
       <div>
         <button type="button" className="btn btn--ghost btn--sm" onClick={onBack}>
           <ArrowLeftIcon />
-          <span>Zurück zum Dashboard</span>
+          <span>{t('common.backToDashboard')}</span>
         </button>
       </div>
 
@@ -94,7 +94,7 @@ export function InstanceDetailView({
           <div className="inline-row">
             <h1>{instance.name}</h1>
             <span className={`badge badge--${st}`}>
-              {statusLabel(st, instance.runtime.download_progress)}
+              {statusLabel(st, t, instance.runtime.download_progress)}
             </span>
           </div>
           <p className="page-subtitle">
@@ -115,7 +115,7 @@ export function InstanceDetailView({
               disabled={isTransitioning}
             >
               <PlayIcon />
-              <span>Starten</span>
+              <span>{t('detail.btnStart')}</span>
             </button>
           ) : (
             <>
@@ -126,7 +126,7 @@ export function InstanceDetailView({
                 disabled={isTransitioning}
               >
                 <StopIcon />
-                <span>Stoppen</span>
+                <span>{t('detail.btnStop')}</span>
               </button>
               <button
                 type="button"
@@ -135,15 +135,15 @@ export function InstanceDetailView({
                 disabled={isTransitioning}
               >
                 <RefreshIcon />
-                <span>Neustarten</span>
+                <span>{t('detail.btnRestart')}</span>
               </button>
             </>
           )}
         </div>
       </div>
 
-      <section aria-label="Instanzverwaltung">
-        <div role="tablist" aria-label="Instanzbereiche" className="tabs-bar">
+      <section aria-label={t('detail.sectionLabel')}>
+        <div role="tablist" aria-label={t('detail.tablistLabel')} className="tabs-bar">
           {TABS.map((tab, idx) => (
             <button
               key={tab.id}
@@ -160,7 +160,7 @@ export function InstanceDetailView({
               onClick={() => setActiveIndex(idx)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>

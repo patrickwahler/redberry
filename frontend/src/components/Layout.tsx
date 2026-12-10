@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { useI18n } from '../i18n';
 import type { AuthStatus } from '../types/api';
 import type { ThemeMode } from '../utils/theme';
 import {
@@ -12,6 +13,7 @@ import {
   SettingsIcon,
   SunIcon,
 } from './Icons';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface LayoutProps {
   currentPath: string;
@@ -36,6 +38,7 @@ export function Layout({
   appVersion,
   children,
 }: LayoutProps) {
+  const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export function Layout({
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
-        Zum Hauptinhalt springen
+        {t('nav.skipToContent')}
       </a>
 
       <header className="app-header">
@@ -70,37 +73,35 @@ export function Layout({
             type="button"
             className="btn btn--ghost btn--icon mobile-menu-btn"
             onClick={() => setDrawerOpen(true)}
-            aria-label="Navigationsmenü öffnen"
+            aria-label={t('nav.openMenu')}
             aria-expanded={drawerOpen}
             aria-controls="primary-sidebar"
           >
             <MenuIcon />
           </button>
 
-          <a
-            href="/"
-            className="brand-link"
-            onClick={(e) => handleLinkClick(e, '/')}
-          >
+          <a href="/" className="brand-link" onClick={(e) => handleLinkClick(e, '/')}>
             <span className="brand-mark">
               <BerryIcon />
             </span>
-            <span>RedBerry</span>
-            <span className="brand-tag">Minecraft Manager</span>
+            <span>{t('app.name')}</span>
+            <span className="brand-tag">{t('app.tagline')}</span>
           </a>
         </div>
 
         <div className="app-header__right">
+          <LanguageSwitcher />
+
           <button
             type="button"
             className="btn btn--ghost btn--sm"
             onClick={onToggleTheme}
             aria-label={
-              theme === 'dark' ? 'Zum hellen Design wechseln' : 'Zum dunklen Design wechseln'
+              theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')
             }
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-            <span>{theme === 'dark' ? 'Hell' : 'Dunkel'}</span>
+            <span>{theme === 'dark' ? t('theme.light') : t('theme.dark')}</span>
           </button>
 
           {authStatus.enabled && authStatus.authenticated && (
@@ -108,10 +109,10 @@ export function Layout({
               type="button"
               className="btn btn--ghost btn--sm"
               onClick={onLogout}
-              aria-label="Abmelden"
+              aria-label={t('common.logout')}
             >
               <LogoutIcon />
-              <span>Abmelden</span>
+              <span>{t('common.logout')}</span>
             </button>
           )}
         </div>
@@ -127,27 +128,27 @@ export function Layout({
         <aside
           id="primary-sidebar"
           className={drawerOpen ? 'app-sidebar app-sidebar--open' : 'app-sidebar'}
-          aria-label="Hauptnavigation"
+          aria-label={t('nav.mainNav')}
         >
           <div className="sidebar-header">
             <span className="brand-link">
               <span className="brand-mark">
                 <BerryIcon />
               </span>
-              <span>RedBerry</span>
+              <span>{t('app.name')}</span>
             </span>
             <button
               type="button"
               className="btn btn--ghost btn--icon"
               onClick={() => setDrawerOpen(false)}
-              aria-label="Navigationsmenü schließen"
+              aria-label={t('nav.closeMenu')}
             >
               <CloseIcon />
             </button>
           </div>
 
-          <nav aria-label="Bereiche">
-            <p className="sidebar-section-title">Verwaltung</p>
+          <nav aria-label={t('nav.sections')}>
+            <p className="sidebar-section-title">{t('nav.management')}</p>
             <ul className="sidebar-nav__list">
               <li>
                 <a
@@ -157,7 +158,7 @@ export function Layout({
                   onClick={(e) => handleLinkClick(e, '/')}
                 >
                   <ServerIcon />
-                  <span>Dashboard & Instanzen</span>
+                  <span>{t('nav.dashboard')}</span>
                 </a>
               </li>
               <li>
@@ -168,7 +169,7 @@ export function Layout({
                   onClick={(e) => handleLinkClick(e, '/settings')}
                 >
                   <SettingsIcon />
-                  <span>Einstellungen & Updates</span>
+                  <span>{t('nav.settings')}</span>
                 </a>
               </li>
             </ul>
@@ -180,10 +181,10 @@ export function Layout({
                 className={streamConnected ? 'stream-dot' : 'stream-dot stream-dot--offline'}
                 aria-hidden="true"
               />
-              <span>{streamConnected ? 'Live-Verbindung aktiv' : 'Polling-Modus aktiv'}</span>
+              <span>{streamConnected ? t('nav.liveConnected') : t('nav.pollingMode')}</span>
             </div>
             {authStatus.enabled && authStatus.username && (
-              <span>Angemeldet als {authStatus.username}</span>
+              <span>{t('nav.loggedInAs', { username: authStatus.username })}</span>
             )}
             <span>RedBerry {appVersion}</span>
           </div>

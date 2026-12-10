@@ -1,5 +1,6 @@
+import { useI18n } from '../i18n';
 import type { InstanceView, SystemMetrics } from '../types/api';
-import { formatMB, formatUptime } from '../utils/format';
+import { formatMB, formatNumber1, formatUptime } from '../utils/format';
 
 interface SystemMetricsBarProps {
   metrics: SystemMetrics | null;
@@ -13,16 +14,18 @@ function progressVariant(pct: number): string {
 }
 
 export function SystemMetricsBar({ metrics, instances }: SystemMetricsBarProps) {
+  const { lang, t } = useI18n();
+
   const allocatedMB = instances
     .filter((i) => i.runtime.status === 'running' || i.runtime.status === 'starting')
     .reduce((sum, i) => sum + i.ram_mb, 0);
 
   if (!metrics) {
     return (
-      <section aria-label="Systemleistung" className="metrics-grid">
+      <section aria-label={t('metrics.sectionLabel')} className="metrics-grid">
         <div className="metric-card">
-          <span className="metric-card__top">Systemdaten</span>
-          <span className="metric-card__value">Wird geladen…</span>
+          <span className="metric-card__top">{t('metrics.loadingTitle')}</span>
+          <span className="metric-card__value">{t('metrics.loadingValue')}</span>
         </div>
       </section>
     );
@@ -31,12 +34,13 @@ export function SystemMetricsBar({ metrics, instances }: SystemMetricsBarProps) 
   const cpuPct = Math.min(100, Math.max(0, Math.round(metrics.cpu_percent)));
   const ramPct = Math.min(100, Math.max(0, Math.round(metrics.ram_used_percent)));
   const diskPct = Math.min(100, Math.max(0, Math.round(metrics.disk_used_percent)));
+  const runningCount = instances.filter((i) => i.runtime.status === 'running').length;
 
   return (
-    <section aria-label="Systemleistung" className="metrics-grid">
+    <section aria-label={t('metrics.sectionLabel')} className="metrics-grid">
       <article className="metric-card">
         <div className="metric-card__top">
-          <span>CPU-Auslastung</span>
+          <span>{t('metrics.cpuTitle')}</span>
           <span>{metrics.arch}</span>
         </div>
         <div className="metric-card__value">{cpuPct} %</div>
@@ -44,78 +48,80 @@ export function SystemMetricsBar({ metrics, instances }: SystemMetricsBarProps) 
           className={progressVariant(cpuPct)}
           value={cpuPct}
           max={100}
-          aria-label={`CPU-Auslastung ${cpuPct} Prozent`}
+          aria-label={t('metrics.cpuAria', { pct: cpuPct })}
         />
         <span className="metric-card__sub">{metrics.platform}</span>
       </article>
 
       <article className="metric-card">
         <div className="metric-card__top">
-          <span>Arbeitsspeicher</span>
+          <span>{t('metrics.ramTitle')}</span>
           <span>{ramPct} %</span>
         </div>
         <div className="metric-card__value">
-          {formatMB(metrics.ram_used_mb)} / {formatMB(metrics.ram_total_mb)}
+          {formatMB(metrics.ram_used_mb, lang)} / {formatMB(metrics.ram_total_mb, lang)}
         </div>
         <progress
           className={progressVariant(ramPct)}
           value={ramPct}
           max={100}
-          aria-label={`Arbeitsspeicher ${ramPct} Prozent belegt`}
+          aria-label={t('metrics.ramAria', { pct: ramPct })}
         />
         <span className="metric-card__sub">
-          Zugewiesen: {formatMB(allocatedMB)} · Frei: {formatMB(metrics.ram_available_mb)}
+          {t('metrics.ramSub', {
+            allocated: formatMB(allocatedMB, lang),
+            free: formatMB(metrics.ram_available_mb, lang),
+          })}
         </span>
       </article>
 
       <article className="metric-card">
         <div className="metric-card__top">
-          <span>CPU-Temperatur</span>
-          <span>Sensor</span>
+          <span>{t('metrics.tempTitle')}</span>
+          <span>{t('metrics.tempSensor')}</span>
         </div>
         <div className="metric-card__value">
           {typeof metrics.cpu_temp_c === 'number'
-            ? `${metrics.cpu_temp_c.toFixed(1).replace('.', ',')} °C`
-            : 'Nicht verfügbar'}
+            ? `${formatNumber1(metrics.cpu_temp_c, lang)} °C`
+            : t('metrics.tempUnavailable')}
         </div>
         <span className="metric-card__sub">
           {typeof metrics.cpu_temp_c === 'number'
             ? metrics.cpu_temp_c >= 75
-              ? 'Erhöht — Kühlung prüfen'
-              : 'Normalbereich'
-            : 'Nur auf Linux / Raspberry Pi'}
+              ? t('metrics.tempHigh')
+              : t('metrics.tempNormal')
+            : t('metrics.tempLinuxOnly')}
         </span>
       </article>
 
       <article className="metric-card">
         <div className="metric-card__top">
-          <span>Speicherplatz</span>
+          <span>{t('metrics.diskTitle')}</span>
           <span>{diskPct} %</span>
         </div>
         <div className="metric-card__value">
-          {metrics.disk_used_gb.toFixed(1).replace('.', ',')} /{' '}
-          {metrics.disk_total_gb.toFixed(1).replace('.', ',')} GB
+          {formatNumber1(metrics.disk_used_gb, lang)} / {formatNumber1(metrics.disk_total_gb, lang)}{' '}
+          GB
         </div>
         <progress
           className={progressVariant(diskPct)}
           value={diskPct}
           max={100}
-          aria-label={`Speicherplatz ${diskPct} Prozent belegt`}
+          aria-label={t('metrics.diskAria', { pct: diskPct })}
         />
         <span className="metric-card__sub">
-          Frei: {metrics.disk_free_gb.toFixed(1).replace('.', ',')} GB
+          {t('metrics.diskFree', { free: formatNumber1(metrics.disk_free_gb, lang) })}
         </span>
       </article>
 
       <article className="metric-card">
         <div className="metric-card__top">
-          <span>Host-Laufzeit</span>
+          <span>{t('metrics.uptimeTitle')}</span>
           <span>{metrics.os}</span>
         </div>
-        <div className="metric-card__value">{formatUptime(metrics.uptime_seconds)}</div>
+        <div className="metric-card__value">{formatUptime(metrics.uptime_seconds, lang)}</div>
         <span className="metric-card__sub">
-          {instances.filter((i) => i.runtime.status === 'running').length} von {instances.length}{' '}
-          Instanzen aktiv
+          {t('metrics.uptimeSub', { running: runningCount, total: instances.length })}
         </span>
       </article>
     </section>

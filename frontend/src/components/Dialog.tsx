@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { useI18n } from '../i18n';
 import { CloseIcon } from './Icons';
 
 interface DialogProps {
@@ -24,6 +25,7 @@ export function Dialog({
   children,
   footer,
 }: DialogProps) {
+  const { t } = useI18n();
   const panelRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -32,7 +34,6 @@ export function Dialog({
     const previousFocus = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
 
-    // Move focus into the dialog
     const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
     if (focusables && focusables.length > 0) {
       focusables[0].focus();
@@ -92,7 +93,7 @@ export function Dialog({
             type="button"
             className="btn btn--ghost btn--icon"
             onClick={onClose}
-            aria-label="Dialog schließen"
+            aria-label={t('common.closeDialog')}
           >
             <CloseIcon />
           </button>

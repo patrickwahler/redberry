@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../api/client';
+import { useI18n } from '../../i18n';
 import type { ConsoleLine, InstanceView } from '../../types/api';
-import { formatMB, formatTime, formatUptime } from '../../utils/format';
+import { formatMB, formatNumber1, formatTime, formatUptime } from '../../utils/format';
 
 interface ConsoleTabProps {
   instance: InstanceView;
@@ -10,6 +11,7 @@ interface ConsoleTabProps {
 const MAX_LINES = 600;
 
 export function ConsoleTab({ instance }: ConsoleTabProps) {
+  const { lang, t } = useI18n();
   const [lines, setLines] = useState<ConsoleLine[]>([]);
   const [autoScroll, setAutoScroll] = useState(true);
   const [connected, setConnected] = useState(false);
@@ -63,7 +65,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
       await api.sendCommand(instance.id, trimmed);
       setCommand('');
     } catch (err) {
-      setCmdError(err instanceof Error ? err.message : 'Befehl konnte nicht gesendet werden.');
+      setCmdError(err instanceof Error ? err.message : t('console.sendError'));
     } finally {
       setSending(false);
     }
@@ -74,21 +76,24 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
 
   return (
     <div className="tab-panel">
-      <div className="instance-stats" aria-label="Live-Instanzmetriken">
+      <div className="instance-stats" aria-label={t('console.metricsAria')}>
         <div className="instance-stat">
-          <span className="instance-stat__label">CPU</span>
-          <span className="instance-stat__val">{instance.runtime.cpu_percent.toFixed(1)} %</span>
-        </div>
-        <div className="instance-stat">
-          <span className="instance-stat__label">RAM (belegt / max)</span>
+          <span className="instance-stat__label">{t('console.cpu')}</span>
           <span className="instance-stat__val">
-            {formatMB(instance.runtime.ram_used_mb)} / {formatMB(instance.ram_mb)}
+            {formatNumber1(instance.runtime.cpu_percent, lang)} %
           </span>
         </div>
         <div className="instance-stat">
-          <span className="instance-stat__label">Spieler · Laufzeit</span>
+          <span className="instance-stat__label">{t('console.ram')}</span>
           <span className="instance-stat__val">
-            {instance.runtime.players_online} online · {formatUptime(instance.runtime.uptime_seconds)}
+            {formatMB(instance.runtime.ram_used_mb, lang)} / {formatMB(instance.ram_mb, lang)}
+          </span>
+        </div>
+        <div className="instance-stat">
+          <span className="instance-stat__label">{t('console.playersUptime')}</span>
+          <span className="instance-stat__val">
+            {t('console.online', { count: instance.runtime.players_online })} ·{' '}
+            {formatUptime(instance.runtime.uptime_seconds, lang)}
           </span>
         </div>
       </div>
@@ -96,21 +101,21 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
       {instance.runtime.status === 'downloading' && (
         <div className="card">
           <div className="inline-row inline-row--between">
-            <strong>Server-JAR wird heruntergeladen…</strong>
+            <strong>{t('console.downloadingJar')}</strong>
             <span>{instance.runtime.download_progress} %</span>
           </div>
           <progress
             className="rb-progress"
             value={instance.runtime.download_progress}
             max={100}
-            aria-label={`Download-Fortschritt ${instance.runtime.download_progress} Prozent`}
+            aria-label={t('console.downloadAria', { pct: instance.runtime.download_progress })}
           />
         </div>
       )}
 
       {instance.runtime.last_error && (
         <div className="alert alert--error" role="alert">
-          <span>Letzter Fehler: {instance.runtime.last_error}</span>
+          <span>{t('console.lastError', { error: instance.runtime.last_error })}</span>
         </div>
       )}
 
@@ -120,7 +125,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
             className={connected ? 'stream-dot' : 'stream-dot stream-dot--offline'}
             aria-hidden="true"
           />
-          <span>{connected ? 'Live-Konsole verbunden' : 'Verbindung wird aufgebaut…'}</span>
+          <span>{connected ? t('console.connected') : t('console.connecting')}</span>
         </div>
 
         <div className="inline-row">
@@ -130,10 +135,10 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
               checked={autoScroll}
               onChange={(e) => setAutoScroll((e.target as HTMLInputElement).checked)}
             />
-            <span>Auto-Scroll</span>
+            <span>{t('console.autoScroll')}</span>
           </label>
           <button type="button" className="btn btn--sm" onClick={() => setLines([])}>
-            Ansicht leeren
+            {t('console.clearView')}
           </button>
         </div>
       </div>
@@ -142,19 +147,17 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
         ref={outputRef}
         className="console-output"
         role="log"
-        aria-label="Live Server-Konsole"
+        aria-label={t('console.logAria')}
         aria-live="polite"
         aria-relevant="additions"
         tabIndex={0}
       >
         {lines.length === 0 ? (
-          <span className="console-line__time">
-            Noch keine Konsolenausgabe vorhanden. Starte den Server, um Live-Logs zu sehen.
-          </span>
+          <span className="console-line__time">{t('console.empty')}</span>
         ) : (
           lines.map((entry, idx) => (
             <div key={`${entry.timestamp}-${idx}`} className="console-line">
-              <span className="console-line__time">{formatTime(entry.timestamp)}</span>
+              <span className="console-line__time">{formatTime(entry.timestamp, lang)}</span>
               <span className="console-line__text">{entry.line}</span>
             </div>
           ))
@@ -163,7 +166,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
 
       <form className="console-form" onSubmit={handleSendCommand}>
         <label htmlFor="console-cmd-input" className="sr-only">
-          Server-Befehl eingeben
+          {t('console.cmdLabel')}
         </label>
         <input
           id="console-cmd-input"
@@ -172,9 +175,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
           value={command}
           onInput={(e) => setCommand((e.target as HTMLInputElement).value)}
           placeholder={
-            isRunning
-              ? 'Befehl eingeben (z. B. list, say Hallo, op Spielername)…'
-              : 'Server muss laufen, um Befehle zu senden'
+            isRunning ? t('console.cmdPlaceholderRunning') : t('console.cmdPlaceholderStopped')
           }
           disabled={!isRunning || sending}
         />
@@ -183,7 +184,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
           className="btn btn--primary"
           disabled={!isRunning || sending || !command.trim()}
         >
-          {sending ? 'Sendet…' : 'Senden'}
+          {sending ? t('console.sending') : t('console.send')}
         </button>
       </form>
 

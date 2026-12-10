@@ -1,13 +1,13 @@
-# Sicherheitsrichtlinie (Security Policy)
+# Security Policy
 
-## Unterstützte Versionen
+## Supported Versions
 
-Sicherheitsupdates werden stets für das aktuellste Release über den eingebauten OTA-Updater sowie als neues SD-Karten-Image bereitgestellt.
+Security updates are delivered continuously for the latest release via the built-in OTA updater and as fresh SD card images on GitHub Releases.
 
-## Sicherheitslücke melden
+## Reporting a Vulnerability
 
-Bitte melde Sicherheitslücken **nicht** über öffentliche GitHub Issues. Nutze stattdessen **GitHub Security Advisories** („Report a vulnerability“ im Security-Tab des Repositories).
+Please **do not** report security vulnerabilities through public GitHub issues. Instead, use **GitHub Security Advisories** ("Report a vulnerability" in the Security tab of this repository).
 
-## Sicherheitshinweis zum Betrieb
+## Operational Security Note
 
-RedBerry startet standardmäßig ohne Login für ein einfaches Onboarding im privaten Heimnetz. Wenn dein Raspberry Pi aus dem Internet oder einem geteilten Netzwerk erreichbar ist, aktiviere unbedingt die integrierte Authentifizierung in den RedBerry-Einstellungen und gib im Router ausschließlich die benötigten Minecraft-Ports (z. B. `25565/tcp`) frei — **niemals** Port `80` des Admin-Panels ungeschützt ins Internet.
+RedBerry starts without authentication by default for zero-friction setup on a private home network. If your Raspberry Pi is reachable from the internet or a shared network, enable authentication in RedBerry Settings and only forward the required Minecraft TCP ports (e.g. `25565/tcp`) on your router — **never** expose port `80` of the admin panel directly to the public internet without protection.

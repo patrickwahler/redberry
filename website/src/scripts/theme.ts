@@ -18,12 +18,12 @@ function applyTheme(theme: Theme, toggleButton: HTMLButtonElement | null): void 
   toggleButton.setAttribute('aria-pressed', String(isDark));
   toggleButton.setAttribute(
     'aria-label',
-    isDark ? 'Zu hellem Design wechseln' : 'Zu dunklem Design wechseln'
+    isDark ? 'Switch to light theme' : 'Switch to dark theme'
   );
 
   const labelEl = toggleButton.querySelector<HTMLElement>('[data-theme-label]');
   if (labelEl) {
-    labelEl.textContent = isDark ? 'Hell' : 'Dunkel';
+    labelEl.textContent = isDark ? 'Light' : 'Dark';
   }
 }
 

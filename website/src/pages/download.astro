@@ -6,16 +6,16 @@ import { SITE } from '../data/site';
 
 <BaseLayout
   title="Download"
-  description="Lade das offizielle RedBerry Raspberry Pi Image (redberry-v1.0.0-arm64.img.xz) über GitHub Releases herunter — inklusive SHA256-Prüfung und Changelog."
+  description="Download the official RedBerry Raspberry Pi image (redberry-v1.0.0-arm64.img.xz) from GitHub Releases — including SHA256 verification and changelog."
   currentPath="/download"
 >
   <section class="page-header" aria-labelledby="download-heading">
     <div class="container">
-      <span class="badge badge--success">Aktuelles Release · {SITE.version}</span>
-      <h1 id="download-heading">RedBerry herunterladen</h1>
+      <span class="badge badge--success">Latest Release · {SITE.version}</span>
+      <h1 id="download-heading">Download RedBerry</h1>
       <p class="lead">
-        Fertiges 64-Bit SD-Karten-Image für Raspberry Pi 4 und Raspberry Pi 5. Direkt gehostet auf
-        GitHub Releases — kostenlos, werbefrei und Open Source.
+        Ready-to-flash 64-bit SD card image for Raspberry Pi 4 and Raspberry Pi 5. Hosted directly
+        on GitHub Releases — free, ad-free, and open source.
       </p>
     </div>
   </section>
@@ -23,18 +23,18 @@ import { SITE } from '../data/site';
   <section class="section" aria-labelledby="latest-release-heading">
     <div class="container container--narrow">
       <article class="download-box">
-        <span class="badge">Empfohlener Download · ARM64</span>
+        <span class="badge">Recommended Download · ARM64</span>
         <h2 id="latest-release-heading">{SITE.imageFilename}</h2>
         <p>
-          Enthält Raspberry Pi OS Lite (64-Bit), OpenJDK 21, mDNS (<code>redberry.local</code>),
-          das ressourcenschonende RedBerry Go-Backend sowie die barrierefreie Web-Oberfläche.
+          Includes Raspberry Pi OS Lite (64-bit), OpenJDK 21, mDNS (<code>redberry.local</code>),
+          the lightweight RedBerry Go backend, and the accessible web dashboard.
         </p>
 
         <ul class="meta-list">
           <li><strong>Version:</strong> {SITE.version}</li>
-          <li><strong>Architektur:</strong> 64-Bit ARM64 (Pi 4 &amp; Pi 5)</li>
-          <li><strong>Format:</strong> <code>.img.xz</code> (direkt für Raspberry Pi Imager)</li>
-          <li><strong>Lizenz:</strong> MIT (Open Source)</li>
+          <li><strong>Architecture:</strong> 64-bit ARM64 (Pi 4 &amp; Pi 5)</li>
+          <li><strong>Format:</strong> <code>.img.xz</code> (flash directly with Raspberry Pi Imager)</li>
+          <li><strong>License:</strong> MIT (Open Source)</li>
         </ul>
 
         <div class="btn-group">
@@ -44,18 +44,18 @@ import { SITE } from '../data/site';
             target="_blank"
             rel="noopener noreferrer"
           >
-            {SITE.imageFilename} auf GitHub Releases laden
+            Download {SITE.imageFilename} on GitHub Releases
           </a>
-          <a class="btn btn--secondary" href="/anleitung">Zur Installations-Anleitung</a>
+          <a class="btn btn--secondary" href="/guide">Read Setup Guide</a>
         </div>
       </article>
 
       <div class="callout">
-        <span class="callout-title">Du nutzt RedBerry bereits?</span>
+        <span class="callout-title">Already running RedBerry?</span>
         <p>
-          Dann musst du die SD-Karte <strong>nicht</strong> neu flashen! Öffne einfach
-          <code>http://redberry.local</code> und aktualisiere unter <em>System → Updates</em> per
-          1-Klick-OTA-Update. Alle Welten in <code>/var/lib/redberry</code> bleiben erhalten.
+          You do <strong>not</strong> need to re-flash your SD card! Simply open
+          <code>http://redberry.local</code> and upgrade under <em>System → Updates</em> using the
+          1-click OTA updater. All worlds in <code>/var/lib/redberry</code> are preserved.
         </p>
       </div>
     </div>
@@ -63,16 +63,16 @@ import { SITE } from '../data/site';
 
   <section class="section section--alt" id="sha256" aria-labelledby="sha256-heading">
     <div class="container container--narrow">
-      <h2 id="sha256-heading">Integrität prüfen (SHA256-Prüfsumme)</h2>
+      <h2 id="sha256-heading">Verify Integrity (SHA256 Checksum)</h2>
       <p>
-        Zu jedem Release liegt auf GitHub eine <code>SHA256SUMS</code>-Datei bei. Damit kannst du
-        vor dem Flashen sicherstellen, dass dein Download vollständig und unverändert ist:
+        Every GitHub Release includes a <code>SHA256SUMS</code> file so you can verify your
+        download is complete and untampered before flashing:
       </p>
 
       <div class="code-block">
         <div class="code-block-header">
           <span>Windows (PowerShell)</span>
-          <button type="button" class="copy-btn" data-copy-target="sha-win">Kopieren</button>
+          <button type="button" class="copy-btn" data-copy-target="sha-win">Copy</button>
         </div>
         <pre><code id="sha-win">Get-FileHash .\redberry-v1.0.0-arm64.img.xz -Algorithm SHA256</code></pre>
       </div>
@@ -80,7 +80,7 @@ import { SITE } from '../data/site';
       <div class="code-block">
         <div class="code-block-header">
           <span>macOS (Terminal)</span>
-          <button type="button" class="copy-btn" data-copy-target="sha-mac">Kopieren</button>
+          <button type="button" class="copy-btn" data-copy-target="sha-mac">Copy</button>
         </div>
         <pre><code id="sha-mac">shasum -a 256 redberry-v1.0.0-arm64.img.xz</code></pre>
       </div>
@@ -88,7 +88,7 @@ import { SITE } from '../data/site';
       <div class="code-block">
         <div class="code-block-header">
           <span>Linux (Terminal)</span>
-          <button type="button" class="copy-btn" data-copy-target="sha-linux">Kopieren</button>
+          <button type="button" class="copy-btn" data-copy-target="sha-linux">Copy</button>
         </div>
         <pre><code id="sha-linux">sha256sum -c SHA256SUMS</code></pre>
       </div>
@@ -97,18 +97,18 @@ import { SITE } from '../data/site';
 
   <section class="section" id="changelog" aria-labelledby="changelog-heading">
     <div class="container container--narrow">
-      <h2 id="changelog-heading">Changelog &amp; OTA-Updates</h2>
+      <h2 id="changelog-heading">Changelog &amp; OTA Updates</h2>
 
       <article class="card">
-        <span class="badge badge--neutral">{SITE.version} · Erstveröffentlichung</span>
+        <span class="badge badge--neutral">{SITE.version} · Initial Release</span>
         <h3>RedBerry {SITE.version}</h3>
         <ul class="checklist">
-          <li>Plug &amp; Play 64-Bit Raspberry Pi Image (<code>pi-gen</code>) mit mDNS (<code>redberry.local</code>) und automatischer SD-Karten-Erweiterung.</li>
-          <li>Ressourcenschonendes Go-Backend (~20 MB RAM) mit SQLite, Live-Telemetrie (CPU, RAM, Temperatur) und WebSocket-Konsole.</li>
-          <li>Multi-Instanz-Verwaltung für offizielle Vanilla- und PaperMC-Releases inklusive RAM-Guard-Schutz.</li>
-          <li>Vollständiger <code>server.properties</code>-Editor, Whitelist/Ops/Bans, Backups und Opt-In Passwortschutz (Argon2id).</li>
-          <li>Datenverlustfreier 1-Klick-OTA-Updater mit Signatur-/Hash-Prüfung und automatischem Rollback.</li>
-          <li>Barrierefreie Web-Oberfläche nach WCAG 2.2 AA mit Light- und Dark-Mode.</li>
+          <li>Plug &amp; play 64-bit Raspberry Pi image (<code>pi-gen</code>) with mDNS (<code>redberry.local</code>) and automatic SD card expansion.</li>
+          <li>Lightweight Go backend (~20 MB RAM) with SQLite, live telemetry (CPU, RAM, temperature), and WebSocket console.</li>
+          <li>Multi-instance management for official Vanilla and PaperMC releases with built-in RAM Guard protection.</li>
+          <li>Complete <code>server.properties</code> editor, whitelist/ops/bans management, backups, and opt-in Argon2id authentication.</li>
+          <li>Data-safe 1-click OTA updater with SHA256 checksum verification and automatic rollback.</li>
+          <li>WCAG 2.2 AA accessible web interface with Light and Dark modes.</li>
         </ul>
         <div class="card-footer">
           <a
@@ -117,7 +117,7 @@ import { SITE } from '../data/site';
             target="_blank"
             rel="noopener noreferrer"
           >
-            Alle Release Notes auf GitHub ansehen
+            View All Release Notes on GitHub
           </a>
         </div>
       </article>

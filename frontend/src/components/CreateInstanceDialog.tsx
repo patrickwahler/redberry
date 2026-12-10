@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api/client';
+import { useI18n } from '../i18n';
 import type { EngineType, InstanceView, SystemMetrics, VersionInfo } from '../types/api';
 import { formatMB, slugifyId, suggestNextPort } from '../utils/format';
 import { Dialog } from './Dialog';
@@ -19,6 +20,7 @@ export function CreateInstanceDialog({
   metrics,
   onCreated,
 }: CreateInstanceDialogProps) {
+  const { lang, t } = useI18n();
   const [name, setName] = useState('');
   const [id, setId] = useState('');
   const [idEdited, setIdEdited] = useState(false);
@@ -30,20 +32,18 @@ export function CreateInstanceDialog({
   const [mcVersion, setMcVersion] = useState('');
   const [port, setPort] = useState(() => suggestNextPort(instances));
   const [ramMB, setRamMB] = useState(1024);
-  const [motd, setMotd] = useState('Willkommen auf meinem RedBerry Minecraft Server!');
+  const [motd, setMotd] = useState(() => t('create.motdDefault'));
   const [eulaAccepted, setEulaAccepted] = useState(false);
   const [autoStart, setAutoStart] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset suggested port when dialog opens
   useEffect(() => {
     if (!open) return;
     setPort(suggestNextPort(instances));
     setError(null);
   }, [open, instances]);
 
-  // Fetch versions whenever dialog opens or engine/snapshots changes
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -60,9 +60,7 @@ export function CreateInstanceDialog({
       .catch((err) => {
         if (!active) return;
         setVersions([]);
-        setVersionsError(
-          err instanceof Error ? err.message : 'Versionen konnten nicht geladen werden.'
-        );
+        setVersionsError(err instanceof Error ? err.message : t('create.versionsError'));
       })
       .finally(() => {
         if (active) setVersionsLoading(false);
@@ -71,7 +69,7 @@ export function CreateInstanceDialog({
     return () => {
       active = false;
     };
-  }, [open, engine, snapshots]);
+  }, [open, engine, snapshots, t]);
 
   const handleNameChange = (val: string) => {
     setName(val);
@@ -87,25 +85,23 @@ export function CreateInstanceDialog({
     const trimmedName = name.trim();
     const trimmedId = id.trim();
     if (!trimmedName) {
-      setError('Bitte gib einen Namen für die Instanz ein.');
+      setError(t('create.errName'));
       return;
     }
     if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(trimmedId)) {
-      setError(
-        'Die Instanz-ID muss 2 bis 39 Zeichen lang sein und darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.'
-      );
+      setError(t('create.errId'));
       return;
     }
     if (!mcVersion) {
-      setError('Bitte wähle eine Minecraft-Version aus.');
+      setError(t('create.errVersion'));
       return;
     }
     if (ramMB < 256) {
-      setError('Der Arbeitsspeicher muss mindestens 256 MB betragen.');
+      setError(t('create.errRam'));
       return;
     }
     if (!eulaAccepted) {
-      setError('Bitte akzeptiere die Minecraft-EULA, um den Server erstellen zu können.');
+      setError(t('create.errEula'));
       return;
     }
 
@@ -122,7 +118,6 @@ export function CreateInstanceDialog({
         auto_start: autoStart,
         motd: motd.trim() || undefined,
       });
-      // Reset form
       setName('');
       setId('');
       setIdEdited(false);
@@ -131,7 +126,7 @@ export function CreateInstanceDialog({
       onCreated(created);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Instanz konnte nicht erstellt werden.');
+      setError(err instanceof Error ? err.message : t('create.errCreate'));
     } finally {
       setSubmitting(false);
     }
@@ -141,18 +136,22 @@ export function CreateInstanceDialog({
   const totalRAM = metrics?.ram_total_mb ?? 0;
   const ramRatioPct = totalRAM > 0 ? Math.min(100, Math.round((ramMB / totalRAM) * 100)) : 0;
   const ramWarning = availRAM > 0 && ramMB > Math.max(256, availRAM - 512);
+  const eulaUrl =
+    lang === 'de'
+      ? 'https://www.minecraft.net/de-de/eula'
+      : 'https://www.minecraft.net/en-us/eula';
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title="Neue Minecraft-Instanz erstellen"
+      title={t('create.title')}
       titleId="create-instance-title"
       wide
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={submitting}>
-            Abbrechen
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
@@ -160,7 +159,7 @@ export function CreateInstanceDialog({
             className="btn btn--primary"
             disabled={submitting || versionsLoading || !mcVersion}
           >
-            {submitting ? 'Wird erstellt…' : 'Instanz erstellen'}
+            {submitting ? t('create.submitting') : t('create.submit')}
           </button>
         </>
       }
@@ -175,7 +174,7 @@ export function CreateInstanceDialog({
         <div className="form-grid form-grid--2">
           <div className="form-field">
             <label htmlFor="inst-name" className="form-label">
-              Instanz-Name *
+              {t('create.nameLabel')}
             </label>
             <input
               id="inst-name"
@@ -183,7 +182,7 @@ export function CreateInstanceDialog({
               className="form-input"
               value={name}
               onInput={(e) => handleNameChange((e.target as HTMLInputElement).value)}
-              placeholder="z. B. Survival Welt"
+              placeholder={t('create.namePlaceholder')}
               required
               aria-required="true"
             />
@@ -191,7 +190,7 @@ export function CreateInstanceDialog({
 
           <div className="form-field">
             <label htmlFor="inst-id" className="form-label">
-              Instanz-ID (Slug) *
+              {t('create.idLabel')}
             </label>
             <input
               id="inst-id"
@@ -202,13 +201,13 @@ export function CreateInstanceDialog({
                 setIdEdited(true);
                 setId((e.target as HTMLInputElement).value.toLowerCase());
               }}
-              placeholder="survival-welt"
+              placeholder={t('create.idPlaceholder')}
               required
               aria-required="true"
               aria-describedby="inst-id-hint"
             />
             <span id="inst-id-hint" className="form-hint">
-              Nur Kleinbuchstaben, Ziffern und Bindestriche.
+              {t('create.idHint')}
             </span>
           </div>
         </div>
@@ -216,7 +215,7 @@ export function CreateInstanceDialog({
         <div className="form-grid form-grid--2">
           <div className="form-field">
             <label htmlFor="inst-engine" className="form-label">
-              Server-Engine *
+              {t('create.engineLabel')}
             </label>
             <select
               id="inst-engine"
@@ -224,14 +223,14 @@ export function CreateInstanceDialog({
               value={engine}
               onChange={(e) => setEngine((e.target as HTMLSelectElement).value as EngineType)}
             >
-              <option value="paper">PaperMC (Empfohlen für Raspberry Pi)</option>
-              <option value="vanilla">Vanilla (Offiziell von Mojang)</option>
+              <option value="paper">{t('create.enginePaper')}</option>
+              <option value="vanilla">{t('create.engineVanilla')}</option>
             </select>
           </div>
 
           <div className="form-field">
             <label htmlFor="inst-version" className="form-label">
-              Minecraft-Version *
+              {t('create.versionLabel')}
             </label>
             <select
               id="inst-version"
@@ -241,15 +240,15 @@ export function CreateInstanceDialog({
               disabled={versionsLoading || versions.length === 0}
               aria-busy={versionsLoading}
             >
-              {versionsLoading && <option value="">Versionen werden geladen…</option>}
+              {versionsLoading && <option value="">{t('create.versionsLoading')}</option>}
               {!versionsLoading && versions.length === 0 && (
-                <option value="">Keine Versionen verfügbar</option>
+                <option value="">{t('create.versionsEmpty')}</option>
               )}
               {!versionsLoading &&
                 versions.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.id}
-                    {v.latest ? ' (Aktuell)' : ''}
+                    {v.latest ? t('create.versionLatest') : ''}
                     {v.type === 'snapshot' ? ' [Snapshot]' : ''}
                   </option>
                 ))}
@@ -269,14 +268,14 @@ export function CreateInstanceDialog({
               checked={snapshots}
               onChange={(e) => setSnapshots((e.target as HTMLInputElement).checked)}
             />
-            <span>Entwickler-Snapshots anzeigen (Vanilla)</span>
+            <span>{t('create.snapshots')}</span>
           </label>
         )}
 
         <div className="form-grid form-grid--2">
           <div className="form-field">
             <label htmlFor="inst-port" className="form-label">
-              Server-Port *
+              {t('create.portLabel')}
             </label>
             <input
               id="inst-port"
@@ -290,13 +289,13 @@ export function CreateInstanceDialog({
               aria-describedby="inst-port-hint"
             />
             <span id="inst-port-hint" className="form-hint">
-              Nächster freier Port automatisch vorgeschlagen.
+              {t('create.portHint')}
             </span>
           </div>
 
           <div className="form-field">
             <label htmlFor="inst-ram" className="form-label">
-              Arbeitsspeicher (MB) *
+              {t('create.ramLabel')}
             </label>
             <input
               id="inst-ram"
@@ -320,14 +319,15 @@ export function CreateInstanceDialog({
                   }
                   value={ramRatioPct}
                   max={100}
-                  aria-label={`Zugewiesener RAM entspricht ${ramRatioPct} Prozent des Gesamtspeichers`}
+                  aria-label={t('create.ramAria', { pct: ramRatioPct })}
                 />
                 <span id="inst-ram-hint" className={ramWarning ? 'form-error' : 'form-hint'}>
-                  {formatMB(ramMB)} von {formatMB(totalRAM)} gesamt (aktuell frei:{' '}
-                  {formatMB(availRAM)})
-                  {ramWarning
-                    ? ' — Achtung: Knapp über dem sicheren OS-Puffer.'
-                    : ''}
+                  {t('create.ramHint', {
+                    allocated: formatMB(ramMB, lang),
+                    total: formatMB(totalRAM, lang),
+                    avail: formatMB(availRAM, lang),
+                  })}
+                  {ramWarning ? t('create.ramWarnSuffix') : ''}
                 </span>
               </>
             )}
@@ -336,7 +336,7 @@ export function CreateInstanceDialog({
 
         <div className="form-field">
           <label htmlFor="inst-motd" className="form-label">
-            Server-Beschreibung (MOTD)
+            {t('create.motdLabel')}
           </label>
           <input
             id="inst-motd"
@@ -353,7 +353,7 @@ export function CreateInstanceDialog({
             checked={autoStart}
             onChange={(e) => setAutoStart((e.target as HTMLInputElement).checked)}
           />
-          <span>Instanz automatisch beim Systemstart hochfahren</span>
+          <span>{t('create.autoStart')}</span>
         </label>
 
         <label className="checkbox-row">
@@ -365,15 +365,11 @@ export function CreateInstanceDialog({
             aria-required="true"
           />
           <span>
-            Ich akzeptiere die{' '}
-            <a
-              href="https://www.minecraft.net/de-de/eula"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Minecraft-EULA
-            </a>{' '}
-            (erforderlich zum Starten des Servers).
+            {t('create.eulaPrefix')}
+            <a href={eulaUrl} target="_blank" rel="noopener noreferrer">
+              {t('create.eulaLink')}
+            </a>
+            {t('create.eulaSuffix')}
           </span>
         </label>
       </form>

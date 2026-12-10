@@ -116,3 +116,24 @@ func TestListsAndEULA(t *testing.T) {
 		t.Fatalf("expected eula true after write, got %v (err=%v)", accepted, err)
 	}
 }
+
+func TestPropertiesSchemaBilingualMetadata(t *testing.T) {
+	schema := PropertiesSchema()
+	if len(schema) == 0 {
+		t.Fatalf("expected non-empty properties schema")
+	}
+	for _, entry := range schema {
+		if strings.TrimSpace(entry.Label) == "" {
+			t.Errorf("property %q missing German Label", entry.Key)
+		}
+		if strings.TrimSpace(entry.Description) == "" {
+			t.Errorf("property %q missing German Description", entry.Key)
+		}
+		if strings.TrimSpace(entry.LabelEN) == "" {
+			t.Errorf("property %q missing English LabelEN", entry.Key)
+		}
+		if strings.TrimSpace(entry.DescriptionEN) == "" {
+			t.Errorf("property %q missing English DescriptionEN", entry.Key)
+		}
+	}
+}
