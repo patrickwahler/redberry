@@ -1,17 +1,17 @@
-# Contributing to RedBerry
+# Contributing
 
-Thank you for your interest in contributing to RedBerry! Bug reports, feature ideas, translations, documentation improvements, and pull requests are all welcome.
+PRs, bug reports, translations and ideas are always welcome.
 
-## Development Guidelines
+## A few ground rules
 
-1. **Accessibility (WCAG 2.2 AA & W3C):**
-   - No inline CSS styles (`style="..."`) and no inline JavaScript (`onclick="..."` / inline `<script>`).
-   - Semantic HTML, full keyboard navigation, and verified color contrast in both Light and Dark mode are required.
-2. **Internationalization (Admin UI):**
-   - Keep both English (`en`) and German (`de`) translation keys in sync for all UI strings and Minecraft property descriptions.
-3. **Raspberry Pi Resource Efficiency:**
-   - The backend daemon must remain pure Go and cross-compile for `linux/arm64` with `CGO_ENABLED=0`.
-4. **Tests & Builds Before Opening a PR:**
-   - Backend: `cd backend && go vet ./... && go test ./...`
-   - Frontend: `cd frontend && npx tsc --noEmit && npm run build`
-   - Website: `cd website && npm run build`
+- Keep the admin UI and website accessible (semantic HTML, keyboard nav, proper contrast in light and dark mode, no inline CSS or inline JS).
+- If you add UI strings, add them to both `frontend/src/i18n/en.ts` and `frontend/src/i18n/de.ts`.
+- Keep the Go backend pure Go (`CGO_ENABLED=0`) so cross-compiling for `linux/arm64` stays painless.
+
+## Before opening a PR
+
+```bash
+cd backend && go vet ./... && go test ./...
+cd ../frontend && npx tsc --noEmit && npm run build
+cd ../website && npm run build
+```

@@ -4,138 +4,117 @@
 
 # RedBerry
 
-**Open-Source Raspberry Pi Minecraft Server OS & Manager**  
-*Flash the SD card. Boot your Raspberry Pi. Play Minecraft.*
+Minecraft server manager and ready-to-flash OS image for Raspberry Pi.
 
 [![Latest Release](https://img.shields.io/github/v/release/patrickwahler/redberry?style=for-the-badge&color=b8143a&label=Download%20.img.xz)](https://github.com/patrickwahler/redberry/releases/latest)
 [![CI Status](https://img.shields.io/github/actions/workflow/status/patrickwahler/redberry/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/patrickwahler/redberry/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
-[![Platform](https://img.shields.io/badge/Raspberry%20Pi-64--bit%20ARM64-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](#minimum--recommended-hardware)
-[![WCAG 2.2 AA](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-116b3a?style=for-the-badge)](#features)
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20bitekenny-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/bitekenny)
+[![Platform](https://img.shields.io/badge/Raspberry%20Pi-64--bit%20ARM64-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](#hardware)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-bitekenny-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/bitekenny)
 
 </div>
 
 ---
 
-RedBerry turns your Raspberry Pi (Pi 4 / Pi 5, 64-bit) into a fast, low-overhead Minecraft host with multi-instance management, live performance telemetry, Raspberry Pi-tuned defaults, automatic Java 21/25 provisioning, safe 1-click OTA updates, and an accessible web admin panel (**Light & Dark mode**, **English & German**).
+I built RedBerry because I wanted a simple way to run one or more Minecraft servers on a Raspberry Pi without messing around with Docker, SSH, Java versions, or manual `server.properties` editing every time.
 
----
+Flash the image onto a microSD card, plug in the Pi, open the web UI in your browser, and start playing. The daemon is written in Go (~20 MB RAM) so almost all of your Pi's memory goes to Minecraft.
 
-## Quick Start (3 Steps)
+## Quick Start
 
 <table>
   <tr>
     <td align="center" width="33%" valign="top">
       <img src="https://cdn.simpleicons.org/github/b8143a" alt="GitHub" width="40" height="40" /><br /><br />
-      <strong>1. Download the Image</strong><br /><br />
-      Download the latest <code>redberry-vX.Y.Z-arm64.img.xz</code> file from <a href="https://github.com/patrickwahler/redberry/releases/latest"><strong>GitHub Releases</strong></a>.
+      <strong>1. Download the image</strong><br /><br />
+      Grab the latest <code>redberry-vX.Y.Z-arm64.img.xz</code> from <a href="https://github.com/patrickwahler/redberry/releases/latest"><strong>Releases</strong></a>.
     </td>
     <td align="center" width="33%" valign="top">
       <img src="docs/assets/sd-card.svg" alt="microSD Card" width="40" height="40" /><br /><br />
-      <strong>2. Flash to microSD Card</strong><br /><br />
-      Flash the <code>.img.xz</code> file onto a 32 GB+ A2 microSD card using <a href="https://www.raspberrypi.com/software/"><strong>Raspberry Pi Imager</strong></a> (<em>Use custom</em>) or <a href="https://etcher.balena.io/"><strong>balenaEtcher</strong></a>.
+      <strong>2. Flash your microSD</strong><br /><br />
+      Write the <code>.img.xz</code> file with <a href="https://www.raspberrypi.com/software/"><strong>Raspberry Pi Imager</strong></a> (<em>Use custom</em>) or <a href="https://etcher.balena.io/"><strong>balenaEtcher</strong></a>.
     </td>
     <td align="center" width="33%" valign="top">
       <img src="https://cdn.simpleicons.org/raspberrypi/C51A4A" alt="Raspberry Pi" width="40" height="40" /><br /><br />
-      <strong>3. Boot &amp; Open RedBerry</strong><br /><br />
-      Insert the SD card, connect Ethernet &amp; power, wait ~1–2 min, and open <a href="http://redberry.local"><code>http://redberry.local</code></a> or <code>http://&lt;pi-ip&gt;</code>. No login required initially!
+      <strong>3. Boot &amp; open the panel</strong><br /><br />
+      Plug in power and Ethernet, wait ~1-2 minutes, then open <a href="http://redberry.local"><code>http://redberry.local</code></a> or your Pi's IP. No login needed at first.
     </td>
   </tr>
 </table>
 
-> **Tip:** Once flashed, you **never need to re-flash your SD card** for RedBerry updates — install future releases with **1 click** directly inside **Settings & Updates (OTA)** while keeping all worlds and configs intact in `/var/lib/redberry`.
+> You don't have to re-flash your SD card for updates. Once RedBerry is running, you can update straight from **Settings & Updates** in the web UI. Your worlds, backups and configs stay in `/var/lib/redberry`.
 
----
+## Hardware
 
-## Minimum & Recommended Hardware
+Modern Minecraft versions (`1.21.x` / `26.x`) need a 64-bit Raspberry Pi with decent RAM and a fast SD card. Older Pi 3 or Zero boards don't really have enough memory or CPU for this.
 
-Running modern Minecraft servers (`1.21.x` / `26.x`) requires a **64-bit ARM Raspberry Pi** with fast storage and adequate RAM.
-
-| Component | Minimum (1 Small Server) | Recommended (1–3 Smooth Servers) | Links* |
+| Part | Minimum (1 server) | Recommended (1-3 servers) | Links* |
 | :--- | :--- | :--- | :--- |
-| **Board** | **Raspberry Pi 4 Model B (4 GB RAM)** | **Raspberry Pi 5 (8 GB RAM)** | [Buy Raspberry Pi 5 (8 GB)](https://www.amazon.de/s?k=Raspberry+Pi+5+8GB&tag=YOUR-AFFILIATE-TAG) |
-| **microSD Card** | 32 GB UHS-I (Class 10 / A1) | 64 GB+ **Application Class A2** (e.g. SanDisk Extreme) | [Buy SanDisk Extreme A2](https://www.amazon.de/s?k=SanDisk+Extreme+64GB+A2+microSD&tag=YOUR-AFFILIATE-TAG) |
-| **Power Supply** | Official 15 W USB-C PSU (Pi 4) | Official **27 W USB-C PD PSU** (Pi 5) | [Buy Official 27 W PSU](https://www.amazon.de/s?k=Raspberry+Pi+5+27W+USB-C+Netzteil&tag=YOUR-AFFILIATE-TAG) |
-| **Cooling** | Passive heatsink case | **Official Active Cooler** (prevents thermal throttling) | [Buy Active Cooler](https://www.amazon.de/s?k=Raspberry+Pi+5+Active+Cooler&tag=YOUR-AFFILIATE-TAG) |
-| **Network** | Wi-Fi 5 | **Gigabit Ethernet (Cat 6)** for lowest ping | [Buy Cat 6 Ethernet Cable](https://www.amazon.de/s?k=Cat6+Ethernet+Kabel&tag=YOUR-AFFILIATE-TAG) |
+| **Board** | Raspberry Pi 4 (4 GB) | **Raspberry Pi 5 (8 GB)** | [Raspberry Pi 5 8GB](https://www.amazon.de/s?k=Raspberry+Pi+5+8GB&tag=YOUR-AFFILIATE-TAG) |
+| **microSD** | 32 GB Class 10 / A1 | **64 GB+ A2 card** (e.g. SanDisk Extreme) | [SanDisk Extreme A2](https://www.amazon.de/s?k=SanDisk+Extreme+64GB+A2+microSD&tag=YOUR-AFFILIATE-TAG) |
+| **Power** | Official 15 W USB-C PSU | **Official 27 W USB-C PSU** | [Official 27W PSU](https://www.amazon.de/s?k=Raspberry+Pi+5+27W+USB-C+Netzteil&tag=YOUR-AFFILIATE-TAG) |
+| **Cooling** | Basic heatsink case | **Official Active Cooler** | [Pi 5 Active Cooler](https://www.amazon.de/s?k=Raspberry+Pi+5+Active+Cooler&tag=YOUR-AFFILIATE-TAG) |
+| **Network** | Wi-Fi | **Ethernet (Cat 6)** | [Cat 6 Cable](https://www.amazon.de/s?k=Cat6+Ethernet+Kabel&tag=YOUR-AFFILIATE-TAG) |
 
-<sub>*Transparency note: Links marked with <code>tag=YOUR-AFFILIATE-TAG</code> are prepared for affiliate recommendations that help support free open-source development at no extra cost to you. Raspberry Pi 3 / Zero models are <strong>not</strong> recommended due to limited RAM and CPU performance.</sub>
+<sub>*Links with <code>tag=YOUR-AFFILIATE-TAG</code> are affiliate placeholders. Buying through them doesn't cost extra and helps cover hardware/testing costs.</sub>
 
----
+## Default Settings (Tuned for Pi)
 
-## Raspberry Pi Optimized Default Settings
+Out of the box, Vanilla Minecraft uses `view-distance=10` and `simulation-distance=10`, which easily pegs a Raspberry Pi's CPU when players explore new chunks. RedBerry sets more sensible defaults for new instances (you can change all of them in the UI):
 
-Modern Minecraft defaults (such as `view-distance=10` and `simulation-distance=10`) can saturate a Raspberry Pi's CPU during chunk generation. Every new RedBerry instance is automatically pre-configured with balanced Raspberry Pi defaults (all editable anytime in **Server Settings**):
-
-| Setting | RedBerry Default | Vanilla Default | Why It Matters on Raspberry Pi |
+| Setting | RedBerry Default | Vanilla Default | Notes |
 | :--- | :---: | :---: | :--- |
-| **Engine** | **PaperMC** *(recommended)* | Vanilla | 2–3× lower CPU usage & smoother TPS while staying 100% compatible with Vanilla Minecraft clients. |
-| **RAM Allocation** | **2048 MB** *(1024 MB on ≤ 2 GB hosts)* | 1024 MB | Prevents constant GC pauses on modern `1.21.x` / `26.x` worlds. |
-| `view-distance` | **`8`** | `10` | Cuts loaded chunks per player by ~35% with minimal visual difference. |
-| `simulation-distance` | **`6`** | `10` | Cuts active ticked chunks by **~60%**, dramatically lowering CPU load & heat. |
-| `sync-chunk-writes` | **`false`** | `true` | Prevents synchronous microSD I/O stalls during world saves. |
-| `entity-broadcast-range-percentage` | **`75`** | `100` | Reduces entity packet overhead for smoother multiplayer. |
-| `max-players` | **`10`** | `20` | Realistic concurrency cap for ARM single-board computers. |
-| `white-list` / `enforce-whitelist` | **`false`** | `true` *(26.x+)* | Allows players on your network to join immediately; toggle live anytime in **Players & Lists → Whitelist**. |
-| **JVM Flags** | **Aikar's G1GC** | Default JVM | Tuned garbage collection flags to eliminate lag spikes. |
-| **Java Runtime** | **Auto (Java 21 & 25 LTS)** | Manual | Automatically downloads verified Eclipse Temurin Java 25 JRE for Minecraft `26.x+`. |
+| **Engine** | **PaperMC** | Vanilla | Way lighter on CPU than Vanilla, works with normal Minecraft clients. |
+| **RAM** | **2048 MB** *(1024 MB on <= 2 GB)* | 1024 MB | Avoids constant GC spikes on `1.21.x` / `26.x`. |
+| `view-distance` | `8` | `10` | Good balance between view range and chunk load. |
+| `simulation-distance` | `6` | `10` | Cuts active ticked chunks by ~60%. |
+| `sync-chunk-writes` | `false` | `true` | Less microSD I/O blocking during saves. |
+| `entity-broadcast-range-percentage` | `75` | `100` | Less entity network traffic. |
+| `max-players` | `10` | `20` | Reasonable default for a home Pi server. |
+| `white-list` / `enforce-whitelist` | `false` | `true` *(26.x+)* | Off by default so friends can join right away. Toggle live in **Players & Lists**. |
+| **JVM Flags** | Aikar's G1GC | Default | Standard G1GC tuning for Minecraft servers. |
+| **Java** | Auto (21 & 25 LTS) | Manual | Downloads Temurin Java 25 automatically when you run Minecraft `26.x+`. |
 
----
+## What's Included
 
-## Features
+- **Multi-instance support** with automatic port assignment (`25565`, `25566`, ...) and a RAM guard so you don't OOM-crash the Pi
+- **Vanilla & PaperMC** version picker with hash checks on download
+- **Live stats** (CPU, RAM, Pi temperature, disk space, online players) and live console via SSE
+- **Full `server.properties` editor** plus Ops, live Whitelist toggle, Bans, and `.tar.gz` backups
+- **Optional login**: open on your LAN by default, or set a username/password (Argon2id) in Settings
+- **In-place OTA updates** with automatic rollback if a new build fails its health check
+- **Light & Dark mode**, responsive layout, **English & German** UI, keyboard & screen-reader friendly (WCAG 2.2 AA)
 
-- **Ultra-Low Memory Footprint**: Single static Go binary (~20 MB RAM), leaving maximum memory for your Minecraft worlds.
-- **Vanilla & PaperMC (Fill v3)**: Automatically fetches the latest official releases with SHA1/SHA256 verification.
-- **Automatic Java 21 / 25 Provisioning**: Detects the required Java LTS version per Minecraft release and installs Eclipse Temurin automatically when needed.
-- **Multi-Instance & RAM Guard**: Run multiple Minecraft servers simultaneously on separate ports with built-in RAM overload protection.
-- **Complete Minecraft Configuration**: Searchable editor for all 54 `server.properties`, Ops, live Whitelist toggle, Bans, JVM flags, live SSE console, and `.tar.gz` backups.
-- **Opt-In Authentication**: Zero-friction start on your local network without a password; enable username & password protection (Argon2id) anytime in Settings.
-- **Data-Safe 1-Click OTA Updates**: Strict separation between application files (`/opt/redberry`) and persistent user data (`/var/lib/redberry`) with automatic health-check rollback.
-- **Modern & Accessible**: Responsive design, Light & Dark mode, bilingual Admin UI (**English & German**), W3C & WCAG 2.2 AA compliant, zero inline CSS/JS.
+## Project Layout
 
----
+- `backend/` - Go daemon, SQLite store, API, process/RAM manager, auto-Java, OTA updater
+- `frontend/` - Preact + TypeScript admin UI (bundled into the Go binary)
+- `pi-image/` - `pi-gen` config (Debian Trixie 64-bit), systemd units, Avahi (`redberry.local`), Docker build script
+- `website/` - Static docs & download site (Astro)
 
-## Repository Structure
+## Building Locally
 
-- [`backend/`](./backend) — Go daemon, REST/SSE API, SQLite persistence, process & RAM manager, auto-Java manager, OTA self-updater
-- [`frontend/`](./frontend) — Accessible Admin Web UI (Preact + TypeScript + external CSS, EN/DE), embedded into the Go binary
-- [`pi-image/`](./pi-image) — Reproducible `pi-gen` (Debian Trixie 64-bit) configuration, hardened `systemd` units, Avahi mDNS (`redberry.local`), and local Docker build script
-- [`website/`](./website) — Public documentation, hardware checklist, SD-card flashing guide, and download website (Astro)
+Needs Go 1.22+ and Node.js 20+.
 
----
-
-## Local Development
-
-### Prerequisites
-- Go 1.22+
-- Node.js 20+ & npm
-- Optional: Java 21/25 (to run actual Minecraft instances locally) & Docker (to build the `.img.xz` locally)
-
-### Run Locally
 ```bash
-# 1. Build the Admin Web UI (embedded into backend/internal/webui/dist)
+# Build the web UI (outputs into backend/internal/webui/dist)
 cd frontend && npm install && npm run build
 
-# 2. Start the RedBerry daemon (using local ./data directory)
+# Run the backend locally
 cd ../backend && go run ./cmd/redberry --data-dir ../data --addr :8080
 ```
 
-Open `http://localhost:8080` in your browser.
-
-### Cross-Compile for Raspberry Pi (ARM64)
+Cross-compile for Raspberry Pi (ARM64):
 ```bash
 cd backend
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o ../dist/redberry-linux-arm64 ./cmd/redberry
 ```
 
----
+## Credits & Support
 
-## Support & Credits
+Made by **[bitekenny](https://bitekenny.com/)** under the [MIT License](./LICENSE).
 
-Created by **[bitekenny](https://bitekenny.com/)** — 100% free and open source under the [MIT License](./LICENSE).
-
-If RedBerry helps you run your Minecraft server on a Raspberry Pi, consider supporting further development:
+If this project is useful to you, feel free to leave a star or buy me a coffee:
 
 [![Support on Ko-fi](https://img.shields.io/badge/Support%20on%20Ko--fi-bitekenny-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/bitekenny)
 [![Website](https://img.shields.io/badge/Website-bitekenny.com-14171f?style=for-the-badge)](https://bitekenny.com/)
