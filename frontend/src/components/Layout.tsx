@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useI18n } from '../i18n';
 import type { AuthStatus } from '../types/api';
 import type { ThemeMode } from '../utils/theme';
+import { DotGridBackground } from './DotGridBackground';
 import {
   BerryIcon,
   BookIcon,
@@ -247,9 +248,12 @@ export function Layout({
           </div>
         </aside>
 
-        <main id="main-content" className="app-main" tabIndex={-1}>
-          {children}
-        </main>
+        <div className="app-content-stage">
+          <DotGridBackground theme={theme} />
+          <main id="main-content" className="app-main" tabIndex={-1}>
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );
