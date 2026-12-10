@@ -40,6 +40,7 @@ export function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [appVersion, setAppVersion] = useState('v0.1');
+  const [availableUpdate, setAvailableUpdate] = useState<string | null>(null);
 
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
   const [instances, setInstances] = useState<InstanceView[]>([]);
@@ -116,6 +117,32 @@ export function App() {
   }, []);
 
   const isAuthorized = Boolean(authStatus && (!authStatus.enabled || authStatus.authenticated));
+
+  useEffect(() => {
+    if (!isAuthorized) return;
+    let active = true;
+    const checkUpdate = () => {
+      api
+        .getUpdaterStatus(false)
+        .then((status) => {
+          if (!active) return;
+          if (status.update_available && status.latest_version) {
+            setAvailableUpdate(status.latest_version);
+          } else {
+            setAvailableUpdate(null);
+          }
+        })
+        .catch(() => {
+          // ignore offline / rate-limit errors silently in header check
+        });
+    };
+    checkUpdate();
+    const timer = window.setInterval(checkUpdate, 30 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isAuthorized]);
 
   const fetchSnapshot = useCallback(async () => {
     try {
@@ -297,6 +324,7 @@ export function App() {
       onLogout={handleLogout}
       streamConnected={streamConnected}
       appVersion={appVersion}
+      availableUpdate={availableUpdate}
     >
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}

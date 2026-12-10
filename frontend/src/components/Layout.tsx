@@ -26,6 +26,7 @@ interface LayoutProps {
   onLogout: () => void;
   streamConnected: boolean;
   appVersion: string;
+  availableUpdate?: string | null;
   children: ComponentChildren;
 }
 
@@ -38,6 +39,7 @@ export function Layout({
   onLogout,
   streamConnected,
   appVersion,
+  availableUpdate = null,
   children,
 }: LayoutProps) {
   const { t } = useI18n();
@@ -102,6 +104,18 @@ export function Layout({
         </div>
 
         <div className="app-header__right">
+          {availableUpdate && (
+            <a
+              href="/settings"
+              className="header-update-pill"
+              onClick={(e) => handleLinkClick(e, '/settings')}
+              aria-label={t('nav.updateAvailableAria', { version: availableUpdate })}
+            >
+              <span className="header-update-pill__dot" aria-hidden="true" />
+              <span>{t('nav.updateAvailable', { version: availableUpdate })}</span>
+            </a>
+          )}
+
           <LanguageSwitcher />
 
           <button

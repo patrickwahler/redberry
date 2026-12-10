@@ -416,6 +416,8 @@ export const en: Translations = {
 
   // Help & Wiki
   'nav.help': 'Help & Wiki',
+  'nav.updateAvailable': 'Update {version} available',
+  'nav.updateAvailableAria': 'RedBerry update {version} available — go to Settings',
   'title.help': 'Help & Wiki — RedBerry Minecraft Manager',
   'help.title': 'Help & Wiki',
   'help.subtitle': 'Practical guides for Minecraft settings, Raspberry Pi performance, console commands, and updates.',

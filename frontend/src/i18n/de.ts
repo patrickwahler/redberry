@@ -420,6 +420,8 @@ export const de = {
 
   // Help & Wiki
   'nav.help': 'Hilfe & Wiki',
+  'nav.updateAvailable': 'Update {version} verfügbar',
+  'nav.updateAvailableAria': 'RedBerry Update {version} verfügbar — zu den Einstellungen wechseln',
   'title.help': 'Hilfe & Wiki — RedBerry Minecraft Manager',
   'help.title': 'Hilfe & Wiki',
   'help.subtitle': 'Praktische Tipps zu Minecraft-Einstellungen, Raspberry-Pi-Performance, Befehlen und Updates.',
