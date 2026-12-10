@@ -397,6 +397,9 @@ export const de = {
   'settings.updaterInstallingBtn': 'Installiert Update…',
   'settings.updaterInstallNotice':
     'Update wird installiert. Der RedBerry-Dienst startet in Kürze neu.',
+  'settings.updaterOverlayTitle': 'Update wird installiert & RedBerry startet neu…',
+  'settings.updaterOverlaySub':
+    'Bitte kurz warten — die Seite lädt automatisch neu, sobald die neue Version aktiv ist.',
   'settings.updaterLoadError': 'Update-Status konnte nicht abgerufen werden.',
   'settings.updaterApplyError': 'Update konnte nicht installiert werden.',
 

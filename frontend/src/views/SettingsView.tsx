@@ -362,14 +362,18 @@ export function SettingsView({
         </section>
 
         {/* 3. RedBerry Updates (OTA) */}
-        <section className="card" aria-labelledby="sec-updater-heading">
+        <section
+          className={updating ? 'card card--updater card--updating' : 'card card--updater'}
+          aria-labelledby="sec-updater-heading"
+          aria-busy={updating}
+        >
           <div className="card__header">
             <h2 id="sec-updater-heading">{t('settings.updaterHeading')}</h2>
             <button
               type="button"
               className="btn btn--sm"
               onClick={() => loadUpdaterStatus(true)}
-              disabled={updaterLoading}
+              disabled={updaterLoading || updating}
             >
               <RefreshIcon />
               <span>{t('settings.updaterCheck')}</span>
@@ -447,6 +451,14 @@ export function SettingsView({
               )}
             </div>
           ) : null}
+
+          {updating && (
+            <div className="updater-overlay" role="status" aria-live="polite">
+              <span className="spinner" aria-hidden="true" />
+              <p className="updater-overlay__title">{t('settings.updaterOverlayTitle')}</p>
+              <p className="updater-overlay__sub">{t('settings.updaterOverlaySub')}</p>
+            </div>
+          )}
         </section>
 
         {/* 4. About RedBerry & Credits */}

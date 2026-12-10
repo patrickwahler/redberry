@@ -891,3 +891,63 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
+
+/* Updater Installing Overlay & Spinner */
+.card--updater {
+  position: relative;
+  overflow: hidden;
+}
+
+.card--updating > *:not(.updater-overlay) {
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+.updater-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 1.5rem;
+  text-align: center;
+  background-color: var(--backdrop-bg);
+  backdrop-filter: blur(3px);
+}
+
+.updater-overlay__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.updater-overlay__sub {
+  font-size: 0.875rem;
+  color: #e2e8f0;
+  max-width: 28rem;
+}
+
+.spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--accent);
+  animation: rb-spin 0.85s linear infinite;
+}
+
+@keyframes rb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.5s;
+  }
+}

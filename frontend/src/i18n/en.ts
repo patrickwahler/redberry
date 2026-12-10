@@ -393,6 +393,9 @@ export const en: Translations = {
   'settings.updaterInstallingBtn': 'Installing update…',
   'settings.updaterInstallNotice':
     'Installing update. The RedBerry service will restart shortly.',
+  'settings.updaterOverlayTitle': 'Installing update & restarting RedBerry…',
+  'settings.updaterOverlaySub':
+    'Please wait a moment — this page will reload automatically once the new version is ready.',
   'settings.updaterLoadError': 'Failed to check update status.',
   'settings.updaterApplyError': 'Failed to install update.',
 
