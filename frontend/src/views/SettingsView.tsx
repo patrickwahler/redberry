@@ -148,12 +148,32 @@ export function SettingsView({
     setUpdaterNotice(null);
     try {
       const res = await api.applyUpdate();
+      const targetVersion = res.new_version;
       const msg = res.message || t('settings.updaterInstallNotice');
       setUpdaterNotice(msg);
       onAnnounce(msg);
+
+      // Wait briefly for systemd restart, then poll /api/health and auto-reload the UI.
+      const startedAt = Date.now();
+      const poll = async () => {
+        if (Date.now() - startedAt > 45000) {
+          setUpdating(false);
+          return;
+        }
+        try {
+          const health = await api.getHealth();
+          if (health.status === 'ok' && (!targetVersion || health.version === targetVersion || Date.now() - startedAt > 8000)) {
+            window.location.reload();
+            return;
+          }
+        } catch {
+          // Expected while RedBerry restarts
+        }
+        window.setTimeout(poll, 1500);
+      };
+      window.setTimeout(poll, 2500);
     } catch (err) {
       setUpdaterError(err instanceof Error ? err.message : t('settings.updaterApplyError'));
-    } finally {
       setUpdating(false);
     }
   };
