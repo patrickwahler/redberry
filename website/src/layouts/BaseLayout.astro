@@ -12,6 +12,7 @@ interface Props {
 
 const { title, description, currentPath } = Astro.props;
 const fullTitle = currentPath === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.github.io').toString();
 ---
 
 <!doctype html>
@@ -21,9 +22,32 @@ const fullTitle = currentPath === '/' ? `${SITE.name} — ${SITE.tagline}` : `${
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content="Minecraft server Raspberry Pi, Raspberry Pi 5 Minecraft server, Raspberry Pi 4 Minecraft server, PaperMC Raspberry Pi, Vanilla Minecraft ARM64, self-hosted Minecraft panel, Raspberry Pi OS image img.xz, RedBerry Minecraft" />
+    <meta name="author" content="bitekenny" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="text/plain" title="LLMs summary" href="/llms.txt" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
   </head>
-  <body>
+  <body itemscope itemtype="https://schema.org/SoftwareApplication">
+    <meta itemprop="name" content="RedBerry" />
+    <meta itemprop="applicationCategory" content="GameServer" />
+    <meta itemprop="operatingSystem" content="Raspberry Pi OS 64-bit (ARM64 Linux)" />
+    <meta itemprop="softwareVersion" content={SITE.version} />
+    <meta itemprop="license" content="https://opensource.org/licenses/MIT" />
+    <meta itemprop="downloadUrl" content={SITE.releasesUrl} />
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="site-header">
