@@ -31,7 +31,7 @@ RedBerry turns your Raspberry Pi (Pi 4 / Pi 5, 64-bit) into a fast, low-overhead
       Download the latest <code>redberry-vX.Y.Z-arm64.img.xz</code> file from <a href="https://github.com/patrickwahler/redberry/releases/latest"><strong>GitHub Releases</strong></a>.
     </td>
     <td align="center" width="33%" valign="top">
-      <img src="https://cdn.simpleicons.org/balena/00AEEF" alt="Flashing Tool" width="40" height="40" /><br /><br />
+      <img src="docs/assets/sd-card.svg" alt="microSD Card" width="40" height="40" /><br /><br />
       <strong>2. Flash to microSD Card</strong><br /><br />
       Flash the <code>.img.xz</code> file onto a 32 GB+ A2 microSD card using <a href="https://www.raspberrypi.com/software/"><strong>Raspberry Pi Imager</strong></a> (<em>Use custom</em>) or <a href="https://etcher.balena.io/"><strong>balenaEtcher</strong></a>.
     </td>
