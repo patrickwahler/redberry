@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/patrickwahler/redberry/internal/javaenv"
 	"github.com/patrickwahler/redberry/internal/minecraft"
 	"github.com/patrickwahler/redberry/internal/ramguard"
 	"github.com/patrickwahler/redberry/internal/store"
@@ -226,6 +227,7 @@ type Manager struct {
 	store        *store.Store
 	ramGuard     *ramguard.Guard
 	versions     *versions.Provider
+	javaMgr      *javaenv.Manager
 	logger       *slog.Logger
 
 	mu    sync.RWMutex
@@ -237,11 +239,14 @@ func NewManager(instancesDir string, st *store.Store, guard *ramguard.Guard, ver
 	if logger == nil {
 		logger = slog.Default()
 	}
+	cleanDir := filepath.Clean(instancesDir)
+	runtimesDir := filepath.Join(filepath.Dir(cleanDir), "runtimes")
 	return &Manager{
-		instancesDir: filepath.Clean(instancesDir),
+		instancesDir: cleanDir,
 		store:        st,
 		ramGuard:     guard,
 		versions:     ver,
+		javaMgr:      javaenv.NewManager(runtimesDir),
 		logger:       logger,
 		procs:        make(map[string]*managedProcess),
 	}
@@ -632,8 +637,48 @@ func (m *Manager) Start(ctx context.Context, id string) error {
 		return fmt.Errorf("write eula.txt: %w", err)
 	}
 
+	// Resolve Java runtime: auto-provision required LTS (e.g. Java 25 for Minecraft 26.x)
+	// when using the default "java" setting and the system JVM is too old.
+	javaBin := inst.JavaPath
+	if javaBin == "" || javaBin == "java" {
+		reqMajor := javaenv.RequiredMajorVersion(inst.MCVersion)
+		if localBin, ok := m.javaMgr.ResolveLocal(reqMajor); ok {
+			javaBin = localBin
+		} else {
+			mp.mu.Lock()
+			mp.status = StatusStarting
+			mp.lastError = ""
+			mp.mu.Unlock()
+
+			instCopy := *inst
+			go func() {
+				dlCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+				defer cancel()
+				resolved, err := m.javaMgr.EnsureJava(dlCtx, reqMajor, func(msg string) {
+					mp.console.append("[RedBerry] " + msg)
+				})
+				if err != nil {
+					mp.mu.Lock()
+					mp.status = StatusError
+					mp.lastError = err.Error()
+					mp.mu.Unlock()
+					mp.console.append(fmt.Sprintf("[RedBerry] ERROR: %v", err))
+					return
+				}
+				if err := m.launchJavaProcess(&instCopy, dir, mp, resolved); err != nil {
+					m.logger.Error("failed to launch instance after Java provisioning", "instance", instCopy.ID, "error", err)
+				}
+			}()
+			return nil
+		}
+	}
+
+	return m.launchJavaProcess(inst, dir, mp, javaBin)
+}
+
+func (m *Manager) launchJavaProcess(inst *store.Instance, dir string, mp *managedProcess, javaBin string) error {
 	args := buildJVMArgs(inst.RAMMB, inst.JVMArgs)
-	cmd := exec.Command(inst.JavaPath, args...)
+	cmd := exec.Command(javaBin, args...)
 	cmd.Dir = dir
 
 	stdin, err := cmd.StdinPipe()
@@ -711,7 +756,7 @@ func (m *Manager) Start(ctx context.Context, id string) error {
 		mp.mu.Unlock()
 
 		close(doneCh)
-		m.logger.Info("minecraft server exited", "instance", id, "error", waitErr)
+		m.logger.Info("minecraft server exited", "instance", inst.ID, "error", waitErr)
 	}()
 
 	return nil
