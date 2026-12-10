@@ -176,6 +176,21 @@
   gap: 0.375rem;
 }
 
+.sidebar-credits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sidebar-credits__links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
 .stream-indicator {
   display: inline-flex;
   align-items: center;
@@ -304,7 +319,6 @@
 }
 
 @media (min-width: 960px) {
-  .mobile-menu-btn,
   .sidebar-header,
   .sidebar-backdrop {
     display: none;
@@ -318,6 +332,10 @@
     z-index: 10;
     box-shadow: none;
     flex-shrink: 0;
+  }
+
+  .app-sidebar--collapsed {
+    display: none;
   }
 
   .app-main {

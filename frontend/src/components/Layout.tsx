@@ -41,6 +41,15 @@ export function Layout({
 }: LayoutProps) {
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const handleToggleMenu = () => {
+    if (window.innerWidth >= 960) {
+      setSidebarCollapsed((prev) => !prev);
+    } else {
+      setDrawerOpen((prev) => !prev);
+    }
+  };
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -73,10 +82,10 @@ export function Layout({
         <div className="app-header__left">
           <button
             type="button"
-            className="btn btn--ghost btn--icon mobile-menu-btn"
-            onClick={() => setDrawerOpen(true)}
+            className="btn btn--ghost btn--icon menu-toggle-btn"
+            onClick={handleToggleMenu}
             aria-label={t('nav.openMenu')}
-            aria-expanded={drawerOpen}
+            aria-expanded={drawerOpen || !sidebarCollapsed}
             aria-controls="primary-sidebar"
           >
             <MenuIcon />
@@ -129,7 +138,13 @@ export function Layout({
 
         <aside
           id="primary-sidebar"
-          className={drawerOpen ? 'app-sidebar app-sidebar--open' : 'app-sidebar'}
+          className={
+            drawerOpen
+              ? 'app-sidebar app-sidebar--open'
+              : sidebarCollapsed
+                ? 'app-sidebar app-sidebar--collapsed'
+                : 'app-sidebar'
+          }
           aria-label={t('nav.mainNav')}
         >
           <div className="sidebar-header">
@@ -200,6 +215,35 @@ export function Layout({
               <span>{t('nav.loggedInAs', { username: authStatus.username })}</span>
             )}
             <span>RedBerry {appVersion}</span>
+            <div className="sidebar-credits">
+              <span>
+                by{' '}
+                <a
+                  href="https://bitekenny.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  bitekenny
+                </a>
+              </span>
+              <div className="sidebar-credits__links">
+                <a
+                  href="https://ko-fi.com/bitekenny"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ko-fi
+                </a>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://github.com/patrickwahler/redberry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
           </div>
         </aside>
 
