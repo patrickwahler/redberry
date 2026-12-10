@@ -29,6 +29,8 @@ const (
 type Instance struct {
 	ID           string    `json:"id"`
 	Name         string    `json:"name"`
+	Icon         string    `json:"icon"`
+	Notes        string    `json:"notes"`
 	Engine       string    `json:"engine"`
 	MCVersion    string    `json:"mc_version"`
 	Port         int       `json:"port"`
@@ -114,6 +116,13 @@ INSERT OR IGNORE INTO settings (key, value) VALUES
 	('auth_password_hash', ''),
 	('system_ram_buffer_mb', '512'),
 	('theme', 'system');
+`,
+	},
+	{
+		version: 2,
+		sql: `
+ALTER TABLE instances ADD COLUMN icon TEXT NOT NULL DEFAULT '';
+ALTER TABLE instances ADD COLUMN notes TEXT NOT NULL DEFAULT '';
 `,
 	},
 }
@@ -252,11 +261,13 @@ func (s *Store) CreateInstance(ctx context.Context, inst *Instance) error {
 
 	_, err := s.db.ExecContext(ctx, `
 INSERT INTO instances (
-	id, name, engine, mc_version, port, ram_mb, jvm_args, java_path,
+	id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
 	eula_accepted, auto_start, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		inst.ID,
 		inst.Name,
+		inst.Icon,
+		inst.Notes,
 		inst.Engine,
 		inst.MCVersion,
 		inst.Port,
@@ -277,7 +288,7 @@ INSERT INTO instances (
 // GetInstance retrieves an instance by ID.
 func (s *Store) GetInstance(ctx context.Context, id string) (*Instance, error) {
 	row := s.db.QueryRowContext(ctx, `
-SELECT id, name, engine, mc_version, port, ram_mb, jvm_args, java_path,
+SELECT id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
        eula_accepted, auto_start, created_at, updated_at
 FROM instances WHERE id = ?`, id)
 
@@ -294,7 +305,7 @@ FROM instances WHERE id = ?`, id)
 // ListInstances returns all configured instances ordered by creation date.
 func (s *Store) ListInstances(ctx context.Context) ([]Instance, error) {
 	rows, err := s.db.QueryContext(ctx, `
-SELECT id, name, engine, mc_version, port, ram_mb, jvm_args, java_path,
+SELECT id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
        eula_accepted, auto_start, created_at, updated_at
 FROM instances ORDER BY created_at ASC`)
 	if err != nil {
@@ -325,10 +336,12 @@ func (s *Store) UpdateInstance(ctx context.Context, inst *Instance) error {
 
 	res, err := s.db.ExecContext(ctx, `
 UPDATE instances
-SET name = ?, engine = ?, mc_version = ?, port = ?, ram_mb = ?,
+SET name = ?, icon = ?, notes = ?, engine = ?, mc_version = ?, port = ?, ram_mb = ?,
     jvm_args = ?, java_path = ?, eula_accepted = ?, auto_start = ?, updated_at = ?
 WHERE id = ?`,
 		inst.Name,
+		inst.Icon,
+		inst.Notes,
 		inst.Engine,
 		inst.MCVersion,
 		inst.Port,
@@ -574,6 +587,8 @@ func scanInstance(s rowScanner) (*Instance, error) {
 	err := s.Scan(
 		&inst.ID,
 		&inst.Name,
+		&inst.Icon,
+		&inst.Notes,
 		&inst.Engine,
 		&inst.MCVersion,
 		&inst.Port,

@@ -437,6 +437,14 @@ export const de = {
   'help.commandsCaption': 'Übersicht häufig genutzter Minecraft-Server-Befehle',
   'help.colCommand': 'Befehl',
   'help.colDescription': 'Wirkung',
+
+  // Instance Icon & Notes
+  'instance.iconLabel': 'Emoji / Symbol (optional)',
+  'instance.iconPresetsAria': 'Beliebte Minecraft-Emojis auswählen',
+  'instance.iconNone': 'Kein Emoji',
+  'instance.notesLabel': 'Kommentar / Notiz (optional)',
+  'instance.notesPlaceholder': 'z. B. Creative-Bauwelt für Freunde oder Survival SMP',
+  'instance.notesHint': 'Wird auf der Dashboard-Karte angezeigt, damit du deine Instanzen sofort erkennst.',
 } as const;
 
 export type TranslationKey = keyof typeof de;

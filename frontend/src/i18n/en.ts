@@ -433,4 +433,12 @@ export const en: Translations = {
   'help.commandsCaption': 'Common Minecraft server console commands',
   'help.colCommand': 'Command',
   'help.colDescription': 'Effect',
+
+  // Instance Icon & Notes
+  'instance.iconLabel': 'Emoji / Icon (optional)',
+  'instance.iconPresetsAria': 'Pick a popular Minecraft emoji',
+  'instance.iconNone': 'No emoji',
+  'instance.notesLabel': 'Comment / Note (optional)',
+  'instance.notesPlaceholder': 'e.g. Creative build world for friends or Survival SMP',
+  'instance.notesHint': 'Shown on the dashboard card so you can tell your instances apart at a glance.',
 };

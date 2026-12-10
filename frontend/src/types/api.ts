@@ -54,6 +54,8 @@ export interface RuntimeState {
 export interface InstanceView {
   id: string;
   name: string;
+  icon: string;
+  notes: string;
   engine: EngineType;
   mc_version: string;
   port: number;
@@ -76,6 +78,8 @@ export interface SystemStreamPayload {
 export interface CreateInstanceInput {
   id: string;
   name: string;
+  icon?: string;
+  notes?: string;
   engine: EngineType;
   mc_version: string;
   port: number;
@@ -89,6 +93,8 @@ export interface CreateInstanceInput {
 
 export interface UpdateInstanceInput {
   name?: string;
+  icon?: string;
+  notes?: string;
   port?: number;
   ram_mb?: number;
   jvm_args?: string;

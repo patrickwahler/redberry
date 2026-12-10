@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import type { EngineType, InstanceView, SystemMetrics, VersionInfo } from '../types/api';
 import { formatMB, slugifyId, suggestNextPort } from '../utils/format';
 import { Dialog } from './Dialog';
+import { EmojiPicker } from './EmojiPicker';
 
 interface CreateInstanceDialogProps {
   open: boolean;
@@ -22,6 +23,8 @@ export function CreateInstanceDialog({
 }: CreateInstanceDialogProps) {
   const { lang, t } = useI18n();
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState('');
+  const [notes, setNotes] = useState('');
   const [id, setId] = useState('');
   const [idEdited, setIdEdited] = useState(false);
   const [engine, setEngine] = useState<EngineType>('paper');
@@ -111,6 +114,8 @@ export function CreateInstanceDialog({
       const created = await api.createInstance({
         id: trimmedId,
         name: trimmedName,
+        icon: icon.trim() || undefined,
+        notes: notes.trim() || undefined,
         engine,
         mc_version: mcVersion,
         port,
@@ -120,6 +125,8 @@ export function CreateInstanceDialog({
         motd: motd.trim() || undefined,
       });
       setName('');
+      setIcon('');
+      setNotes('');
       setId('');
       setIdEdited(false);
       setEulaAccepted(false);
@@ -346,6 +353,24 @@ export function CreateInstanceDialog({
             value={motd}
             onInput={(e) => setMotd((e.target as HTMLInputElement).value)}
           />
+        </div>
+
+        <EmojiPicker id="inst-icon" value={icon} onChange={setIcon} />
+
+        <div className="form-field">
+          <label htmlFor="inst-notes" className="form-label">
+            {t('instance.notesLabel')}
+          </label>
+          <input
+            id="inst-notes"
+            type="text"
+            className="form-input"
+            maxLength={280}
+            value={notes}
+            placeholder={t('instance.notesPlaceholder')}
+            onInput={(e) => setNotes((e.target as HTMLInputElement).value)}
+          />
+          <span className="form-hint">{t('instance.notesHint')}</span>
         </div>
 
         <label className="checkbox-row">

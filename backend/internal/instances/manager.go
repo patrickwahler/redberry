@@ -117,6 +117,8 @@ type InstanceView struct {
 type CreateInput struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
+	Icon         string `json:"icon"`
+	Notes        string `json:"notes"`
 	Engine       string `json:"engine"`
 	MCVersion    string `json:"mc_version"`
 	Port         int    `json:"port"`
@@ -131,6 +133,8 @@ type CreateInput struct {
 // UpdateInput holds mutable configuration fields for an existing instance.
 type UpdateInput struct {
 	Name         *string `json:"name,omitempty"`
+	Icon         *string `json:"icon,omitempty"`
+	Notes        *string `json:"notes,omitempty"`
 	Port         *int    `json:"port,omitempty"`
 	RAMMB        *uint64 `json:"ram_mb,omitempty"`
 	JVMArgs      *string `json:"jvm_args,omitempty"`
@@ -393,6 +397,8 @@ func (m *Manager) Create(ctx context.Context, in CreateInput) (*InstanceView, er
 	inst := &store.Instance{
 		ID:           in.ID,
 		Name:         in.Name,
+		Icon:         sanitizeIcon(in.Icon),
+		Notes:        sanitizeNotes(in.Notes),
 		Engine:       in.Engine,
 		MCVersion:    in.MCVersion,
 		Port:         in.Port,
@@ -494,6 +500,12 @@ func (m *Manager) Update(ctx context.Context, id string, in UpdateInput) (*Insta
 			return nil, fmt.Errorf("instance name cannot be empty")
 		}
 		inst.Name = name
+	}
+	if in.Icon != nil {
+		inst.Icon = sanitizeIcon(*in.Icon)
+	}
+	if in.Notes != nil {
+		inst.Notes = sanitizeNotes(*in.Notes)
 	}
 	if in.Port != nil && *in.Port != inst.Port {
 		if *in.Port < 1024 || *in.Port > 65535 {
@@ -1043,4 +1055,28 @@ func validateJavaPath(raw string) (string, error) {
 		return "", fmt.Errorf("java_path must point to a java executable (got %q)", base)
 	}
 	return cleaned, nil
+}
+
+func sanitizeIcon(raw string) string {
+	s := strings.TrimSpace(raw)
+	s = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, s)
+	runes := []rune(s)
+	if len(runes) > 4 {
+		runes = runes[:4]
+	}
+	return string(runes)
+}
+
+func sanitizeNotes(raw string) string {
+	s := strings.TrimSpace(raw)
+	runes := []rune(s)
+	if len(runes) > 280 {
+		runes = runes[:280]
+	}
+	return string(runes)
 }

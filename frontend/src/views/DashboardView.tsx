@@ -106,8 +106,8 @@ export function DashboardView({
 
       <SystemMetricsBar metrics={metrics} instances={instances} />
 
-      <section aria-labelledby="instances-heading">
-        <div className="page-header">
+      <section className="instances-section" aria-labelledby="instances-heading">
+        <div className="page-header instances-section__header">
           <h2 id="instances-heading">
             {t('dashboard.instancesHeading', { count: instances.length })}
           </h2>
@@ -134,10 +134,21 @@ export function DashboardView({
                 st === 'downloading';
 
               return (
-                <article key={inst.id} className="card" aria-labelledby={`inst-title-${inst.id}`}>
+                <article
+                  key={inst.id}
+                  className="card instance-card"
+                  aria-labelledby={`inst-title-${inst.id}`}
+                >
                   <div className="card__header">
-                    <div>
-                      <h3 id={`inst-title-${inst.id}`}>{inst.name}</h3>
+                    <div className="instance-title-group">
+                      <h3 id={`inst-title-${inst.id}`} className="instance-title">
+                        {inst.icon && (
+                          <span className="instance-icon" aria-hidden="true">
+                            {inst.icon}
+                          </span>
+                        )}
+                        <span>{inst.name}</span>
+                      </h3>
                       <div className="instance-meta">
                         <span className="badge badge--engine">
                           {engineLabel(inst.engine)} {inst.mc_version}
@@ -152,6 +163,8 @@ export function DashboardView({
                       {statusLabel(st, t, inst.runtime.download_progress)}
                     </span>
                   </div>
+
+                  {inst.notes && <p className="instance-notes">{inst.notes}</p>}
 
                   {st === 'downloading' && (
                     <progress

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { api } from '../../api/client';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { EmojiPicker } from '../../components/EmojiPicker';
 import { TrashIcon } from '../../components/Icons';
 import { useI18n } from '../../i18n';
 import type { InstanceView } from '../../types/api';
@@ -20,6 +21,8 @@ export function OptionsTab({
 }: OptionsTabProps) {
   const { t } = useI18n();
   const [name, setName] = useState(instance.name);
+  const [icon, setIcon] = useState(instance.icon || '');
+  const [notes, setNotes] = useState(instance.notes || '');
   const [port, setPort] = useState(instance.port);
   const [ramMB, setRamMB] = useState(instance.ram_mb);
   const [jvmArgs, setJvmArgs] = useState(instance.jvm_args);
@@ -42,6 +45,8 @@ export function OptionsTab({
     try {
       const updated = await api.updateInstance(instance.id, {
         name: name.trim(),
+        icon: icon.trim(),
+        notes: notes.trim(),
         port,
         ram_mb: ramMB,
         jvm_args: jvmArgs.trim(),
@@ -89,7 +94,7 @@ export function OptionsTab({
       )}
 
       <form className="card" onSubmit={handleSave}>
-        <h3>{t('options.configHeading')}</h3>
+        <h2>{t('options.configHeading')}</h2>
 
         <div className="form-grid form-grid--2">
           <div className="form-field">
@@ -137,6 +142,24 @@ export function OptionsTab({
               required
             />
           </div>
+        </div>
+
+        <EmojiPicker id="opt-icon" value={icon} onChange={setIcon} />
+
+        <div className="form-field">
+          <label htmlFor="opt-notes" className="form-label">
+            {t('instance.notesLabel')}
+          </label>
+          <input
+            id="opt-notes"
+            type="text"
+            className="form-input"
+            maxLength={280}
+            value={notes}
+            placeholder={t('instance.notesPlaceholder')}
+            onInput={(e) => setNotes((e.target as HTMLInputElement).value)}
+          />
+          <span className="form-hint">{t('instance.notesHint')}</span>
         </div>
 
         <div className="form-field">

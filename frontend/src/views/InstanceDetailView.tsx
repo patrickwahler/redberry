@@ -92,7 +92,14 @@ export function InstanceDetailView({
       <div className="page-header">
         <div className="page-header__title-group">
           <div className="inline-row">
-            <h1>{instance.name}</h1>
+            <h1 className="instance-title">
+              {instance.icon && (
+                <span className="instance-icon" aria-hidden="true">
+                  {instance.icon}
+                </span>
+              )}
+              <span>{instance.name}</span>
+            </h1>
             <span className={`badge badge--${st}`}>
               {statusLabel(st, t, instance.runtime.download_progress)}
             </span>
@@ -104,6 +111,7 @@ export function InstanceDetailView({
             </span>{' '}
             · ID: <span className="mono">{instance.id}</span>
           </p>
+          {instance.notes && <p className="instance-notes">{instance.notes}</p>}
         </div>
 
         <div className="btn-group">
