@@ -372,8 +372,10 @@ func (m *Manager) Create(ctx context.Context, in CreateInput) (*InstanceView, er
 		motd = fmt.Sprintf("%s — Powered by RedBerry", in.Name)
 	}
 	initProps := map[string]string{
-		"server-port": fmt.Sprintf("%d", in.Port),
-		"motd":        motd,
+		"server-port":       fmt.Sprintf("%d", in.Port),
+		"motd":              motd,
+		"white-list":        "false",
+		"enforce-whitelist": "false",
 	}
 	if err := minecraft.WriteProperties(filepath.Join(dir, "server.properties"), initProps); err != nil {
 		return nil, fmt.Errorf("initialize server.properties: %w", err)
