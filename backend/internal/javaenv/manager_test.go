@@ -85,9 +85,10 @@ func TestEnsureJavaDownloadsAndExtracts(t *testing.T) {
 
 	runtimesDir := filepath.Join(t.TempDir(), "runtimes")
 	mgr := NewManager(runtimesDir, Options{
-		AdoptiumBaseURL: srv.URL,
-		GOOS:            "linux",
-		GOARCH:          "arm64",
+		AdoptiumBaseURL:  srv.URL,
+		GOOS:             "linux",
+		GOARCH:           "arm64",
+		DetectSystemJava: func(string) (int, bool) { return 21, true },
 	})
 
 	binPath, err := mgr.EnsureJava(context.Background(), 25, nil)

@@ -59,12 +59,13 @@ func RequiredMajorVersion(mcVersion string) int {
 // Manager locates or automatically provisions Eclipse Temurin JRE runtimes
 // under <data-dir>/runtimes/java-<major>/.
 type Manager struct {
-	runtimesDir    string
-	adoptiumBase   string
-	goos           string
-	goarch         string
-	httpClient     *http.Client
-	downloadClient *http.Client
+	runtimesDir      string
+	adoptiumBase     string
+	goos             string
+	goarch           string
+	httpClient       *http.Client
+	downloadClient   *http.Client
+	detectSystemJava func(string) (int, bool)
 
 	mu    sync.Mutex
 	locks map[int]*sync.Mutex
@@ -72,11 +73,12 @@ type Manager struct {
 
 // Options configures a Manager instance.
 type Options struct {
-	AdoptiumBaseURL string
-	GOOS            string
-	GOARCH          string
-	HTTPClient      *http.Client
-	DownloadClient  *http.Client
+	AdoptiumBaseURL  string
+	GOOS             string
+	GOARCH           string
+	HTTPClient       *http.Client
+	DownloadClient   *http.Client
+	DetectSystemJava func(string) (int, bool)
 }
 
 // NewManager creates a Java runtime manager storing managed JREs in runtimesDir.
@@ -100,14 +102,18 @@ func NewManager(runtimesDir string, opts ...Options) *Manager {
 	if o.DownloadClient == nil {
 		o.DownloadClient = &http.Client{Timeout: 10 * time.Minute}
 	}
+	if o.DetectSystemJava == nil {
+		o.DetectSystemJava = detectSystemJavaMajor
+	}
 	return &Manager{
-		runtimesDir:    runtimesDir,
-		adoptiumBase:   strings.TrimRight(o.AdoptiumBaseURL, "/"),
-		goos:           o.GOOS,
-		goarch:         o.GOARCH,
-		httpClient:     o.HTTPClient,
-		downloadClient: o.DownloadClient,
-		locks:          make(map[int]*sync.Mutex),
+		runtimesDir:      runtimesDir,
+		adoptiumBase:     strings.TrimRight(o.AdoptiumBaseURL, "/"),
+		goos:             o.GOOS,
+		goarch:           o.GOARCH,
+		httpClient:       o.HTTPClient,
+		downloadClient:   o.DownloadClient,
+		detectSystemJava: o.DetectSystemJava,
+		locks:            make(map[int]*sync.Mutex),
 	}
 }
 
@@ -139,7 +145,7 @@ func (m *Manager) ResolveLocal(requiredMajor int) (string, bool) {
 		return managed, true
 	}
 
-	if sysMajor, ok := detectSystemJavaMajor("java"); ok && sysMajor >= requiredMajor {
+	if sysMajor, ok := m.detectSystemJava("java"); ok && sysMajor >= requiredMajor {
 		return "java", true
 	}
 
