@@ -42,6 +42,51 @@ export function ListsTab({ instance, onAnnounce }: ListsTabProps) {
   const [bypassesLimit, setBypassesLimit] = useState(false);
   const [reason, setReason] = useState(() => t('lists.reasonDefault'));
 
+  const [whitelistEnabled, setWhitelistEnabled] = useState(false);
+  const [whitelistToggling, setWhitelistToggling] = useState(false);
+  const isRunning = instance.runtime.status === 'running';
+
+  useEffect(() => {
+    if (listType !== 'whitelist') return;
+    let active = true;
+    api
+      .getProperties(instance.id)
+      .then((props) => {
+        if (!active) return;
+        setWhitelistEnabled(props['white-list'] === 'true');
+      })
+      .catch(() => {
+        // non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, [instance.id, listType]);
+
+  const handleToggleWhitelist = async (next: boolean) => {
+    setWhitelistToggling(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await api.updateProperties(instance.id, { 'white-list': next ? 'true' : 'false' });
+      if (isRunning) {
+        try {
+          await api.sendCommand(instance.id, next ? 'whitelist on' : 'whitelist off');
+        } catch {
+          // server may be transitioning state
+        }
+      }
+      setWhitelistEnabled(next);
+      const msg = next ? t('lists.whitelistEnabledNotice') : t('lists.whitelistDisabledNotice');
+      setNotice(msg);
+      onAnnounce(msg);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('lists.whitelistToggleError'));
+    } finally {
+      setWhitelistToggling(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -73,6 +118,13 @@ export function ListsTab({ instance, onAnnounce }: ListsTabProps) {
     try {
       const updated = await api.updateList<unknown[]>(instance.id, listType, next);
       setEntries(Array.isArray(updated) ? updated : next);
+      if (listType === 'whitelist' && isRunning) {
+        try {
+          await api.sendCommand(instance.id, 'whitelist reload');
+        } catch {
+          // non-fatal
+        }
+      }
       setNotice(successMsg);
       onAnnounce(successMsg);
     } catch (err) {
@@ -162,8 +214,28 @@ export function ListsTab({ instance, onAnnounce }: ListsTabProps) {
         </div>
       )}
 
+      {listType === 'whitelist' && (
+        <section className="card" aria-labelledby="whitelist-toggle-heading">
+          <div className="card__header">
+            <h2 id="whitelist-toggle-heading">{t('lists.whitelistToggleHeading')}</h2>
+            <span className={whitelistEnabled ? 'badge badge--running' : 'badge badge--stopped'}>
+              {whitelistEnabled ? t('lists.whitelistActive') : t('lists.whitelistInactive')}
+            </span>
+          </div>
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={whitelistEnabled}
+              disabled={whitelistToggling}
+              onChange={(e) => handleToggleWhitelist((e.target as HTMLInputElement).checked)}
+            />
+            <span>{t('lists.whitelistToggleLabel')}</span>
+          </label>
+        </section>
+      )}
+
       <form className="card" onSubmit={handleAdd}>
-        <h3>{t('lists.addHeading')}</h3>
+        <h2>{t('lists.addHeading')}</h2>
         <div className="form-grid form-grid--2">
           <div className="form-field">
             <label htmlFor="list-primary" className="form-label">
