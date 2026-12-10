@@ -151,7 +151,7 @@ export const de = {
   'create.versionsEmpty': 'Keine Versionen verfügbar',
   'create.versionLatest': ' (Aktuell)',
   'create.versionsError': 'Versionen konnten nicht geladen werden.',
-  'create.snapshots': 'Entwickler-Snapshots anzeigen (Vanilla)',
+  'create.snapshots': 'Pre-Releases, Snapshots & ältere Beta-/Alpha-Versionen anzeigen',
   'create.portLabel': 'Server-Port *',
   'create.portHint': 'Nächster freier Port automatisch vorgeschlagen.',
   'create.ramLabel': 'Arbeitsspeicher (MB) *',

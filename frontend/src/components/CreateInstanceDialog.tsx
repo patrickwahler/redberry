@@ -55,7 +55,7 @@ export function CreateInstanceDialog({
     setVersionsError(null);
 
     api
-      .getVersions(engine, engine === 'vanilla' || engine === 'fabric' ? snapshots : false)
+      .getVersions(engine, engine !== 'purpur' ? snapshots : false)
       .then((list) => {
         if (!active) return;
         setVersions(list.versions || []);
@@ -256,13 +256,25 @@ export function CreateInstanceDialog({
                 <option value="">{t('create.versionsEmpty')}</option>
               )}
               {!versionsLoading &&
-                versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.id}
-                    {v.latest ? t('create.versionLatest') : ''}
-                    {v.type === 'snapshot' ? ' [Snapshot]' : ''}
-                  </option>
-                ))}
+                versions.map((v) => {
+                  const tag = v.latest
+                    ? t('create.versionLatest')
+                    : v.type === 'prerelease'
+                      ? ' [Pre-Release]'
+                      : v.type === 'snapshot'
+                        ? ' [Snapshot]'
+                        : v.type === 'old_beta'
+                          ? ' [Beta]'
+                          : v.type === 'old_alpha'
+                            ? ' [Alpha]'
+                            : '';
+                  return (
+                    <option key={v.id} value={v.id}>
+                      {v.id}
+                      {tag}
+                    </option>
+                  );
+                })}
             </select>
             {versionsError && (
               <span className="form-error" role="alert">
@@ -272,7 +284,7 @@ export function CreateInstanceDialog({
           </div>
         </div>
 
-        {(engine === 'vanilla' || engine === 'fabric') && (
+        {engine !== 'purpur' && (
           <label className="checkbox-row">
             <input
               type="checkbox"

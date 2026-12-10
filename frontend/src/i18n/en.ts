@@ -152,7 +152,7 @@ export const en: Translations = {
   'create.versionsEmpty': 'No versions available',
   'create.versionLatest': ' (Latest)',
   'create.versionsError': 'Failed to load versions.',
-  'create.snapshots': 'Show developer snapshots (Vanilla)',
+  'create.snapshots': 'Show pre-releases, snapshots & legacy Beta/Alpha versions',
   'create.portLabel': 'Server Port *',
   'create.portHint': 'Next available port suggested automatically.',
   'create.ramLabel': 'Memory Allocation (MB) *',

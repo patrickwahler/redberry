@@ -181,9 +181,9 @@ func (p *Provider) ListVersions(ctx context.Context, engine string, includeSnaps
 	case EngineVanilla:
 		return p.listVanillaVersions(ctx, includeSnapshots)
 	case EnginePaper:
-		return p.listFillVersions(ctx, EnginePaper)
+		return p.listFillVersions(ctx, EnginePaper, includeSnapshots)
 	case EngineFolia:
-		return p.listFillVersions(ctx, EngineFolia)
+		return p.listFillVersions(ctx, EngineFolia, includeSnapshots)
 	case EnginePurpur:
 		return p.listPurpurVersions(ctx)
 	case EngineFabric:
@@ -416,7 +416,7 @@ func (p *Provider) getMojangManifest(ctx context.Context) (*mojangManifest, erro
 	return &manifest, nil
 }
 
-func (p *Provider) listVanillaVersions(ctx context.Context, includeSnapshots bool) (*VersionList, error) {
+func (p *Provider) listVanillaVersions(ctx context.Context, includePreReleases bool) (*VersionList, error) {
 	manifest, err := p.getMojangManifest(ctx)
 	if err != nil {
 		return nil, err
@@ -424,7 +424,9 @@ func (p *Provider) listVanillaVersions(ctx context.Context, includeSnapshots boo
 
 	out := make([]VersionInfo, 0, len(manifest.Versions))
 	for _, v := range manifest.Versions {
-		if v.Type != "release" && !(includeSnapshots && v.Type == "snapshot") {
+		isStable := v.Type == "release"
+		isPreOrLegacy := v.Type == "snapshot" || v.Type == "old_beta" || v.Type == "old_alpha"
+		if !isStable && !(includePreReleases && isPreOrLegacy) {
 			continue
 		}
 		rt := v.ReleaseTime
@@ -530,7 +532,7 @@ func (p *Provider) getFillProject(ctx context.Context, project string) (*paperPr
 	return &proj, nil
 }
 
-func (p *Provider) listFillVersions(ctx context.Context, project string) (*VersionList, error) {
+func (p *Provider) listFillVersions(ctx context.Context, project string, includePreReleases bool) (*VersionList, error) {
 	proj, err := p.getFillProject(ctx, project)
 	if err != nil {
 		return nil, err
@@ -565,8 +567,12 @@ func (p *Provider) listFillVersions(ctx context.Context, project string) (*Versi
 
 	out := make([]VersionInfo, 0, len(all))
 	for _, v := range all {
+		isPre := strings.Contains(v, "-")
+		if isPre && !includePreReleases {
+			continue
+		}
 		vType := "release"
-		if strings.Contains(v, "-") {
+		if isPre {
 			vType = "prerelease"
 		}
 		out = append(out, VersionInfo{
