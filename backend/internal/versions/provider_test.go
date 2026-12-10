@@ -191,3 +191,71 @@ func TestInvalidEngineAndVersion(t *testing.T) {
 		t.Fatalf("expected ErrVersionNotFound for traversal version, got %v", err)
 	}
 }
+
+func TestPurpurFabricAndFoliaProviders(t *testing.T) {
+	ctx := context.Background()
+	jarBytes := []byte("mock-server-jar")
+	sum256 := sha256.Sum256(jarBytes)
+	jarSHA256 := hex.EncodeToString(sum256[:])
+
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v2/purpur":
+			_, _ = w.Write([]byte(`{"project":"purpur","versions":["1.21.4","26.4"]}`))
+		case "/v2/purpur/26.4/latest":
+			_, _ = w.Write([]byte(`{"build":"2663","md5":"d41d8cd98f00b204e9800998ecf8427e"}`))
+		case "/v2/versions/game":
+			_, _ = w.Write([]byte(`[{"version":"26.4","stable":true},{"version":"26w01a","stable":false}]`))
+		case "/v2/versions/loader":
+			_, _ = w.Write([]byte(`[{"version":"0.20.1","stable":true}]`))
+		case "/v2/versions/installer":
+			_, _ = w.Write([]byte(`[{"version":"1.1.2","stable":true}]`))
+		case "/v2/versions/loader/26.4/0.20.1/1.1.2/server/jar":
+			_, _ = w.Write(jarBytes)
+		case "/v3/projects/folia":
+			_, _ = w.Write([]byte(`{"project":{"id":"folia","name":"Folia"},"versions":{"26.3":["26.3"]}}`))
+		case "/v3/projects/folia/versions/26.3/builds/latest":
+			fmt.Fprintf(w, `{"id":12,"channel":"ALPHA","downloads":{"server:default":{"name":"folia-26.3-12.jar","checksums":{"sha256":"%s"},"size":%d,"url":"%s/objects/folia.jar"}}}`, jarSHA256, len(jarBytes), srv.URL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := NewProvider(Options{
+		PaperBaseURL:  srv.URL,
+		PurpurBaseURL: srv.URL,
+		FabricBaseURL: srv.URL,
+	})
+
+	purpurList, err := p.ListVersions(ctx, EnginePurpur, false)
+	if err != nil || purpurList.Latest != "26.4" {
+		t.Fatalf("ListVersions(purpur) failed: list=%+v err=%v", purpurList, err)
+	}
+	purpurArt, err := p.ResolveDownload(ctx, EnginePurpur, "26.4")
+	if err != nil || purpurArt.Build != 2663 || purpurArt.HashAlgo != "md5" {
+		t.Fatalf("ResolveDownload(purpur) failed: art=%+v err=%v", purpurArt, err)
+	}
+
+	fabricList, err := p.ListVersions(ctx, EngineFabric, false)
+	if err != nil || fabricList.Latest != "26.4" || len(fabricList.Versions) != 1 {
+		t.Fatalf("ListVersions(fabric) failed: list=%+v err=%v", fabricList, err)
+	}
+	fabricArt, err := p.ResolveDownload(ctx, EngineFabric, "26.4")
+	if err != nil || fabricArt.HashAlgo != "none" {
+		t.Fatalf("ResolveDownload(fabric) failed: art=%+v err=%v", fabricArt, err)
+	}
+	if err := p.DownloadFile(ctx, fabricArt, filepath.Join(t.TempDir(), "fabric.jar"), nil); err != nil {
+		t.Fatalf("DownloadFile(fabric) failed: %v", err)
+	}
+
+	foliaList, err := p.ListVersions(ctx, EngineFolia, false)
+	if err != nil || foliaList.Latest != "26.3" {
+		t.Fatalf("ListVersions(folia) failed: list=%+v err=%v", foliaList, err)
+	}
+	foliaArt, err := p.ResolveDownload(ctx, EngineFolia, "26.3")
+	if err != nil || foliaArt.Build != 12 || foliaArt.HashAlgo != "sha256" {
+		t.Fatalf("ResolveDownload(folia) failed: art=%+v err=%v", foliaArt, err)
+	}
+}

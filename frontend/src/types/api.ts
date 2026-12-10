@@ -6,7 +6,7 @@ export type InstanceStatus =
   | 'stopping'
   | 'error';
 
-export type EngineType = 'paper' | 'vanilla';
+export type EngineType = 'paper' | 'purpur' | 'fabric' | 'folia' | 'vanilla';
 
 export interface AuthStatus {
   enabled: boolean;

@@ -320,7 +320,7 @@ func (m *Manager) Create(ctx context.Context, in CreateInput) (*InstanceView, er
 		return nil, fmt.Errorf("instance name is required")
 	}
 	in.Engine = strings.ToLower(strings.TrimSpace(in.Engine))
-	if in.Engine != versions.EngineVanilla && in.Engine != versions.EnginePaper {
+	if !versions.IsValidEngine(in.Engine) {
 		return nil, versions.ErrInvalidEngine
 	}
 	in.MCVersion = strings.TrimSpace(in.MCVersion)

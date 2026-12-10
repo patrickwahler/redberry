@@ -121,7 +121,18 @@ export function statusLabel(
 }
 
 export function engineLabel(engine: EngineType): string {
-  return engine === 'paper' ? 'PaperMC' : 'Vanilla';
+  switch (engine) {
+    case 'paper':
+      return 'PaperMC';
+    case 'purpur':
+      return 'Purpur';
+    case 'fabric':
+      return 'Fabric';
+    case 'folia':
+      return 'Folia';
+    default:
+      return 'Vanilla';
+  }
 }
 
 export function getHostDisplay(): string {

@@ -55,7 +55,7 @@ export function CreateInstanceDialog({
     setVersionsError(null);
 
     api
-      .getVersions(engine, engine === 'vanilla' ? snapshots : false)
+      .getVersions(engine, engine === 'vanilla' || engine === 'fabric' ? snapshots : false)
       .then((list) => {
         if (!active) return;
         setVersions(list.versions || []);
@@ -232,6 +232,9 @@ export function CreateInstanceDialog({
               onChange={(e) => setEngine((e.target as HTMLSelectElement).value as EngineType)}
             >
               <option value="paper">{t('create.enginePaper')}</option>
+              <option value="purpur">{t('create.enginePurpur')}</option>
+              <option value="fabric">{t('create.engineFabric')}</option>
+              <option value="folia">{t('create.engineFolia')}</option>
               <option value="vanilla">{t('create.engineVanilla')}</option>
             </select>
           </div>
@@ -269,7 +272,7 @@ export function CreateInstanceDialog({
           </div>
         </div>
 
-        {engine === 'vanilla' && (
+        {(engine === 'vanilla' || engine === 'fabric') && (
           <label className="checkbox-row">
             <input
               type="checkbox"

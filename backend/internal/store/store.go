@@ -65,8 +65,9 @@ type Store struct {
 }
 
 type migration struct {
-	version int
-	sql     string
+	version            int
+	disableForeignKeys bool
+	sql                string
 }
 
 var migrations = []migration{
@@ -123,6 +124,40 @@ INSERT OR IGNORE INTO settings (key, value) VALUES
 		sql: `
 ALTER TABLE instances ADD COLUMN icon TEXT NOT NULL DEFAULT '';
 ALTER TABLE instances ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+`,
+	},
+	{
+		version:            3,
+		disableForeignKeys: true,
+		sql: `
+CREATE TABLE instances_v3 (
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	icon TEXT NOT NULL DEFAULT '',
+	notes TEXT NOT NULL DEFAULT '',
+	engine TEXT NOT NULL CHECK(engine IN ('vanilla', 'paper', 'purpur', 'fabric', 'folia')),
+	mc_version TEXT NOT NULL,
+	port INTEGER NOT NULL UNIQUE CHECK(port >= 1024 AND port <= 65535),
+	ram_mb INTEGER NOT NULL CHECK(ram_mb >= 256),
+	jvm_args TEXT NOT NULL DEFAULT '',
+	java_path TEXT NOT NULL DEFAULT 'java',
+	eula_accepted INTEGER NOT NULL DEFAULT 0,
+	auto_start INTEGER NOT NULL DEFAULT 0,
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL
+);
+
+INSERT INTO instances_v3 (
+	id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
+	eula_accepted, auto_start, created_at, updated_at
+)
+SELECT
+	id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
+	eula_accepted, auto_start, created_at, updated_at
+FROM instances;
+
+DROP TABLE instances;
+ALTER TABLE instances_v3 RENAME TO instances;
 `,
 	},
 }
@@ -222,13 +257,25 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 			continue
 		}
 
+		if m.disableForeignKeys {
+			if _, err := s.db.ExecContext(ctx, "PRAGMA foreign_keys=OFF;"); err != nil {
+				return fmt.Errorf("disable foreign keys for migration %d: %w", m.version, err)
+			}
+		}
+
 		tx, err := s.db.BeginTx(ctx, nil)
 		if err != nil {
+			if m.disableForeignKeys {
+				_, _ = s.db.ExecContext(ctx, "PRAGMA foreign_keys=ON;")
+			}
 			return fmt.Errorf("begin migration %d: %w", m.version, err)
 		}
 
 		if _, err := tx.ExecContext(ctx, m.sql); err != nil {
 			_ = tx.Rollback()
+			if m.disableForeignKeys {
+				_, _ = s.db.ExecContext(ctx, "PRAGMA foreign_keys=ON;")
+			}
 			return fmt.Errorf("execute migration %d: %w", m.version, err)
 		}
 
@@ -237,11 +284,23 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 			m.version, formatTime(time.Now().UTC()),
 		); err != nil {
 			_ = tx.Rollback()
+			if m.disableForeignKeys {
+				_, _ = s.db.ExecContext(ctx, "PRAGMA foreign_keys=ON;")
+			}
 			return fmt.Errorf("record migration %d: %w", m.version, err)
 		}
 
 		if err := tx.Commit(); err != nil {
+			if m.disableForeignKeys {
+				_, _ = s.db.ExecContext(ctx, "PRAGMA foreign_keys=ON;")
+			}
 			return fmt.Errorf("commit migration %d: %w", m.version, err)
+		}
+
+		if m.disableForeignKeys {
+			if _, err := s.db.ExecContext(ctx, "PRAGMA foreign_keys=ON;"); err != nil {
+				return fmt.Errorf("re-enable foreign keys after migration %d: %w", m.version, err)
+			}
 		}
 	}
 

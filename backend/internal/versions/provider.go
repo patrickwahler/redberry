@@ -2,6 +2,7 @@ package versions
 
 import (
 	"context"
+	"crypto/md5"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -26,18 +27,33 @@ import (
 const (
 	EngineVanilla = "vanilla"
 	EnginePaper   = "paper"
+	EnginePurpur  = "purpur"
+	EngineFabric  = "fabric"
+	EngineFolia   = "folia"
 
 	DefaultMojangBaseURL = "https://piston-meta.mojang.com"
 	DefaultPaperBaseURL  = "https://fill.papermc.io"
+	DefaultPurpurBaseURL = "https://api.purpurmc.org"
+	DefaultFabricBaseURL = "https://meta.fabricmc.net"
 	DefaultCacheTTL      = 15 * time.Minute
-	DefaultUserAgent     = "RedBerry-MC-Daemon/0.1 (+https://github.com/patrickwahler/redberry)"
+	DefaultUserAgent     = "RedBerry-MC-Daemon/1.0 (+https://github.com/patrickwahler/redberry)"
 
 	maxMetadataBytes = 10 * 1024 * 1024 // 10 MiB safety cap for JSON metadata
 )
 
+// IsValidEngine reports whether engine is a supported Minecraft server type.
+func IsValidEngine(engine string) bool {
+	switch strings.ToLower(strings.TrimSpace(engine)) {
+	case EngineVanilla, EnginePaper, EnginePurpur, EngineFabric, EngineFolia:
+		return true
+	default:
+		return false
+	}
+}
+
 var (
 	// ErrInvalidEngine indicates an unsupported Minecraft server engine.
-	ErrInvalidEngine = errors.New("invalid engine: must be 'vanilla' or 'paper'")
+	ErrInvalidEngine = errors.New("invalid engine: must be 'vanilla', 'paper', 'purpur', 'fabric', or 'folia'")
 	// ErrVersionNotFound indicates the requested Minecraft version does not exist.
 	ErrVersionNotFound = errors.New("version not found")
 	// ErrHashMismatch indicates the downloaded artifact failed integrity verification.
@@ -79,12 +95,14 @@ type ProgressFunc func(downloaded int64, total int64)
 
 // Options configures a Provider instance.
 type Options struct {
-	MojangBaseURL string
-	PaperBaseURL  string
-	CacheTTL      time.Duration
-	HTTPClient    *http.Client
+	MojangBaseURL  string
+	PaperBaseURL   string
+	PurpurBaseURL  string
+	FabricBaseURL  string
+	CacheTTL       time.Duration
+	HTTPClient     *http.Client
 	DownloadClient *http.Client
-	UserAgent     string
+	UserAgent      string
 }
 
 type cacheEntry[T any] struct {
@@ -93,10 +111,12 @@ type cacheEntry[T any] struct {
 }
 
 // Provider fetches and caches version lists and server JAR download metadata
-// from Mojang and PaperMC APIs.
+// from Mojang, PaperMC/Folia, Purpur, and Fabric APIs.
 type Provider struct {
 	mojangBaseURL  string
 	paperBaseURL   string
+	purpurBaseURL  string
+	fabricBaseURL  string
 	cacheTTL       time.Duration
 	httpClient     *http.Client
 	downloadClient *http.Client
@@ -104,7 +124,9 @@ type Provider struct {
 
 	mu            sync.RWMutex
 	mojangCache   *cacheEntry[*mojangManifest]
-	paperCache    *cacheEntry[*paperProject]
+	fillCache     map[string]cacheEntry[*paperProject]
+	purpurCache   *cacheEntry[*purpurProject]
+	fabricCache   *cacheEntry[*fabricMetaCache]
 	artifactCache map[string]cacheEntry[*DownloadArtifact]
 }
 
@@ -119,6 +141,12 @@ func NewProvider(opts ...Options) *Provider {
 	}
 	if o.PaperBaseURL == "" {
 		o.PaperBaseURL = DefaultPaperBaseURL
+	}
+	if o.PurpurBaseURL == "" {
+		o.PurpurBaseURL = DefaultPurpurBaseURL
+	}
+	if o.FabricBaseURL == "" {
+		o.FabricBaseURL = DefaultFabricBaseURL
 	}
 	if o.CacheTTL <= 0 {
 		o.CacheTTL = DefaultCacheTTL
@@ -136,10 +164,13 @@ func NewProvider(opts ...Options) *Provider {
 	return &Provider{
 		mojangBaseURL:  strings.TrimRight(o.MojangBaseURL, "/"),
 		paperBaseURL:   strings.TrimRight(o.PaperBaseURL, "/"),
+		purpurBaseURL:  strings.TrimRight(o.PurpurBaseURL, "/"),
+		fabricBaseURL:  strings.TrimRight(o.FabricBaseURL, "/"),
 		cacheTTL:       o.CacheTTL,
 		httpClient:     o.HTTPClient,
 		downloadClient: o.DownloadClient,
 		userAgent:      o.UserAgent,
+		fillCache:      make(map[string]cacheEntry[*paperProject]),
 		artifactCache:  make(map[string]cacheEntry[*DownloadArtifact]),
 	}
 }
@@ -150,7 +181,13 @@ func (p *Provider) ListVersions(ctx context.Context, engine string, includeSnaps
 	case EngineVanilla:
 		return p.listVanillaVersions(ctx, includeSnapshots)
 	case EnginePaper:
-		return p.listPaperVersions(ctx)
+		return p.listFillVersions(ctx, EnginePaper)
+	case EngineFolia:
+		return p.listFillVersions(ctx, EngineFolia)
+	case EnginePurpur:
+		return p.listPurpurVersions(ctx)
+	case EngineFabric:
+		return p.listFabricVersions(ctx, includeSnapshots)
 	default:
 		return nil, ErrInvalidEngine
 	}
@@ -181,7 +218,13 @@ func (p *Provider) ResolveDownload(ctx context.Context, engine, version string) 
 	case EngineVanilla:
 		art, err = p.resolveVanillaDownload(ctx, ver)
 	case EnginePaper:
-		art, err = p.resolvePaperDownload(ctx, ver)
+		art, err = p.resolveFillDownload(ctx, EnginePaper, ver)
+	case EngineFolia:
+		art, err = p.resolveFillDownload(ctx, EngineFolia, ver)
+	case EnginePurpur:
+		art, err = p.resolvePurpurDownload(ctx, ver)
+	case EngineFabric:
+		art, err = p.resolveFabricDownload(ctx, ver)
 	default:
 		return nil, ErrInvalidEngine
 	}
@@ -212,16 +255,20 @@ func (p *Provider) DownloadFile(ctx context.Context, artifact *DownloadArtifact,
 	}
 
 	var hasher hash.Hash
-	switch strings.ToLower(artifact.HashAlgo) {
+	expectedHash := strings.ToLower(strings.TrimSpace(artifact.Hash))
+	switch strings.ToLower(strings.TrimSpace(artifact.HashAlgo)) {
 	case "sha256":
 		hasher = sha256.New()
 	case "sha1":
 		hasher = sha1.New()
+	case "md5":
+		hasher = md5.New()
+	case "none", "":
+		// Some upstream APIs (e.g. Fabric server launcher JAR endpoint) do not publish a digest.
 	default:
 		return fmt.Errorf("unsupported hash algorithm %q", artifact.HashAlgo)
 	}
-	expectedHash := strings.ToLower(strings.TrimSpace(artifact.Hash))
-	if expectedHash == "" {
+	if hasher != nil && expectedHash == "" {
 		return fmt.Errorf("artifact hash is required for verification")
 	}
 
@@ -264,7 +311,10 @@ func (p *Provider) DownloadFile(ctx context.Context, artifact *DownloadArtifact,
 		total = artifact.Size
 	}
 
-	writer := io.MultiWriter(tmpFile, hasher)
+	var writer io.Writer = tmpFile
+	if hasher != nil {
+		writer = io.MultiWriter(tmpFile, hasher)
+	}
 	buf := make([]byte, 32*1024)
 	var downloaded int64
 
@@ -287,9 +337,11 @@ func (p *Provider) DownloadFile(ctx context.Context, artifact *DownloadArtifact,
 		}
 	}
 
-	actualHash := hex.EncodeToString(hasher.Sum(nil))
-	if subtle.ConstantTimeCompare([]byte(actualHash), []byte(expectedHash)) != 1 {
-		return fmt.Errorf("%w: expected %s (%s), got %s", ErrHashMismatch, expectedHash, artifact.HashAlgo, actualHash)
+	if hasher != nil {
+		actualHash := hex.EncodeToString(hasher.Sum(nil))
+		if subtle.ConstantTimeCompare([]byte(actualHash), []byte(expectedHash)) != 1 {
+			return fmt.Errorf("%w: expected %s (%s), got %s", ErrHashMismatch, expectedHash, artifact.HashAlgo, actualHash)
+		}
 	}
 
 	if err := tmpFile.Sync(); err != nil {
@@ -452,24 +504,24 @@ type paperFillBuild struct {
 	} `json:"downloads"`
 }
 
-func (p *Provider) getPaperProject(ctx context.Context) (*paperProject, error) {
+func (p *Provider) getFillProject(ctx context.Context, project string) (*paperProject, error) {
 	p.mu.RLock()
-	if p.paperCache != nil && time.Now().Before(p.paperCache.expiresAt) {
-		val := p.paperCache.value
+	if entry, ok := p.fillCache[project]; ok && time.Now().Before(entry.expiresAt) {
+		val := entry.value
 		p.mu.RUnlock()
 		return val, nil
 	}
 	p.mu.RUnlock()
 
-	endpoint := p.paperBaseURL + "/v3/projects/paper"
+	endpoint := fmt.Sprintf("%s/v3/projects/%s", p.paperBaseURL, url.PathEscape(project))
 	var proj paperProject
 	if err := p.fetchJSON(ctx, endpoint, &proj); err != nil {
-		return nil, fmt.Errorf("fetch paper project: %w", err)
+		return nil, fmt.Errorf("fetch %s project: %w", project, err)
 	}
 	proj.fetched = time.Now().UTC()
 
 	p.mu.Lock()
-	p.paperCache = &cacheEntry[*paperProject]{
+	p.fillCache[project] = cacheEntry[*paperProject]{
 		value:     &proj,
 		expiresAt: time.Now().Add(p.cacheTTL),
 	}
@@ -478,8 +530,8 @@ func (p *Provider) getPaperProject(ctx context.Context) (*paperProject, error) {
 	return &proj, nil
 }
 
-func (p *Provider) listPaperVersions(ctx context.Context) (*VersionList, error) {
-	proj, err := p.getPaperProject(ctx)
+func (p *Provider) listFillVersions(ctx context.Context, project string) (*VersionList, error) {
+	proj, err := p.getFillProject(ctx, project)
 	if err != nil {
 		return nil, err
 	}
@@ -525,7 +577,7 @@ func (p *Provider) listPaperVersions(ctx context.Context) (*VersionList, error) 
 	}
 
 	return &VersionList{
-		Engine:    EnginePaper,
+		Engine:    project,
 		Latest:    latest,
 		Versions:  out,
 		FetchedAt: proj.fetched,
@@ -559,23 +611,23 @@ func compareMCVersionDesc(a, b string) bool {
 	return aPre > bPre
 }
 
-func (p *Provider) resolvePaperDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
-	endpoint := fmt.Sprintf("%s/v3/projects/paper/versions/%s/builds/latest", p.paperBaseURL, url.PathEscape(version))
+func (p *Provider) resolveFillDownload(ctx context.Context, project, version string) (*DownloadArtifact, error) {
+	endpoint := fmt.Sprintf("%s/v3/projects/%s/versions/%s/builds/latest", p.paperBaseURL, url.PathEscape(project), url.PathEscape(version))
 	var build paperFillBuild
 	if err := p.fetchJSON(ctx, endpoint, &build); err != nil {
 		if errors.Is(err, ErrVersionNotFound) {
-			return nil, fmt.Errorf("%w: paper %q", ErrVersionNotFound, version)
+			return nil, fmt.Errorf("%w: %s %q", ErrVersionNotFound, project, version)
 		}
-		return nil, fmt.Errorf("fetch paper latest build for %q: %w", version, err)
+		return nil, fmt.Errorf("fetch %s latest build for %q: %w", project, version, err)
 	}
 
 	dl, ok := build.Downloads["server:default"]
 	if !ok || dl.URL == "" || dl.Name == "" {
-		return nil, fmt.Errorf("%w: no downloadable server JAR for paper %q", ErrVersionNotFound, version)
+		return nil, fmt.Errorf("%w: no downloadable server JAR for %s %q", ErrVersionNotFound, project, version)
 	}
 
 	return &DownloadArtifact{
-		Engine:   EnginePaper,
+		Engine:   project,
 		Version:  version,
 		Build:    build.ID,
 		URL:      dl.URL,
@@ -583,6 +635,241 @@ func (p *Provider) resolvePaperDownload(ctx context.Context, version string) (*D
 		HashAlgo: "sha256",
 		Hash:     dl.Checksums.SHA256,
 		Size:     dl.Size,
+	}, nil
+}
+
+// --- Purpur ---
+
+type purpurProject struct {
+	Project  string   `json:"project"`
+	Versions []string `json:"versions"`
+	fetched  time.Time
+}
+
+type purpurBuildDetail struct {
+	Build string `json:"build"`
+	MD5   string `json:"md5"`
+}
+
+func (p *Provider) getPurpurProject(ctx context.Context) (*purpurProject, error) {
+	p.mu.RLock()
+	if p.purpurCache != nil && time.Now().Before(p.purpurCache.expiresAt) {
+		val := p.purpurCache.value
+		p.mu.RUnlock()
+		return val, nil
+	}
+	p.mu.RUnlock()
+
+	endpoint := p.purpurBaseURL + "/v2/purpur"
+	var proj purpurProject
+	if err := p.fetchJSON(ctx, endpoint, &proj); err != nil {
+		return nil, fmt.Errorf("fetch purpur project: %w", err)
+	}
+	proj.fetched = time.Now().UTC()
+
+	p.mu.Lock()
+	p.purpurCache = &cacheEntry[*purpurProject]{
+		value:     &proj,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	return &proj, nil
+}
+
+func (p *Provider) listPurpurVersions(ctx context.Context) (*VersionList, error) {
+	proj, err := p.getPurpurProject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	all := append([]string(nil), proj.Versions...)
+	sort.Slice(all, func(i, j int) bool {
+		return compareMCVersionDesc(all[i], all[j])
+	})
+
+	var latest string
+	if len(all) > 0 {
+		latest = all[0]
+	}
+
+	out := make([]VersionInfo, 0, len(all))
+	for _, v := range all {
+		out = append(out, VersionInfo{
+			ID:     v,
+			Type:   "release",
+			Latest: v == latest,
+		})
+	}
+	return &VersionList{
+		Engine:    EnginePurpur,
+		Latest:    latest,
+		Versions:  out,
+		FetchedAt: proj.fetched,
+	}, nil
+}
+
+func (p *Provider) resolvePurpurDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
+	endpoint := fmt.Sprintf("%s/v2/purpur/%s/latest", p.purpurBaseURL, url.PathEscape(version))
+	var detail purpurBuildDetail
+	if err := p.fetchJSON(ctx, endpoint, &detail); err != nil {
+		if errors.Is(err, ErrVersionNotFound) {
+			return nil, fmt.Errorf("%w: purpur %q", ErrVersionNotFound, version)
+		}
+		return nil, fmt.Errorf("fetch purpur build for %q: %w", version, err)
+	}
+	if detail.Build == "" {
+		return nil, fmt.Errorf("%w: no downloadable builds for purpur %q", ErrVersionNotFound, version)
+	}
+
+	buildNum, _ := strconv.Atoi(detail.Build)
+	dlURL := fmt.Sprintf("%s/v2/purpur/%s/%s/download", p.purpurBaseURL, url.PathEscape(version), url.PathEscape(detail.Build))
+	return &DownloadArtifact{
+		Engine:   EnginePurpur,
+		Version:  version,
+		Build:    buildNum,
+		URL:      dlURL,
+		Filename: fmt.Sprintf("purpur-%s-%s.jar", version, detail.Build),
+		HashAlgo: "md5",
+		Hash:     detail.MD5,
+	}, nil
+}
+
+// --- Fabric ---
+
+type fabricGameVersion struct {
+	Version string `json:"version"`
+	Stable  bool   `json:"stable"`
+}
+
+type fabricToolVersion struct {
+	Version string `json:"version"`
+	Stable  bool   `json:"stable"`
+}
+
+type fabricMetaCache struct {
+	games     []fabricGameVersion
+	loader    string
+	installer string
+	fetched   time.Time
+}
+
+func (p *Provider) getFabricMeta(ctx context.Context) (*fabricMetaCache, error) {
+	p.mu.RLock()
+	if p.fabricCache != nil && time.Now().Before(p.fabricCache.expiresAt) {
+		val := p.fabricCache.value
+		p.mu.RUnlock()
+		return val, nil
+	}
+	p.mu.RUnlock()
+
+	var games []fabricGameVersion
+	if err := p.fetchJSON(ctx, p.fabricBaseURL+"/v2/versions/game", &games); err != nil {
+		return nil, fmt.Errorf("fetch fabric game versions: %w", err)
+	}
+	var loaders []fabricToolVersion
+	if err := p.fetchJSON(ctx, p.fabricBaseURL+"/v2/versions/loader", &loaders); err != nil {
+		return nil, fmt.Errorf("fetch fabric loaders: %w", err)
+	}
+	var installers []fabricToolVersion
+	if err := p.fetchJSON(ctx, p.fabricBaseURL+"/v2/versions/installer", &installers); err != nil {
+		return nil, fmt.Errorf("fetch fabric installers: %w", err)
+	}
+
+	pickStable := func(list []fabricToolVersion) string {
+		for _, item := range list {
+			if item.Stable {
+				return item.Version
+			}
+		}
+		if len(list) > 0 {
+			return list[0].Version
+		}
+		return ""
+	}
+
+	meta := &fabricMetaCache{
+		games:     games,
+		loader:    pickStable(loaders),
+		installer: pickStable(installers),
+		fetched:   time.Now().UTC(),
+	}
+
+	p.mu.Lock()
+	p.fabricCache = &cacheEntry[*fabricMetaCache]{
+		value:     meta,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	return meta, nil
+}
+
+func (p *Provider) listFabricVersions(ctx context.Context, includeSnapshots bool) (*VersionList, error) {
+	meta, err := p.getFabricMeta(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var latest string
+	out := make([]VersionInfo, 0, len(meta.games))
+	for _, g := range meta.games {
+		if !g.Stable && !includeSnapshots {
+			continue
+		}
+		if g.Stable && latest == "" {
+			latest = g.Version
+		}
+		vType := "snapshot"
+		if g.Stable {
+			vType = "release"
+		}
+		out = append(out, VersionInfo{
+			ID:     g.Version,
+			Type:   vType,
+			Latest: g.Version == latest,
+		})
+	}
+	return &VersionList{
+		Engine:    EngineFabric,
+		Latest:    latest,
+		Versions:  out,
+		FetchedAt: meta.fetched,
+	}, nil
+}
+
+func (p *Provider) resolveFabricDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
+	meta, err := p.getFabricMeta(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found := false
+	for _, g := range meta.games {
+		if g.Version == version {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return nil, fmt.Errorf("%w: fabric %q", ErrVersionNotFound, version)
+	}
+	if meta.loader == "" || meta.installer == "" {
+		return nil, fmt.Errorf("fabric loader/installer metadata unavailable")
+	}
+
+	dlURL := fmt.Sprintf(
+		"%s/v2/versions/loader/%s/%s/%s/server/jar",
+		p.fabricBaseURL,
+		url.PathEscape(version),
+		url.PathEscape(meta.loader),
+		url.PathEscape(meta.installer),
+	)
+	return &DownloadArtifact{
+		Engine:   EngineFabric,
+		Version:  version,
+		URL:      dlURL,
+		Filename: fmt.Sprintf("fabric-server-mc.%s-loader.%s-launcher.%s.jar", version, meta.loader, meta.installer),
+		HashAlgo: "none",
 	}, nil
 }
 

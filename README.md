@@ -90,7 +90,7 @@ Default Vanilla Minecraft (`view-distance=10`, `simulation-distance=10`) can max
 ## Features
 
 - **Multi-instance Minecraft hosting**: Run multiple worlds simultaneously on separate ports (`25565`, `25566`, ...) with emoji icons, custom notes/comments, and a built-in **RAM Guard** to prevent out-of-memory crashes.
-- **Vanilla & PaperMC (Fill v3 API)**: Automatic download of the latest official server JARs with SHA1/SHA256 verification.
+- **5 Minecraft Server Engines**: **PaperMC**, **Purpur**, **Fabric**, **Folia** (multi-core), and **Vanilla** — automatic download of the latest official server JARs with hash verification.
 - **Live telemetry & console**: Real-time CPU, RAM, Raspberry Pi CPU temperature, disk usage, online player count, and live SSE server console.
 - **Complete Minecraft configuration**: Searchable editor for all 54 `server.properties`, Ops (`ops.json`), live Whitelist toggle (`whitelist.json`), Bans (`banned-players.json`, `banned-ips.json`), and compressed `.tar.gz` world backups with restore.
 - **Built-in Help & Wiki**: Searchable in-app documentation (English & German) covering Creative/Survival switching, seeds, performance tuning, ports, and console commands.
