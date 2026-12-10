@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 838 290" width="838" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">RedBerry 3-Step Quick Start: Download, Flash microSD, Boot Raspberry Pi</title>
+  <desc id="desc">Visual workflow showing Step 1 Download redberry-arm64.img.xz from GitHub, Step 2 Flash to microSD card with Pi Imager or balenaEtcher, and Step 3 Boot Raspberry Pi and open http://redberry.local.</desc>
+
+  <defs>
+    <!-- Subtle dot grid matching RedBerry Web UI -->
+    <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M11 9.5 L12.5 11 L11 12.5 L9.5 11 Z" fill="#7886a2" fill-opacity="0.22" />
+    </pattern>
+
+    <!-- Soft ambient crimson glow -->
+    <radialGradient id="glowLeft" cx="18%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#c41840" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0e1117" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowRight" cx="84%" cy="82%" r="50%">
+      <stop offset="0%" stop-color="#f45b7c" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0e1117" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d81b48" />
+      <stop offset="100%" stop-color="#960f2e" />
+    </linearGradient>
+
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#19202c" />
+      <stop offset="100%" stop-color="#141923" />
+    </linearGradient>
+
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7b859e" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#f45b7c" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <!-- Main Canvas -->
+  <rect x="0.5" y="0.5" width="837" height="289" rx="16" fill="#0e1117" stroke="#2d3547" stroke-width="1" />
+  <rect x="1" y="1" width="836" height="288" rx="15" fill="url(#dotGrid)" />
+  <rect x="1" y="1" width="836" height="288" rx="15" fill="url(#glowLeft)" />
+  <rect x="1" y="1" width="836" height="288" rx="15" fill="url(#glowRight)" />
+
+  <!-- Top Eyebrow Header -->
+  <g transform="translate(28, 22)">
+    <rect x="0" y="0" width="24" height="24" rx="6" fill="url(#accentGrad)" />
+    <!-- Mini RedBerry emblem -->
+    <circle cx="12" cy="14" r="5.5" fill="#ffffff" />
+    <path d="M12 6.5 C10.2 5, 8.2 5.4, 8 7.2 C9.8 7.6, 11 8.5, 12 8.5 C13 8.5, 14.2 7.6, 16 7.2 C15.8 5.4, 13.8 5, 12 6.5 Z" fill="#5be095" />
+    <text x="34" y="16.5" fill="#f2f4f8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" letter-spacing="0.4">REDBERRY</text>
+    <text x="122" y="16.5" fill="#9aa3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="500">From blank microSD card to live Minecraft server in 3 steps</text>
+  </g>
+
+  <!-- STEP 1 CARD -->
+  <g transform="translate(28, 64)">
+    <rect x="0" y="0" width="234" height="198" rx="13" fill="url(#cardBg)" stroke="#2d3547" stroke-width="1" />
+    <!-- Step Badge -->
+    <rect x="16" y="15" width="60" height="22" rx="11" fill="#381722" stroke="#b8143a" stroke-opacity="0.55" />
+    <text x="46" y="30" text-anchor="middle" fill="#ff9cb2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6">STEP 01</text>
+
+    <!-- Download Icon -->
+    <g transform="translate(91, 46)">
+      <rect x="0" y="0" width="52" height="52" rx="12" fill="#1e2431" stroke="#364056" />
+      <path d="M26 14 V31 M19 25 L26 32 L33 25" fill="none" stroke="#f45b7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M15 37 H37" fill="none" stroke="#f2f4f8" stroke-width="2.6" stroke-linecap="round" />
+    </g>
+
+    <!-- Text -->
+    <text x="117" y="122" text-anchor="middle" fill="#f2f4f8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Download Image</text>
+    <text x="117" y="142" text-anchor="middle" fill="#9aa3b8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Get latest ARM64 build on GitHub</text>
+
+    <!-- Code Pill -->
+    <rect x="20" y="156" width="194" height="26" rx="7" fill="#0e1117" stroke="#2d3547" />
+    <text x="117" y="173" text-anchor="middle" fill="#e6eaf2" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11">redberry-arm64.img.xz</text>
+  </g>
+
+  <!-- ARROW 1 -> 2 -->
+  <g transform="translate(267, 152)">
+    <line x1="0" y1="11" x2="27" y2="11" stroke="url(#arrowGrad)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M22 5 L29 11 L22 17" fill="none" stroke="#f45b7c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- STEP 2 CARD -->
+  <g transform="translate(302, 64)">
+    <rect x="0" y="0" width="234" height="198" rx="13" fill="url(#cardBg)" stroke="#2d3547" stroke-width="1" />
+    <!-- Step Badge -->
+    <rect x="16" y="15" width="60" height="22" rx="11" fill="#142740" stroke="#3b82f6" stroke-opacity="0.5" />
+    <text x="46" y="30" text-anchor="middle" fill="#7ab8ff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6">STEP 02</text>
+
+    <!-- microSD Card Icon -->
+    <g transform="translate(91, 46)">
+      <rect x="0" y="0" width="52" height="52" rx="12" fill="#1e2431" stroke="#364056" />
+      <path d="M18 11 H34 A2.5 2.5 0 0 1 36.5 13.5 V38.5 A2.5 2.5 0 0 1 34 41 H16 A2.5 2.5 0 0 1 13.5 38.5 V20 L18 11 Z" fill="none" stroke="#7ab8ff" stroke-width="2.4" stroke-linejoin="round" />
+      <rect x="21" y="15" width="2.4" height="6.5" rx="1" fill="#7ab8ff" />
+      <rect x="25.5" y="15" width="2.4" height="6.5" rx="1" fill="#7ab8ff" />
+      <rect x="30" y="15" width="2.4" height="6.5" rx="1" fill="#7ab8ff" />
+      <path d="M24 27 L29 27 L25.5 32 L30 32 L23.5 38 L25 33.5 L21.5 33.5 Z" fill="#facc15" />
+    </g>
+
+    <!-- Text -->
+    <text x="117" y="122" text-anchor="middle" fill="#f2f4f8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Flash microSD</text>
+    <text x="117" y="142" text-anchor="middle" fill="#9aa3b8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Write image to 32 GB+ A2 card</text>
+
+    <!-- Code Pill -->
+    <rect x="20" y="156" width="194" height="26" rx="7" fill="#0e1117" stroke="#2d3547" />
+    <text x="117" y="173" text-anchor="middle" fill="#e6eaf2" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11">Pi Imager / balenaEtcher</text>
+  </g>
+
+  <!-- ARROW 2 -> 3 -->
+  <g transform="translate(541, 152)">
+    <line x1="0" y1="11" x2="27" y2="11" stroke="url(#arrowGrad)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M22 5 L29 11 L22 17" fill="none" stroke="#f45b7c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- STEP 3 CARD -->
+  <g transform="translate(576, 64)">
+    <rect x="0" y="0" width="234" height="198" rx="13" fill="url(#cardBg)" stroke="#2d3547" stroke-width="1" />
+    <!-- Step Badge -->
+    <rect x="16" y="15" width="60" height="22" rx="11" fill="#132d20" stroke="#5be095" stroke-opacity="0.45" />
+    <text x="46" y="30" text-anchor="middle" fill="#5be095" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6">STEP 03</text>
+
+    <!-- Raspberry Pi Board Icon -->
+    <g transform="translate(91, 46)">
+      <rect x="0" y="0" width="52" height="52" rx="12" fill="#1e2431" stroke="#364056" />
+      <!-- PCB outline -->
+      <rect x="10" y="15" width="32" height="22" rx="3.5" fill="none" stroke="#5be095" stroke-width="2.2" />
+      <!-- GPIO pins -->
+      <line x1="14" y1="19" x2="32" y2="19" stroke="#9aa3b8" stroke-width="2" stroke-dasharray="2 2.5" />
+      <!-- SoC chip -->
+      <rect x="16" y="23" width="11" height="10" rx="1.5" fill="#f45b7c" />
+      <!-- Ethernet / USB ports -->
+      <rect x="33" y="23" width="6" height="5" rx="1" fill="#e6eaf2" />
+      <rect x="33" y="29.5" width="6" height="4.5" rx="1" fill="#9aa3b8" />
+      <!-- Power LED -->
+      <circle cx="13.5" cy="33" r="1.6" fill="#5be095" />
+    </g>
+
+    <!-- Text -->
+    <text x="117" y="122" text-anchor="middle" fill="#f2f4f8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Boot Pi &amp; Play</text>
+    <text x="117" y="142" text-anchor="middle" fill="#9aa3b8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Plug in power &amp; open web panel</text>
+
+    <!-- Code Pill -->
+    <rect x="20" y="156" width="194" height="26" rx="7" fill="#0e1117" stroke="#2d3547" />
+    <text x="117" y="173" text-anchor="middle" fill="#5be095" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11">http://redberry.local</text>
+  </g>
+</svg>

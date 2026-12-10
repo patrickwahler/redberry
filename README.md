@@ -22,6 +22,10 @@ I built RedBerry because I wanted a straightforward way to host one or more Mine
 
 ## Quick Start (3 Steps)
 
+<p align="center">
+  <img src="docs/assets/quickstart-banner.svg" alt="RedBerry 3-Step Quick Start: 1. Download redberry-arm64.img.xz, 2. Flash microSD with Pi Imager or balenaEtcher, 3. Boot Raspberry Pi and open http://redberry.local" width="838" height="290" />
+</p>
+
 <table>
   <tr>
     <td align="center" width="33%" valign="top">
