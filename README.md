@@ -48,15 +48,15 @@ I built RedBerry because I wanted a straightforward way to host one or more Mine
 
 Modern Minecraft servers (`1.21.x` / `26.x`) need a **64-bit Raspberry Pi** with enough RAM and a fast A2 microSD card. Older Pi 3 or Zero boards do not have enough RAM or CPU headroom.
 
-| Part | Minimum (1 server) | Recommended (1-3 servers) | Links* |
+| Part | Minimum (1 server) | Recommended (1-3 servers) | Amazon Links* |
 | :--- | :--- | :--- | :--- |
-| **Board** | Raspberry Pi 4 Model B (4 GB) | **Raspberry Pi 5 (8 GB)** | [Raspberry Pi 5 8GB](https://www.amazon.de/s?k=Raspberry+Pi+5+8GB&tag=YOUR-AFFILIATE-TAG) |
-| **microSD** | 32 GB Class 10 / A1 | **64 GB+ A2 card** (e.g. SanDisk Extreme) | [SanDisk Extreme A2](https://www.amazon.de/s?k=SanDisk+Extreme+64GB+A2+microSD&tag=YOUR-AFFILIATE-TAG) |
-| **Power** | Official 15 W USB-C PSU | **Official 27 W USB-C PSU** | [Official 27W PSU](https://www.amazon.de/s?k=Raspberry+Pi+5+27W+USB-C+Netzteil&tag=YOUR-AFFILIATE-TAG) |
-| **Cooling** | Basic heatsink case | **Official Active Cooler** | [Pi 5 Active Cooler](https://www.amazon.de/s?k=Raspberry+Pi+5+Active+Cooler&tag=YOUR-AFFILIATE-TAG) |
-| **Network** | Wi-Fi | **Gigabit Ethernet (Cat 6)** | [Cat 6 Cable](https://www.amazon.de/s?k=Cat6+Ethernet+Kabel&tag=YOUR-AFFILIATE-TAG) |
+| **Board** | Raspberry Pi 5 (4 GB) / Pi 4 (4 GB) | **Raspberry Pi 5 (8 GB)** | [Pi 5 8 GB](https://link.amazon/B0g4JMyf1) · [Pi 5 4 GB](https://link.amazon/B00u4e0FR) |
+| **Complete Starter Kit** | Pi 5 (4 GB) Starter Kit (case, cooler, 27 W PSU, SD) | **Pi 5 (8 GB) Kit** (case, active cooler, PSU) | [Pi 5 8 GB Kit](https://link.amazon/B053ELNme) · [Pi 5 Kit Alt.](https://link.amazon/B0hKsyYqI) · [Pi 5 4 GB Starter Kit](https://link.amazon/B0dHHiPEK) |
+| **microSD Card** | 32 GB Class 10 / A1 | **SanDisk Extreme 64 GB A2** | [SanDisk Extreme 64 GB A2](https://link.amazon/B0cTwzG0Z) |
+| **Power & Cooling** | Official 15 W / 27 W USB-C PSU + heatsink | **Official 27 W USB-C PSU + Active Cooler** *(included in starter kits above)* | Included in kits above |
+| **Network** | Wi-Fi | **Gigabit Ethernet (Cat 6)** | Direct router connection |
 
-<sub>*Links with <code>tag=YOUR-AFFILIATE-TAG</code> are affiliate placeholders. Buying through them doesn't cost extra and helps cover test hardware.</sub>
+<sub>*Affiliate links: Buying through these links does not cost extra and helps support RedBerry's free open-source development and test hardware.</sub>
 
 ## How RedBerry Compares to Other Minecraft Server Panels
 

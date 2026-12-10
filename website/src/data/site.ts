@@ -49,8 +49,8 @@ export const HARDWARE_ITEMS: HardwareItem[] = [
       '8 GB RAM: ideal for 8–20+ players or multi-instance hosting',
       '64-bit ARMv8 CPU (Raspberry Pi 4 & Pi 5 officially supported)',
     ],
-    affiliateUrl: 'https://www.raspberrypi.com/products/raspberry-pi-5/',
-    affiliateLabel: 'View Raspberry Pi 5 *',
+    affiliateUrl: 'https://link.amazon/B0g4JMyf1',
+    affiliateLabel: 'View Raspberry Pi 5 (8 GB) *',
   },
   {
     id: 'microsd',
@@ -64,8 +64,8 @@ export const HARDWARE_ITEMS: HardwareItem[] = [
       'Application Performance Class A2 & UHS-I U3 / V30',
       'Reliable brand-name endurance to protect your worlds',
     ],
-    affiliateUrl: 'https://www.raspberrypi.com/products/sd-cards/',
-    affiliateLabel: 'View A2 microSD Cards *',
+    affiliateUrl: 'https://link.amazon/B0cTwzG0Z',
+    affiliateLabel: 'View SanDisk Extreme 64 GB A2 *',
   },
   {
     id: 'power-supply',
@@ -79,8 +79,8 @@ export const HARDWARE_ITEMS: HardwareItem[] = [
       'Raspberry Pi 4: Official 15 W USB-C Power Supply (5.1 V / 3 A)',
       'Designed for stable 24/7 continuous operation',
     ],
-    affiliateUrl: 'https://www.raspberrypi.com/products/27w-power-supply/',
-    affiliateLabel: 'View Official Power Supply *',
+    affiliateUrl: 'https://link.amazon/B053ELNme',
+    affiliateLabel: 'View Pi 5 Starter Kit (incl. PSU & Cooler) *',
   },
   {
     id: 'cooling',
@@ -94,8 +94,8 @@ export const HARDWARE_ITEMS: HardwareItem[] = [
       'Pi 4: Aluminum heatsink case or fan-cooled enclosure',
       'RedBerry displays live CPU temperature right in the dashboard',
     ],
-    affiliateUrl: 'https://www.raspberrypi.com/products/active-cooler/',
-    affiliateLabel: 'View Active Cooler *',
+    affiliateUrl: 'https://link.amazon/B0dHHiPEK',
+    affiliateLabel: 'View Pi 5 4 GB Kit (incl. Case & Cooler) *',
   },
   {
     id: 'ethernet',
