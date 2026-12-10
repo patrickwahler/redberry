@@ -413,6 +413,30 @@ export const de = {
   'app.announceStopped': 'Instanz {name} wurde gestoppt.',
   'app.announceRestarting': 'Instanz {name} wird neu gestartet.',
   'app.announceCreated': 'Instanz {name} wurde erstellt.',
+
+  // Help & Wiki
+  'nav.help': 'Hilfe & Wiki',
+  'title.help': 'Hilfe & Wiki — RedBerry Minecraft Manager',
+  'help.title': 'Hilfe & Wiki',
+  'help.subtitle': 'Praktische Tipps zu Minecraft-Einstellungen, Raspberry-Pi-Performance, Befehlen und Updates.',
+  'help.searchHeading': 'Wiki durchsuchen',
+  'help.searchLabel': 'Thema oder Befehl suchen',
+  'help.searchPlaceholder': 'z. B. Creative, Whitelist, Seed, Performance, Port…',
+  'help.categoriesAria': 'Wiki-Kategorien',
+  'help.catAll': 'Alle Themen',
+  'help.catGameplay': 'Spiel & Welten',
+  'help.catPlayers': 'Spieler & Rechte',
+  'help.catPerformance': 'Performance & Pi',
+  'help.catSystem': 'System & Updates',
+  'help.articlesHeading': 'Häufige Fragen & Anleitungen',
+  'help.noResultsTitle': 'Keine passenden Einträge gefunden',
+  'help.noResultsDesc': 'Versuche einen anderen Suchbegriff oder wähle „Alle Themen“.',
+  'help.exampleCommand': 'Beispiel-Befehl für die Konsole',
+  'help.commandsHeading': 'Nützliche Konsolenbefehle',
+  'help.commandsHint': 'Diese Befehle kannst du direkt im Tab „Konsole & Status“ einer laufenden Instanz eingeben (ohne führenden Schrägstrich).',
+  'help.commandsCaption': 'Übersicht häufig genutzter Minecraft-Server-Befehle',
+  'help.colCommand': 'Befehl',
+  'help.colDescription': 'Wirkung',
 } as const;
 
 export type TranslationKey = keyof typeof de;

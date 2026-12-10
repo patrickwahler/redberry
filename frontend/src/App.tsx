@@ -18,6 +18,7 @@ import {
   type ThemeMode,
 } from './utils/theme';
 import { DashboardView } from './views/DashboardView';
+import { HelpView } from './views/HelpView';
 import { InstanceDetailView } from './views/InstanceDetailView';
 import { LoginView } from './views/LoginView';
 import { SettingsView } from './views/SettingsView';
@@ -87,6 +88,8 @@ export function App() {
   useEffect(() => {
     if (path === '/settings') {
       document.title = t('title.settings');
+    } else if (path === '/help') {
+      document.title = t('title.help');
     } else if (path.startsWith('/instances/')) {
       const id = decodeURIComponent(path.slice('/instances/'.length));
       const found = instances.find((i) => i.id === id);
@@ -319,6 +322,8 @@ export function App() {
           onLogout={handleLogout}
           onAnnounce={announce}
         />
+      ) : path === '/help' ? (
+        <HelpView />
       ) : instanceMatch !== null ? (
         <InstanceDetailView
           instance={activeInstance}

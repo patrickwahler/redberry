@@ -5,6 +5,7 @@ import type { AuthStatus } from '../types/api';
 import type { ThemeMode } from '../utils/theme';
 import {
   BerryIcon,
+  BookIcon,
   CloseIcon,
   LogoutIcon,
   MenuIcon,
@@ -60,6 +61,7 @@ export function Layout({
 
   const isDashboard = currentPath === '/' || currentPath.startsWith('/instances/');
   const isSettings = currentPath === '/settings';
+  const isHelp = currentPath === '/help';
 
   return (
     <div className="app-shell">
@@ -170,6 +172,17 @@ export function Layout({
                 >
                   <SettingsIcon />
                   <span>{t('nav.settings')}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/help"
+                  className="sidebar-nav__link"
+                  aria-current={isHelp ? 'page' : undefined}
+                  onClick={(e) => handleLinkClick(e, '/help')}
+                >
+                  <BookIcon />
+                  <span>{t('nav.help')}</span>
                 </a>
               </li>
             </ul>
