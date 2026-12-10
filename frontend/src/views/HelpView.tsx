@@ -93,6 +93,32 @@ const WIKI_ARTICLES: WikiArticle[] = [
     },
   },
   {
+    id: 'engines-bedrock',
+    category: 'performance',
+    title: {
+      de: 'Welche Server-Engine passt zum Raspberry Pi? (inkl. Bedrock / GeyserMC)',
+      en: 'Which Server Engine Is Best for Raspberry Pi? (incl. Bedrock / GeyserMC)',
+    },
+    summary: {
+      de: 'Auf einem Raspberry Pi zählen sparsamer RAM-Verbrauch und hohe Single-Core-Effizienz — dafür sind Paper, Purpur, Leaf und Fabric ideal.',
+      en: 'On a Raspberry Pi, low RAM overhead and single-core efficiency matter most — making Paper, Purpur, Leaf, and Fabric the best picks.',
+    },
+    bullets: {
+      de: [
+        'PaperMC, Purpur & Leaf: Die beste Wahl für fast alle Raspberry-Pi-Server. Sparsam mit RAM und CPU, 100 % kompatibel mit normalen Vanilla-Clients und unterstützen Plugins.',
+        'Fabric: Ideal, wenn du gezielt leichte Server-Performance-Mods (wie Lithium oder FerriteCore) nutzen möchtest. Große Forge/NeoForge-Modpacks sprengen dagegen meist den RAM eines Raspberry Pi.',
+        'Bedrock-Spieler (Konsole, Handy, Tablet): Nutze einen Paper- oder Purpur-Server und installiere das Plugin GeyserMC (plus Floodgate) — damit können Bedrock- und Java-Spieler gemeinsam auf deinem Pi spielen.',
+        'Warum kein Folia im Pi-Standard? Folia entfaltet seinen Vorteil erst auf großen Servern mit 16 oder mehr CPU-Kernen und hat viele Plugin-Einschränkungen.',
+      ],
+      en: [
+        'PaperMC, Purpur & Leaf: The best choice for almost every Raspberry Pi server. Low RAM and CPU usage, 100% compatible with standard Vanilla clients, and full plugin support.',
+        'Fabric: Great when running lightweight server-side performance mods (like Lithium or FerriteCore). Heavy Forge/NeoForge modpacks usually exceed a Raspberry Pi\'s memory.',
+        'Bedrock players (console, mobile, tablet): Run a Paper or Purpur server and add the GeyserMC plugin (plus Floodgate) so Bedrock and Java players can join together.',
+        'Why not Folia on Raspberry Pi? Folia only pays off on large hosts with 16+ CPU cores and breaks compatibility with most standard plugins.',
+      ],
+    },
+  },
+  {
     id: 'performance',
     category: 'performance',
     title: {

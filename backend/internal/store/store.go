@@ -160,6 +160,40 @@ DROP TABLE instances;
 ALTER TABLE instances_v3 RENAME TO instances;
 `,
 	},
+	{
+		version:            4,
+		disableForeignKeys: true,
+		sql: `
+CREATE TABLE instances_v4 (
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	icon TEXT NOT NULL DEFAULT '',
+	notes TEXT NOT NULL DEFAULT '',
+	engine TEXT NOT NULL CHECK(engine IN ('vanilla', 'paper', 'purpur', 'leaf', 'fabric', 'folia')),
+	mc_version TEXT NOT NULL,
+	port INTEGER NOT NULL UNIQUE CHECK(port >= 1024 AND port <= 65535),
+	ram_mb INTEGER NOT NULL CHECK(ram_mb >= 256),
+	jvm_args TEXT NOT NULL DEFAULT '',
+	java_path TEXT NOT NULL DEFAULT 'java',
+	eula_accepted INTEGER NOT NULL DEFAULT 0,
+	auto_start INTEGER NOT NULL DEFAULT 0,
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL
+);
+
+INSERT INTO instances_v4 (
+	id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
+	eula_accepted, auto_start, created_at, updated_at
+)
+SELECT
+	id, name, icon, notes, engine, mc_version, port, ram_mb, jvm_args, java_path,
+	eula_accepted, auto_start, created_at, updated_at
+FROM instances;
+
+DROP TABLE instances;
+ALTER TABLE instances_v4 RENAME TO instances;
+`,
+	},
 }
 
 // Open opens (or creates) the SQLite database at dbPath, enables WAL mode and

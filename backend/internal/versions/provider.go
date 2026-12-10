@@ -28,12 +28,14 @@ const (
 	EngineVanilla = "vanilla"
 	EnginePaper   = "paper"
 	EnginePurpur  = "purpur"
+	EngineLeaf    = "leaf"
 	EngineFabric  = "fabric"
 	EngineFolia   = "folia"
 
 	DefaultMojangBaseURL = "https://piston-meta.mojang.com"
 	DefaultPaperBaseURL  = "https://fill.papermc.io"
 	DefaultPurpurBaseURL = "https://api.purpurmc.org"
+	DefaultLeafBaseURL   = "https://api.github.com"
 	DefaultFabricBaseURL = "https://meta.fabricmc.net"
 	DefaultCacheTTL      = 15 * time.Minute
 	DefaultUserAgent     = "RedBerry-MC-Daemon/1.0 (+https://github.com/patrickwahler/redberry)"
@@ -44,7 +46,7 @@ const (
 // IsValidEngine reports whether engine is a supported Minecraft server type.
 func IsValidEngine(engine string) bool {
 	switch strings.ToLower(strings.TrimSpace(engine)) {
-	case EngineVanilla, EnginePaper, EnginePurpur, EngineFabric, EngineFolia:
+	case EngineVanilla, EnginePaper, EnginePurpur, EngineLeaf, EngineFabric, EngineFolia:
 		return true
 	default:
 		return false
@@ -53,7 +55,7 @@ func IsValidEngine(engine string) bool {
 
 var (
 	// ErrInvalidEngine indicates an unsupported Minecraft server engine.
-	ErrInvalidEngine = errors.New("invalid engine: must be 'vanilla', 'paper', 'purpur', 'fabric', or 'folia'")
+	ErrInvalidEngine = errors.New("invalid engine: must be 'vanilla', 'paper', 'purpur', 'leaf', 'fabric', or 'folia'")
 	// ErrVersionNotFound indicates the requested Minecraft version does not exist.
 	ErrVersionNotFound = errors.New("version not found")
 	// ErrHashMismatch indicates the downloaded artifact failed integrity verification.
@@ -98,6 +100,7 @@ type Options struct {
 	MojangBaseURL  string
 	PaperBaseURL   string
 	PurpurBaseURL  string
+	LeafBaseURL    string
 	FabricBaseURL  string
 	CacheTTL       time.Duration
 	HTTPClient     *http.Client
@@ -111,11 +114,12 @@ type cacheEntry[T any] struct {
 }
 
 // Provider fetches and caches version lists and server JAR download metadata
-// from Mojang, PaperMC/Folia, Purpur, and Fabric APIs.
+// from Mojang, PaperMC/Folia, Purpur, Leaf, and Fabric APIs.
 type Provider struct {
 	mojangBaseURL  string
 	paperBaseURL   string
 	purpurBaseURL  string
+	leafBaseURL    string
 	fabricBaseURL  string
 	cacheTTL       time.Duration
 	httpClient     *http.Client
@@ -126,6 +130,7 @@ type Provider struct {
 	mojangCache   *cacheEntry[*mojangManifest]
 	fillCache     map[string]cacheEntry[*paperProject]
 	purpurCache   *cacheEntry[*purpurProject]
+	leafCache     *cacheEntry[*leafReleaseCache]
 	fabricCache   *cacheEntry[*fabricMetaCache]
 	artifactCache map[string]cacheEntry[*DownloadArtifact]
 }
@@ -144,6 +149,9 @@ func NewProvider(opts ...Options) *Provider {
 	}
 	if o.PurpurBaseURL == "" {
 		o.PurpurBaseURL = DefaultPurpurBaseURL
+	}
+	if o.LeafBaseURL == "" {
+		o.LeafBaseURL = DefaultLeafBaseURL
 	}
 	if o.FabricBaseURL == "" {
 		o.FabricBaseURL = DefaultFabricBaseURL
@@ -165,6 +173,7 @@ func NewProvider(opts ...Options) *Provider {
 		mojangBaseURL:  strings.TrimRight(o.MojangBaseURL, "/"),
 		paperBaseURL:   strings.TrimRight(o.PaperBaseURL, "/"),
 		purpurBaseURL:  strings.TrimRight(o.PurpurBaseURL, "/"),
+		leafBaseURL:    strings.TrimRight(o.LeafBaseURL, "/"),
 		fabricBaseURL:  strings.TrimRight(o.FabricBaseURL, "/"),
 		cacheTTL:       o.CacheTTL,
 		httpClient:     o.HTTPClient,
@@ -186,6 +195,8 @@ func (p *Provider) ListVersions(ctx context.Context, engine string, includeSnaps
 		return p.listFillVersions(ctx, EngineFolia, includeSnapshots)
 	case EnginePurpur:
 		return p.listPurpurVersions(ctx)
+	case EngineLeaf:
+		return p.listLeafVersions(ctx)
 	case EngineFabric:
 		return p.listFabricVersions(ctx, includeSnapshots)
 	default:
@@ -223,6 +234,8 @@ func (p *Provider) ResolveDownload(ctx context.Context, engine, version string) 
 		art, err = p.resolveFillDownload(ctx, EngineFolia, ver)
 	case EnginePurpur:
 		art, err = p.resolvePurpurDownload(ctx, ver)
+	case EngineLeaf:
+		art, err = p.resolveLeafDownload(ctx, ver)
 	case EngineFabric:
 		art, err = p.resolveFabricDownload(ctx, ver)
 	default:
@@ -877,6 +890,150 @@ func (p *Provider) resolveFabricDownload(ctx context.Context, version string) (*
 		Filename: fmt.Sprintf("fabric-server-mc.%s-loader.%s-launcher.%s.jar", version, meta.loader, meta.installer),
 		HashAlgo: "none",
 	}, nil
+}
+
+// --- Leaf (Winds-Studio/Leaf GitHub Releases) ---
+
+type leafGHRelease struct {
+	TagName     string    `json:"tag_name"`
+	PublishedAt time.Time `json:"published_at"`
+	Draft       bool      `json:"draft"`
+	Assets      []struct {
+		Name               string `json:"name"`
+		Size               int64  `json:"size"`
+		Digest             string `json:"digest"`
+		BrowserDownloadURL string `json:"browser_download_url"`
+	} `json:"assets"`
+}
+
+type leafVersionEntry struct {
+	version     string
+	filename    string
+	downloadURL string
+	sha256      string
+	size        int64
+	publishedAt time.Time
+}
+
+type leafReleaseCache struct {
+	entries []leafVersionEntry
+	fetched time.Time
+}
+
+func (p *Provider) getLeafReleases(ctx context.Context) (*leafReleaseCache, error) {
+	p.mu.RLock()
+	if p.leafCache != nil && time.Now().Before(p.leafCache.expiresAt) {
+		val := p.leafCache.value
+		p.mu.RUnlock()
+		return val, nil
+	}
+	p.mu.RUnlock()
+
+	endpoint := p.leafBaseURL + "/repos/Winds-Studio/Leaf/releases?per_page=30"
+	var raw []leafGHRelease
+	if err := p.fetchJSON(ctx, endpoint, &raw); err != nil {
+		return nil, fmt.Errorf("fetch leaf releases: %w", err)
+	}
+
+	seen := make(map[string]struct{})
+	entries := make([]leafVersionEntry, 0, len(raw))
+	for _, r := range raw {
+		if r.Draft {
+			continue
+		}
+		ver := strings.TrimPrefix(strings.TrimSpace(r.TagName), "ver-")
+		if ver == "" || !validVersionRe.MatchString(ver) {
+			continue
+		}
+		if _, dup := seen[ver]; dup {
+			continue
+		}
+		for _, a := range r.Assets {
+			if strings.HasSuffix(strings.ToLower(a.Name), ".jar") && a.BrowserDownloadURL != "" {
+				sha := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(a.Digest)), "sha256:")
+				seen[ver] = struct{}{}
+				entries = append(entries, leafVersionEntry{
+					version:     ver,
+					filename:    a.Name,
+					downloadURL: a.BrowserDownloadURL,
+					sha256:      sha,
+					size:        a.Size,
+					publishedAt: r.PublishedAt,
+				})
+				break
+			}
+		}
+	}
+
+	sort.Slice(entries, func(i, j int) bool {
+		return compareMCVersionDesc(entries[i].version, entries[j].version)
+	})
+
+	cache := &leafReleaseCache{
+		entries: entries,
+		fetched: time.Now().UTC(),
+	}
+	p.mu.Lock()
+	p.leafCache = &cacheEntry[*leafReleaseCache]{
+		value:     cache,
+		expiresAt: time.Now().Add(p.cacheTTL),
+	}
+	p.mu.Unlock()
+
+	return cache, nil
+}
+
+func (p *Provider) listLeafVersions(ctx context.Context) (*VersionList, error) {
+	cache, err := p.getLeafReleases(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var latest string
+	if len(cache.entries) > 0 {
+		latest = cache.entries[0].version
+	}
+	out := make([]VersionInfo, 0, len(cache.entries))
+	for _, e := range cache.entries {
+		rt := e.publishedAt
+		out = append(out, VersionInfo{
+			ID:          e.version,
+			Type:        "release",
+			ReleaseTime: &rt,
+			Latest:      e.version == latest,
+		})
+	}
+	return &VersionList{
+		Engine:    EngineLeaf,
+		Latest:    latest,
+		Versions:  out,
+		FetchedAt: cache.fetched,
+	}, nil
+}
+
+func (p *Provider) resolveLeafDownload(ctx context.Context, version string) (*DownloadArtifact, error) {
+	cache, err := p.getLeafReleases(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range cache.entries {
+		if e.version == version {
+			algo := "none"
+			if e.sha256 != "" {
+				algo = "sha256"
+			}
+			return &DownloadArtifact{
+				Engine:   EngineLeaf,
+				Version:  version,
+				URL:      e.downloadURL,
+				Filename: e.filename,
+				HashAlgo: algo,
+				Hash:     e.sha256,
+				Size:     e.size,
+			}, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: leaf %q", ErrVersionNotFound, version)
 }
 
 func (p *Provider) fetchJSON(ctx context.Context, endpoint string, dest any) error {

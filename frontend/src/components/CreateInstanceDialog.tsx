@@ -55,7 +55,7 @@ export function CreateInstanceDialog({
     setVersionsError(null);
 
     api
-      .getVersions(engine, engine !== 'purpur' ? snapshots : false)
+      .getVersions(engine, engine !== 'purpur' && engine !== 'leaf' ? snapshots : false)
       .then((list) => {
         if (!active) return;
         setVersions(list.versions || []);
@@ -233,8 +233,8 @@ export function CreateInstanceDialog({
             >
               <option value="paper">{t('create.enginePaper')}</option>
               <option value="purpur">{t('create.enginePurpur')}</option>
+              <option value="leaf">{t('create.engineLeaf')}</option>
               <option value="fabric">{t('create.engineFabric')}</option>
-              <option value="folia">{t('create.engineFolia')}</option>
               <option value="vanilla">{t('create.engineVanilla')}</option>
             </select>
           </div>
@@ -284,7 +284,7 @@ export function CreateInstanceDialog({
           </div>
         </div>
 
-        {engine !== 'purpur' && (
+        {engine !== 'purpur' && engine !== 'leaf' && (
           <label className="checkbox-row">
             <input
               type="checkbox"

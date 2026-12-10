@@ -217,6 +217,8 @@ func TestPurpurFabricAndFoliaProviders(t *testing.T) {
 			_, _ = w.Write([]byte(`{"project":{"id":"folia","name":"Folia"},"versions":{"26.3":["26.3"]}}`))
 		case "/v3/projects/folia/versions/26.3/builds/latest":
 			fmt.Fprintf(w, `{"id":12,"channel":"ALPHA","downloads":{"server:default":{"name":"folia-26.3-12.jar","checksums":{"sha256":"%s"},"size":%d,"url":"%s/objects/folia.jar"}}}`, jarSHA256, len(jarBytes), srv.URL)
+		case "/repos/Winds-Studio/Leaf/releases":
+			fmt.Fprintf(w, `[{"tag_name":"ver-26.3","draft":false,"assets":[{"name":"leaf-26.3-39.jar","size":%d,"digest":"sha256:%s","browser_download_url":"%s/objects/leaf.jar"}]}]`, len(jarBytes), jarSHA256, srv.URL)
 		default:
 			http.NotFound(w, r)
 		}
@@ -226,6 +228,7 @@ func TestPurpurFabricAndFoliaProviders(t *testing.T) {
 	p := NewProvider(Options{
 		PaperBaseURL:  srv.URL,
 		PurpurBaseURL: srv.URL,
+		LeafBaseURL:   srv.URL,
 		FabricBaseURL: srv.URL,
 	})
 

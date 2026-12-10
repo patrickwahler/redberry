@@ -90,7 +90,7 @@ Default Vanilla Minecraft (`view-distance=10`, `simulation-distance=10`) can max
 ## Features
 
 - **Multi-instance Minecraft hosting**: Run multiple worlds simultaneously on separate ports (`25565`, `25566`, ...) with emoji icons, custom notes/comments, and a built-in **RAM Guard** to prevent out-of-memory crashes.
-- **5 Minecraft Server Engines**: **PaperMC**, **Purpur**, **Fabric**, **Folia** (multi-core), and **Vanilla** — automatic download of the latest official server JARs with hash verification.
+- **5 Raspberry Pi Friendly Server Engines**: **PaperMC**, **Purpur**, **Leaf**, **Fabric** (great with lightweight performance mods like Lithium), and **Vanilla** — automatic download of official server JARs (including older releases, snapshots, pre-releases, and legacy Beta/Alpha) with hash verification. *(Want Bedrock players on console/mobile to join? Just add the **GeyserMC** plugin to a Paper or Purpur instance!)*
 - **Live telemetry & console**: Real-time CPU, RAM, Raspberry Pi CPU temperature, disk usage, online player count, and live SSE server console.
 - **Complete Minecraft configuration**: Searchable editor for all 54 `server.properties`, Ops (`ops.json`), live Whitelist toggle (`whitelist.json`), Bans (`banned-players.json`, `banned-ips.json`), and compressed `.tar.gz` world backups with restore.
 - **Built-in Help & Wiki**: Searchable in-app documentation (English & German) covering Creative/Survival switching, seeds, performance tuning, ports, and console commands.

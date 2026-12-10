@@ -126,6 +126,8 @@ export function engineLabel(engine: EngineType): string {
       return 'PaperMC';
     case 'purpur':
       return 'Purpur';
+    case 'leaf':
+      return 'Leaf';
     case 'fabric':
       return 'Fabric';
     case 'folia':
