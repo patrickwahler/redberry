@@ -1,25 +1,65 @@
-import type { Language, TranslateFn } from '../i18n';
+import type { Lang, TranslateFn } from '../i18n';
 import type { EngineType, InstanceStatus, InstanceView } from '../types/api';
 
-function formatDecimal(val: number, lang: Language): string {
-  const str = val.toFixed(1);
-  return lang === 'de' ? str.replace('.', ',') : str;
+const INTL_LOCALES: Record<Lang, string> = {
+  en: 'en-US',
+  de: 'de-DE',
+  it: 'it-IT',
+  es: 'es-ES',
+  ru: 'ru-RU',
+  fr: 'fr-FR',
+  pt: 'pt-BR',
+  pl: 'pl-PL',
+  ja: 'ja-JP',
+  zh: 'zh-CN',
+  tr: 'tr-TR',
+};
+
+const UPTIME_UNITS: Record<Lang, { d: string; h: string; m: string }> = {
+  en: { d: 'd', h: 'h', m: 'm' },
+  de: { d: ' T', h: ' Std.', m: ' Min.' },
+  it: { d: 'g', h: 'h', m: 'm' },
+  es: { d: 'd', h: 'h', m: 'm' },
+  ru: { d: ' д', h: ' ч', m: ' м' },
+  fr: { d: 'j', h: 'h', m: 'min' },
+  pt: { d: 'd', h: 'h', m: 'm' },
+  pl: { d: 'd', h: 'g', m: 'm' },
+  ja: { d: '日', h: '時間', m: '分' },
+  zh: { d: '天', h: '小时', m: '分钟' },
+  tr: { d: 'g', h: 'sa', m: 'dk' },
+};
+
+function getLocale(lang: Lang): string {
+  return INTL_LOCALES[lang] ?? 'en-US';
 }
 
-export function formatNumber1(val: number, lang: Language = 'de'): string {
+function formatDecimal(val: number, lang: Lang): string {
+  return new Intl.NumberFormat(getLocale(lang), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(val);
+}
+
+function formatInteger(val: number, lang: Lang): string {
+  return new Intl.NumberFormat(getLocale(lang), {
+    maximumFractionDigits: 0,
+  }).format(Math.round(val));
+}
+
+export function formatNumber1(val: number, lang: Lang = 'en'): string {
   if (!Number.isFinite(val)) return '0';
   return formatDecimal(val, lang);
 }
 
-export function formatMB(mb: number, lang: Language = 'de'): string {
+export function formatMB(mb: number, lang: Lang = 'en'): string {
   if (!Number.isFinite(mb) || mb < 0) return '0 MB';
   if (mb >= 1024) {
     return `${formatDecimal(mb / 1024, lang)} GB`;
   }
-  return `${Math.round(mb)} MB`;
+  return `${formatInteger(mb, lang)} MB`;
 }
 
-export function formatBytes(bytes: number, lang: Language = 'de'): string {
+export function formatBytes(bytes: number, lang: Lang = 'en'): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let val = bytes;
@@ -28,46 +68,41 @@ export function formatBytes(bytes: number, lang: Language = 'de'): string {
     val /= 1024;
     idx += 1;
   }
-  const formatted = idx === 0 ? String(Math.round(val)) : formatDecimal(val, lang);
+  const formatted = idx === 0 ? formatInteger(val, lang) : formatDecimal(val, lang);
   return `${formatted} ${units[idx]}`;
 }
 
-export function formatUptime(seconds: number, lang: Language = 'de'): string {
+export function formatUptime(seconds: number, lang: Lang = 'en'): string {
+  const u = UPTIME_UNITS[lang] ?? UPTIME_UNITS.en;
   if (!Number.isFinite(seconds) || seconds <= 0) {
-    return lang === 'de' ? '0 Min.' : '0m';
+    return `0${u.m}`;
   }
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const mins = Math.floor((seconds % 3600) / 60);
 
   const parts: string[] = [];
-  if (lang === 'de') {
-    if (days > 0) parts.push(`${days} T`);
-    if (hours > 0) parts.push(`${hours} Std.`);
-    if (mins > 0 || parts.length === 0) parts.push(`${mins} Min.`);
-  } else {
-    if (days > 0) parts.push(`${days}d`);
-    if (hours > 0) parts.push(`${hours}h`);
-    if (mins > 0 || parts.length === 0) parts.push(`${mins}m`);
-  }
+  if (days > 0) parts.push(`${days}${u.d}`);
+  if (hours > 0) parts.push(`${hours}${u.h}`);
+  if (mins > 0 || parts.length === 0) parts.push(`${mins}${u.m}`);
   return parts.join(' ');
 }
 
-export function formatDateTime(iso: string, lang: Language = 'de'): string {
+export function formatDateTime(iso: string, lang: Lang = 'en'): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+  return new Intl.DateTimeFormat(getLocale(lang), {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(d);
 }
 
-export function formatTime(iso: string, lang: Language = 'de'): string {
+export function formatTime(iso: string, lang: Lang = 'en'): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-US', {
+  return new Intl.DateTimeFormat(getLocale(lang), {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

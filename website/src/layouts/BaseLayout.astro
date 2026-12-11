@@ -129,26 +129,58 @@ const navItems: Array<{ key: PageKey; label: string; href: string }> = [
         </nav>
 
         <div class="header-actions">
-          <nav class="lang-nav" aria-label={t.a11y.languageSwitcher}>
-            <ul class="lang-list">
+          <details class="lang-dropdown" data-lang-dropdown>
+            <summary
+              class="lang-dropdown__trigger"
+              aria-label={`${t.a11y.languageSwitcher}: ${LOCALE_META[lang].nativeName}`}
+            >
+              <svg
+                class="lang-dropdown__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span class="lang-dropdown__code">{LOCALE_META[lang].code}</span>
+              <svg
+                class="lang-dropdown__chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="lang-dropdown__menu" role="list">
               {
                 LOCALES.map((loc) => (
                   <li>
                     <a
-                      class="lang-link"
+                      class="lang-dropdown__link"
                       href={localizedPath(loc, pageKey)}
                       hreflang={loc}
                       lang={loc}
                       aria-current={loc === lang ? 'true' : undefined}
-                      title={LOCALE_META[loc].nativeName}
                     >
-                      {LOCALE_META[loc].code}
+                      <span class="lang-dropdown__name">{LOCALE_META[loc].nativeName}</span>
+                      <span class="lang-dropdown__item-code">({LOCALE_META[loc].code})</span>
                     </a>
                   </li>
                 ))
               }
             </ul>
-          </nav>
+          </details>
 
           <button
             type="button"

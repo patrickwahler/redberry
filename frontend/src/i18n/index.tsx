@@ -2,34 +2,101 @@ import { createContext, type ComponentChildren } from 'preact';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'preact/hooks';
 import { de, type TranslationKey, type Translations } from './de';
 import { en } from './en';
+import { es } from './es';
+import { fr } from './fr';
+import { it } from './it';
+import { ja } from './ja';
+import { pl } from './pl';
+import { pt } from './pt';
+import { ru } from './ru';
+import { tr } from './tr';
+import { zh } from './zh';
 
-export type Language = 'de' | 'en';
-export type { TranslationKey };
+export type Lang =
+  | 'en'
+  | 'de'
+  | 'it'
+  | 'es'
+  | 'ru'
+  | 'fr'
+  | 'pt'
+  | 'pl'
+  | 'ja'
+  | 'zh'
+  | 'tr';
+
+export type Language = Lang;
+export type { TranslationKey, Translations };
+
+export interface LangOption {
+  code: Lang;
+  label: string;
+}
+
+export const LANG_OPTIONS: ReadonlyArray<LangOption> = [
+  { code: 'en', label: 'English' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'it', label: 'Italiano' },
+  { code: 'es', label: 'Español' },
+  { code: 'ru', label: 'Русский' },
+  { code: 'fr', label: 'Français' },
+  { code: 'pt', label: 'Português' },
+  { code: 'pl', label: 'Polski' },
+  { code: 'ja', label: '日本語' },
+  { code: 'zh', label: '中文' },
+  { code: 'tr', label: 'Türkçe' },
+];
+
+const SUPPORTED_LANGS = new Set<string>(LANG_OPTIONS.map((opt) => opt.code));
 
 const STORAGE_KEY = 'redberry-lang';
 
-const dictionaries: Record<Language, Translations> = {
-  de,
+const dictionaries: Record<Lang, Translations> = {
   en,
+  de,
+  it,
+  es,
+  ru,
+  fr,
+  pt,
+  pl,
+  ja,
+  zh,
+  tr,
 };
 
-export function getInitialLanguage(): Language {
+export function isSupportedLang(value: string | null | undefined): value is Lang {
+  return typeof value === 'string' && SUPPORTED_LANGS.has(value);
+}
+
+export function getInitialLanguage(): Lang {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'de' || saved === 'en') {
+    if (isSupportedLang(saved)) {
       return saved;
     }
   } catch {
     // localStorage unavailable
   }
 
-  if (typeof navigator !== 'undefined' && navigator.language) {
-    return navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+  if (typeof navigator !== 'undefined') {
+    const candidates =
+      Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : navigator.language
+          ? [navigator.language]
+          : [];
+    for (const locale of candidates) {
+      const primary = locale.toLowerCase().split('-')[0];
+      if (isSupportedLang(primary)) {
+        return primary;
+      }
+    }
   }
   return 'en';
 }
 
-export function applyDocumentLanguage(lang: Language): void {
+export function applyDocumentLanguage(lang: Lang): void {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
   }
@@ -41,21 +108,21 @@ export type TranslateFn = (
 ) => string;
 
 interface I18nContextValue {
-  lang: Language;
-  setLang: (lang: Language) => void;
+  lang: Lang;
+  setLang: (lang: Lang) => void;
   t: TranslateFn;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ComponentChildren }) {
-  const [lang, setLangState] = useState<Language>(() => getInitialLanguage());
+  const [lang, setLangState] = useState<Lang>(() => getInitialLanguage());
 
   useEffect(() => {
     applyDocumentLanguage(lang);
   }, [lang]);
 
-  const setLang = useCallback((next: Language) => {
+  const setLang = useCallback((next: Lang) => {
     setLangState(next);
     applyDocumentLanguage(next);
     try {

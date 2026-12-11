@@ -1,5 +1,16 @@
-export const LOCALES = ['en', 'de', 'it', 'es', 'ru'] as const;
-export const NON_DEFAULT_LOCALES = ['de', 'it', 'es', 'ru'] as const;
+export const LOCALES = ['en', 'de', 'it', 'es', 'ru', 'fr', 'pt', 'pl', 'ja', 'zh', 'tr'] as const;
+export const NON_DEFAULT_LOCALES = [
+  'de',
+  'it',
+  'es',
+  'ru',
+  'fr',
+  'pt',
+  'pl',
+  'ja',
+  'zh',
+  'tr',
+] as const;
 
 export type Locale = (typeof LOCALES)[number];
 export type PageKey = 'home' | 'guide' | 'hardware' | 'download';

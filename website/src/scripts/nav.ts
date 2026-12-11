@@ -68,8 +68,31 @@ function initCopyButtons(): void {
   });
 }
 
+function initLanguageDropdown(): void {
+  const dropdown = document.querySelector<HTMLDetailsElement>('[data-lang-dropdown]');
+  if (!dropdown) return;
+
+  const summary = dropdown.querySelector<HTMLElement>('summary');
+
+  document.addEventListener('click', (event) => {
+    if (!dropdown.open) return;
+    const target = event.target as Node | null;
+    if (target && !dropdown.contains(target)) {
+      dropdown.open = false;
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown.open) {
+      dropdown.open = false;
+      summary?.focus();
+    }
+  });
+}
+
 function initSiteInteractions(): void {
   initNavigation();
+  initLanguageDropdown();
   initCopyButtons();
 }
 

@@ -73,9 +73,9 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
     return schema.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!q) return true;
-      const label = (lang === 'en' ? item.label_en || item.label : item.label).toLowerCase();
+      const label = (lang === 'de' ? item.label : item.label_en || item.label).toLowerCase();
       const desc = (
-        lang === 'en' ? item.description_en || item.description : item.description
+        lang === 'de' ? item.description : item.description_en || item.description
       ).toLowerCase();
       return (
         item.key.toLowerCase().includes(q) || label.includes(q) || desc.includes(q)
@@ -178,9 +178,9 @@ export function PropertiesTab({ instance, onAnnounce }: PropertiesTabProps) {
           const isDirty = Object.prototype.hasOwnProperty.call(dirtyKeys, prop.key);
           const inputId = `prop-${prop.key}`;
           const descId = `prop-desc-${prop.key}`;
-          const displayLabel = lang === 'en' ? prop.label_en || prop.label : prop.label;
+          const displayLabel = lang === 'de' ? prop.label : prop.label_en || prop.label;
           const displayDesc =
-            lang === 'en' ? prop.description_en || prop.description : prop.description;
+            lang === 'de' ? prop.description : prop.description_en || prop.description;
 
           return (
             <div

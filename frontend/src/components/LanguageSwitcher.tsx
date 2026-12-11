@@ -1,28 +1,34 @@
-import { useI18n } from '../i18n';
+import { useId } from 'preact/hooks';
+import { isSupportedLang, LANG_OPTIONS, useI18n } from '../i18n';
 
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
+  const selectId = useId();
+
+  const handleChange = (e: Event) => {
+    const val = (e.target as HTMLSelectElement).value;
+    if (isSupportedLang(val)) {
+      setLang(val);
+    }
+  };
 
   return (
-    <div className="lang-switch" role="group" aria-label={t('lang.groupLabel')}>
-      <button
-        type="button"
-        className="lang-switch__btn"
-        aria-pressed={lang === 'de'}
-        aria-label={t('lang.deLabel')}
-        onClick={() => setLang('de')}
+    <div className="lang-switch">
+      <label htmlFor={selectId} className="sr-only">
+        {t('lang.groupLabel')}
+      </label>
+      <select
+        id={selectId}
+        className="lang-select"
+        value={lang}
+        onChange={handleChange}
       >
-        DE
-      </button>
-      <button
-        type="button"
-        className="lang-switch__btn"
-        aria-pressed={lang === 'en'}
-        aria-label={t('lang.enLabel')}
-        onClick={() => setLang('en')}
-      >
-        EN
-      </button>
+        {LANG_OPTIONS.map((opt) => (
+          <option key={opt.code} value={opt.code} lang={opt.code}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
