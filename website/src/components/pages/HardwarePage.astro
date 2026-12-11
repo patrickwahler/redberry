@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SponsorSection from '../SponsorSection.astro';
+import { HARDWARE_AFFILIATE_URLS } from '../../data/site';
+import { getTranslations, localizedPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const h = t.hardware;
+---
+
+<BaseLayout lang={lang} pageKey="hardware">
+  <section class="page-header" aria-labelledby="hardware-page-heading">
+    <div class="container">
+      <span class="badge">{h.badge}</span>
+      <h1 id="hardware-page-heading">{h.heading}</h1>
+      <p class="lead">{h.lead}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="checklist-heading">
+    <div class="container">
+      <h2 id="checklist-heading">{h.checklistHeading}</h2>
+
+      <div class="card-grid">
+        {
+          h.items.map((item) => (
+            <article class="card" id={item.id}>
+              <span class="badge badge--neutral">{item.category} · {item.badge}</span>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              <ul class="checklist">
+                {item.specs.map((spec) => <li>{spec}</li>)}
+              </ul>
+              <div class="card-footer">
+                <a
+                  class="btn btn--secondary btn--sm"
+                  href={HARDWARE_AFFILIATE_URLS[item.id]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.affiliateLabel}
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="disclosure-note">
+        <strong>{h.disclosureStrong}</strong>{h.disclosureBeforeStar}<code>*</code>{h.disclosureAfterStar}
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="comparison-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="comparison-heading">{h.comparisonHeading}</h2>
+        <p>
+          {h.comparisonSubtitleBefore}<code>view-distance=8</code>{h.comparisonSubtitleBetween}<code>10</code>{h.comparisonSubtitleAfter}
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption>{h.tableCaption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{h.tableHeaders.model}</th>
+              <th scope="col">{h.tableHeaders.players}</th>
+              <th scope="col">{h.tableHeaders.instances}</th>
+              <th scope="col">{h.tableHeaders.power}</th>
+              <th scope="col">{h.tableHeaders.summary}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              h.comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.model}</th>
+                  <td>{row.players}</td>
+                  <td>{row.instances}</td>
+                  <td>{row.power}</td>
+                  <td>{row.summary}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer">
+        <div class="btn-group">
+          <a class="btn btn--primary" href={localizedPath(lang, 'download')}>
+            {h.ctaDownload}
+          </a>
+          <a class="btn btn--secondary" href={localizedPath(lang, 'guide')}>
+            {h.ctaGuide}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection lang={lang} />
+</BaseLayout>

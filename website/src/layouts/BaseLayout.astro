@@ -2,44 +2,81 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
-import { NAV_ITEMS, SITE } from '../data/site';
+import { SITE } from '../data/site';
+import {
+  getTranslations,
+  LOCALES,
+  LOCALE_META,
+  localizedPath,
+  type Locale,
+  type PageKey,
+} from '../i18n';
 
 interface Props {
-  title: string;
-  description: string;
-  currentPath: string;
+  lang: Locale;
+  pageKey: PageKey;
 }
 
-const { title, description, currentPath } = Astro.props;
-const fullTitle = currentPath === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
-const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.github.io').toString();
+const { lang, pageKey } = Astro.props;
+const t = getTranslations(lang);
+const pageMeta = t.meta.pages[pageKey];
+const currentPath = localizedPath(lang, pageKey);
+const fullTitle =
+  pageKey === 'home' ? `${SITE.name} — ${t.meta.tagline}` : `${pageMeta.title} | ${SITE.name}`;
+
+const siteOrigin = Astro.site?.toString() ?? SITE.siteOrigin;
+const canonicalUrl = new URL(currentPath, siteOrigin).toString();
+const xDefaultUrl = new URL(localizedPath('en', pageKey), siteOrigin).toString();
+
+const navItems: Array<{ key: PageKey; label: string; href: string }> = [
+  { key: 'home', label: t.nav.home, href: localizedPath(lang, 'home') },
+  { key: 'guide', label: t.nav.guide, href: localizedPath(lang, 'guide') },
+  { key: 'hardware', label: t.nav.hardware, href: localizedPath(lang, 'hardware') },
+  { key: 'download', label: t.nav.download, href: localizedPath(lang, 'download') },
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta name="keywords" content="Minecraft server Raspberry Pi, Raspberry Pi 5 Minecraft server, Raspberry Pi 4 Minecraft server, PaperMC Raspberry Pi, Vanilla Minecraft ARM64, self-hosted Minecraft panel, Raspberry Pi OS image img.xz, RedBerry Minecraft" />
+    <meta name="description" content={pageMeta.description} />
+    <meta name="keywords" content={t.meta.keywords} />
     <meta name="author" content="bitekenny" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonicalUrl} />
+    {
+      LOCALES.map((loc) => (
+        <link
+          rel="alternate"
+          hreflang={loc}
+          href={new URL(localizedPath(loc, pageKey), siteOrigin).toString()}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="alternate" type="text/plain" title="LLMs summary" href="/llms.txt" />
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={LOCALE_META[lang].ogLocale} />
+    {
+      LOCALES.filter((loc) => loc !== lang).map((loc) => (
+        <meta property="og:locale:alternate" content={LOCALE_META[loc].ogLocale} />
+      ))
+    }
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={pageMeta.description} />
     <meta property="og:url" content={canonicalUrl} />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={pageMeta.description} />
   </head>
   <body itemscope itemtype="https://schema.org/SoftwareApplication">
     <meta itemprop="name" content="RedBerry" />
@@ -48,35 +85,35 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
     <meta itemprop="softwareVersion" content={SITE.version} />
     <meta itemprop="license" content="https://opensource.org/licenses/MIT" />
     <meta itemprop="downloadUrl" content={SITE.releasesUrl} />
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{t.a11y.skipToMain}</a>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand-link" href="/" aria-label="RedBerry Home">
+        <a class="brand-link" href={localizedPath(lang, 'home')} aria-label={t.a11y.homeAriaLabel}>
           <img class="brand-logo" src="/logo.png" alt="" width="32" height="32" />
           <span>{SITE.name}</span>
         </a>
 
-        <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation" data-site-nav data-open="false">
+        <nav
+          class="site-nav"
+          id="primary-navigation"
+          aria-label={t.a11y.primaryNav}
+          data-site-nav
+          data-open="false"
+        >
           <ul class="nav-list">
             {
-              NAV_ITEMS.map((item) => {
-                const isCurrent =
-                  item.href === '/'
-                    ? currentPath === '/'
-                    : currentPath === item.href || currentPath === `${item.href}/`;
-                return (
-                  <li>
-                    <a
-                      class="nav-link"
-                      href={item.href}
-                      aria-current={isCurrent ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })
+              navItems.map((item) => (
+                <li>
+                  <a
+                    class="nav-link"
+                    href={item.href}
+                    aria-current={item.key === pageKey ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
             }
             <li>
               <a
@@ -85,19 +122,44 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub
+                {t.nav.github}
               </a>
             </li>
           </ul>
         </nav>
 
         <div class="header-actions">
+          <nav class="lang-nav" aria-label={t.a11y.languageSwitcher}>
+            <ul class="lang-list">
+              {
+                LOCALES.map((loc) => (
+                  <li>
+                    <a
+                      class="lang-link"
+                      href={localizedPath(loc, pageKey)}
+                      hreflang={loc}
+                      lang={loc}
+                      aria-current={loc === lang ? 'true' : undefined}
+                      title={LOCALE_META[loc].nativeName}
+                    >
+                      {LOCALE_META[loc].code}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+
           <button
             type="button"
             class="theme-toggle"
             data-theme-toggle
+            data-aria-dark={t.a11y.themeSwitchToDark}
+            data-aria-light={t.a11y.themeSwitchToLight}
+            data-label-dark={t.a11y.themeLabelDark}
+            data-label-light={t.a11y.themeLabelLight}
             aria-pressed="false"
-            aria-label="Switch to dark theme"
+            aria-label={t.a11y.themeSwitchToDark}
           >
             <svg
               class="theme-icon"
@@ -119,7 +181,7 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
               <path d="m6.34 17.66-1.41 1.41" />
               <path d="m19.07 4.93-1.41 1.41" />
             </svg>
-            <span data-theme-label>Dark</span>
+            <span data-theme-label>{t.a11y.themeLabelDark}</span>
           </button>
 
           <button
@@ -129,7 +191,7 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
             aria-expanded="false"
             aria-controls="primary-navigation"
           >
-            Menu
+            {t.a11y.menuButton}
           </button>
         </div>
       </div>
@@ -139,50 +201,61 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
       <slot />
     </main>
 
-    <div class="sr-only" role="status" aria-live="polite" data-copy-status></div>
+    <div
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      data-copy-status
+      data-copy-success={t.a11y.copySuccess}
+      data-copy-error={t.a11y.copyError}
+    >
+    </div>
 
     <footer class="site-footer">
       <div class="container">
         <div class="footer-grid">
           <div>
-            <p class="footer-heading">{SITE.name} — Open-Source Minecraft OS</p>
+            <p class="footer-heading">{t.footer.brandHeading}</p>
             <p>
-              Free, lightweight Minecraft server software for Raspberry Pi 4 &amp; 5.
-              Released under the <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">MIT License</a>.
+              {t.footer.brandSummaryBeforeLicense}<a
+                href={SITE.licenseUrl}
+                target="_blank"
+                rel="noopener noreferrer">{t.footer.licenseName}</a
+              >{t.footer.brandSummaryAfterLicense}
             </p>
           </div>
 
           <div>
-            <h2 class="footer-heading">Documentation</h2>
+            <h2 class="footer-heading">{t.footer.docsHeading}</h2>
             <ul class="footer-links">
-              <li><a href="/">Home</a></li>
-              <li><a href="/guide">Step-by-Step Setup Guide</a></li>
-              <li><a href="/hardware">Hardware Checklist</a></li>
-              <li><a href="/download">Download Image</a></li>
+              <li><a href={localizedPath(lang, 'home')}>{t.footer.docLinks.home}</a></li>
+              <li><a href={localizedPath(lang, 'guide')}>{t.footer.docLinks.guide}</a></li>
+              <li><a href={localizedPath(lang, 'hardware')}>{t.footer.docLinks.hardware}</a></li>
+              <li><a href={localizedPath(lang, 'download')}>{t.footer.docLinks.download}</a></li>
             </ul>
           </div>
 
           <div>
-            <h2 class="footer-heading">Open Source &amp; Community</h2>
+            <h2 class="footer-heading">{t.footer.communityHeading}</h2>
             <ul class="footer-links">
               <li>
                 <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
-                  GitHub Repository
+                  {t.footer.communityLinks.github}
                 </a>
               </li>
               <li>
                 <a href={SITE.contributingUrl} target="_blank" rel="noopener noreferrer">
-                  Contributing Guide
+                  {t.footer.communityLinks.contributing}
                 </a>
               </li>
               <li>
                 <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">
-                  Releases &amp; Changelog
+                  {t.footer.communityLinks.releases}
                 </a>
               </li>
               <li>
                 <a href={SITE.sponsorsUrl} target="_blank" rel="noopener noreferrer">
-                  Sponsor the Project
+                  {t.footer.communityLinks.sponsors}
                 </a>
               </li>
             </ul>
@@ -190,8 +263,8 @@ const canonicalUrl = new URL(currentPath, Astro.site ?? 'https://patrickwahler.g
         </div>
 
         <div class="footer-bottom">
-          <span>RedBerry is 100% Open Source (MIT License) — no subscriptions, no paywalls.</span>
-          <span>Minecraft is a trademark of Mojang AB. Not officially affiliated with Mojang or Raspberry Pi.</span>
+          <span>{t.footer.bottomLeft}</span>
+          <span>{t.footer.bottomRight}</span>
         </div>
       </div>
     </footer>

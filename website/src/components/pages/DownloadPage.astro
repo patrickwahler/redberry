@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SponsorSection from '../SponsorSection.astro';
+import { SITE } from '../../data/site';
+import { getTranslations, localizedPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const d = t.download;
+---
+
+<BaseLayout lang={lang} pageKey="download">
+  <section class="page-header" aria-labelledby="download-heading">
+    <div class="container">
+      <span class="badge badge--success">{d.badgePrefix}{SITE.version}</span>
+      <h1 id="download-heading">{d.heading}</h1>
+      <p class="lead">{d.lead}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="latest-release-heading">
+    <div class="container container--narrow">
+      <article class="download-box">
+        <span class="badge">{d.cardBadge}</span>
+        <h2 id="latest-release-heading">{SITE.imageFilename}</h2>
+        <p>{d.cardDescription}</p>
+
+        <ul class="meta-list">
+          <li><strong>{d.meta.versionLabel}</strong> {SITE.version}</li>
+          <li><strong>{d.meta.archLabel}</strong> {d.meta.archValue}</li>
+          <li><strong>{d.meta.formatLabel}</strong> <code>.img.xz</code>{d.meta.formatAfterCode}</li>
+          <li><strong>{d.meta.licenseLabel}</strong> {d.meta.licenseValue}</li>
+        </ul>
+
+        <div class="btn-group">
+          <a
+            class="btn btn--primary"
+            href={SITE.releasesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {d.btnDownloadPrefix}{SITE.imageFilename}{d.btnDownloadSuffix}
+          </a>
+          <a class="btn btn--secondary" href={localizedPath(lang, 'guide')}>
+            {d.btnGuide}
+          </a>
+        </div>
+      </article>
+
+      <div class="callout">
+        <span class="callout-title">{d.otaCalloutTitle}</span>
+        <p>
+          {d.otaCalloutBeforeStrong}<strong>{d.otaCalloutStrong}</strong>{d.otaCalloutAfterStrong}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="sha256" aria-labelledby="sha256-heading">
+    <div class="container container--narrow">
+      <h2 id="sha256-heading">{d.shaHeading}</h2>
+      <p>
+        {d.shaIntroBeforeCode}<code>SHA256SUMS</code>{d.shaIntroAfterCode}
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span>{d.shaWindows}</span>
+          <button
+            type="button"
+            class="copy-btn"
+            data-copy-target="sha-win"
+            data-copy-label={t.a11y.copyButton}
+            data-copied-label={t.a11y.copiedButton}
+          >
+            {t.a11y.copyButton}
+          </button>
+        </div>
+        <pre><code id="sha-win">{`Get-FileHash .\\${SITE.imageFilename} -Algorithm SHA256`}</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span>{d.shaMacos}</span>
+          <button
+            type="button"
+            class="copy-btn"
+            data-copy-target="sha-mac"
+            data-copy-label={t.a11y.copyButton}
+            data-copied-label={t.a11y.copiedButton}
+          >
+            {t.a11y.copyButton}
+          </button>
+        </div>
+        <pre><code id="sha-mac">{`shasum -a 256 ${SITE.imageFilename}`}</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span>{d.shaLinux}</span>
+          <button
+            type="button"
+            class="copy-btn"
+            data-copy-target="sha-linux"
+            data-copy-label={t.a11y.copyButton}
+            data-copied-label={t.a11y.copiedButton}
+          >
+            {t.a11y.copyButton}
+          </button>
+        </div>
+        <pre><code id="sha-linux">sha256sum -c SHA256SUMS</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="changelog" aria-labelledby="changelog-heading">
+    <div class="container container--narrow">
+      <h2 id="changelog-heading">{d.changelogHeading}</h2>
+
+      <article class="card">
+        <span class="badge badge--neutral">{SITE.version}{d.changelogBadgeSuffix}</span>
+        <h3>RedBerry {SITE.version}</h3>
+        <ul class="checklist">
+          {d.changelogItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <div class="card-footer">
+          <a
+            class="btn btn--secondary btn--sm"
+            href={SITE.releasesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {d.btnAllReleases}
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <SponsorSection lang={lang} />
+</BaseLayout>

@@ -1,18 +1,22 @@
 ---
 import { SITE } from '../data/site';
+import { getTranslations, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
 ---
 
 <section class="section" id="support" aria-labelledby="sponsor-heading">
   <div class="container">
     <div class="sponsor-box">
       <div>
-        <span class="badge badge--neutral">100% Open Source · MIT License</span>
-        <h2 id="sponsor-heading">Free for everyone — built in the open</h2>
-        <p>
-          RedBerry is completely open source, ad-free, and has no paywalls. If RedBerry saves you
-          time or powers your community, you can support the project with a GitHub star, a pull
-          request, or an optional donation toward test hardware and hosting.
-        </p>
+        <span class="badge badge--neutral">{t.sponsor.badge}</span>
+        <h2 id="sponsor-heading">{t.sponsor.heading}</h2>
+        <p>{t.sponsor.description}</p>
       </div>
       <div class="sponsor-actions">
         <a
@@ -21,7 +25,7 @@ import { SITE } from '../data/site';
           target="_blank"
           rel="noopener noreferrer"
         >
-          Contribute on GitHub
+          {t.sponsor.contributeGithub}
         </a>
         <a
           class="btn btn--secondary"
@@ -29,7 +33,7 @@ import { SITE } from '../data/site';
           target="_blank"
           rel="noopener noreferrer"
         >
-          GitHub Sponsors
+          {t.sponsor.githubSponsors}
         </a>
         <a
           class="btn btn--primary"
@@ -37,7 +41,7 @@ import { SITE } from '../data/site';
           target="_blank"
           rel="noopener noreferrer"
         >
-          Support on Ko-fi
+          {t.sponsor.supportKofi}
         </a>
         <a
           class="btn btn--secondary"
@@ -45,7 +49,7 @@ import { SITE } from '../data/site';
           target="_blank"
           rel="noopener noreferrer"
         >
-          bitekenny.com
+          {t.sponsor.creatorSite}
         </a>
       </div>
     </div>

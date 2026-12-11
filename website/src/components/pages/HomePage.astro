@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SponsorSection from '../SponsorSection.astro';
+import { getTranslations, localizedPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<BaseLayout lang={lang} pageKey="home">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">{t.home.heroBadge}</span>
+        <h1 id="hero-heading">{t.home.heroTitle}</h1>
+        <p class="lead">
+          {t.home.heroLeadBeforeCode}<code>http://redberry.local</code>{t.home.heroLeadAfterCode}
+        </p>
+        <div class="btn-group">
+          <a class="btn btn--primary" href={localizedPath(lang, 'download')}>
+            {t.home.ctaDownload}
+          </a>
+          <a class="btn btn--secondary" href={localizedPath(lang, 'guide')}>
+            {t.home.ctaGuide}
+          </a>
+        </div>
+
+        <div class="hero-stats" aria-label={t.a11y.heroStatsLabel}>
+          {
+            t.home.stats.map((stat) => (
+              <div class="stat-item">
+                <span class="stat-value">{stat.value}</span>
+                <span class="stat-label">{stat.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <aside class="preview-card" aria-label={t.a11y.previewLabel}>
+        <div class="preview-bar">
+          <span class="preview-dots" aria-hidden="true">
+            <span class="preview-dot"></span>
+            <span class="preview-dot"></span>
+            <span class="preview-dot"></span>
+          </span>
+          <span>http://redberry.local</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-metrics">
+            <div class="preview-metric">
+              <span class="preview-metric-label">{t.home.preview.cpuLabel}</span>
+              <span class="preview-metric-value">18%</span>
+            </div>
+            <div class="preview-metric">
+              <span class="preview-metric-label">{t.home.preview.ramLabel}</span>
+              <span class="preview-metric-value">4.2 GB</span>
+            </div>
+            <div class="preview-metric">
+              <span class="preview-metric-label">{t.home.preview.tempLabel}</span>
+              <span class="preview-metric-value">47 °C</span>
+            </div>
+          </div>
+
+          <div class="preview-instance">
+            <div>
+              <span class="preview-instance-name">{t.home.preview.instance1Name}</span>
+              <span class="preview-instance-meta">{t.home.preview.instance1Meta}</span>
+            </div>
+            <span class="status-pill">{t.home.preview.instance1Status}</span>
+          </div>
+
+          <div class="preview-instance">
+            <div>
+              <span class="preview-instance-name">{t.home.preview.instance2Name}</span>
+              <span class="preview-instance-meta">{t.home.preview.instance2Meta}</span>
+            </div>
+            <span class="status-pill status-pill--idle">{t.home.preview.instance2Status}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="features" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="features-heading">{t.home.featuresHeading}</h2>
+        <p>{t.home.featuresSubtitle}</p>
+      </div>
+
+      <div class="card-grid">
+        {
+          t.home.features.map((feature) => (
+            <article class="card">
+              <span class="card-icon" aria-hidden="true">{feature.num}</span>
+              <h3>
+                {feature.title}
+                {feature.codeBadge && (
+                  <>
+                    {' '}
+                    <code>{feature.codeBadge}</code>
+                  </>
+                )}
+              </h3>
+              <p>{feature.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="quickstart-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="quickstart-heading">{t.home.quickstartHeading}</h2>
+        <p>{t.home.quickstartSubtitle}</p>
+      </div>
+
+      <ol class="steps-overview">
+        {
+          t.home.quickstartSteps.map((step) => (
+            <li class="step-card">
+              <span class="step-number" aria-hidden="true">{step.num}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="card-footer">
+        <a class="btn btn--primary" href={localizedPath(lang, 'guide')}>
+          {t.home.quickstartCta}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="hardware" aria-labelledby="hardware-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="hardware-heading">{t.home.hardwareHeading}</h2>
+        <p>{t.home.hardwareSubtitle}</p>
+      </div>
+
+      <div class="card-grid">
+        {
+          t.hardware.items.map((item) => (
+            <article class="card">
+              <span class="badge badge--neutral">{item.badge}</span>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="card-footer">
+        <a class="btn btn--secondary" href={localizedPath(lang, 'hardware')}>
+          {t.home.hardwareCta}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection lang={lang} />
+</BaseLayout>

@@ -15,15 +15,17 @@ function applyTheme(theme: Theme, toggleButton: HTMLButtonElement | null): void 
   if (!toggleButton) return;
 
   const isDark = theme === 'dark';
+  const ariaLight = toggleButton.dataset.ariaLight || 'Switch to light theme';
+  const ariaDark = toggleButton.dataset.ariaDark || 'Switch to dark theme';
+  const labelLight = toggleButton.dataset.labelLight || 'Light';
+  const labelDark = toggleButton.dataset.labelDark || 'Dark';
+
   toggleButton.setAttribute('aria-pressed', String(isDark));
-  toggleButton.setAttribute(
-    'aria-label',
-    isDark ? 'Switch to light theme' : 'Switch to dark theme'
-  );
+  toggleButton.setAttribute('aria-label', isDark ? ariaLight : ariaDark);
 
   const labelEl = toggleButton.querySelector<HTMLElement>('[data-theme-label]');
   if (labelEl) {
-    labelEl.textContent = isDark ? 'Light' : 'Dark';
+    labelEl.textContent = isDark ? labelLight : labelDark;
   }
 }
 

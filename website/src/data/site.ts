@@ -27,7 +27,19 @@ export const SITE = {
   kofiUrl: 'https://ko-fi.com/bitekenny',
   creatorUrl: 'https://bitekenny.com/',
   imagerUrl: 'https://www.raspberrypi.com/software/',
+  siteOrigin: 'https://redberry.com.de',
 } as const;
+
+export const HARDWARE_AFFILIATE_URLS: Record<
+  'raspberry-pi' | 'microsd' | 'power-supply' | 'cooling' | 'ethernet',
+  string
+> = {
+  'raspberry-pi': 'https://link.amazon/B0g4JMyf1',
+  microsd: 'https://link.amazon/B0cTwzG0Z',
+  'power-supply': 'https://link.amazon/B053ELNme',
+  cooling: 'https://link.amazon/B0dHHiPEK',
+  ethernet: 'https://www.raspberrypi.com/documentation/computers/getting-started.html',
+};
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/' },

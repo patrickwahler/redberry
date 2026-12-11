@@ -34,6 +34,10 @@ function initCopyButtons(): void {
   const liveRegion = document.querySelector<HTMLElement>('[data-copy-status]');
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy-target]');
 
+  const copySuccessMsg = liveRegion?.dataset.copySuccess || 'Command copied to clipboard.';
+  const copyErrorMsg =
+    liveRegion?.dataset.copyError || 'Copy failed. Please select and copy the text manually.';
+
   buttons.forEach((button) => {
     button.addEventListener('click', async () => {
       const targetId = button.dataset.copyTarget;
@@ -43,19 +47,21 @@ function initCopyButtons(): void {
       const text = target?.textContent?.trim();
       if (!text) return;
 
+      const originalText = button.dataset.copyLabel || button.textContent || 'Copy';
+      const copiedText = button.dataset.copiedLabel || 'Copied';
+
       try {
         await navigator.clipboard.writeText(text);
-        const originalText = button.textContent ?? 'Copy';
-        button.textContent = 'Copied';
+        button.textContent = copiedText;
         if (liveRegion) {
-          liveRegion.textContent = 'Command copied to clipboard.';
+          liveRegion.textContent = copySuccessMsg;
         }
         window.setTimeout(() => {
           button.textContent = originalText;
         }, 2000);
       } catch {
         if (liveRegion) {
-          liveRegion.textContent = 'Copy failed. Please select and copy the text manually.';
+          liveRegion.textContent = copyErrorMsg;
         }
       }
     });

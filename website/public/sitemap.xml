@@ -1,21 +1,214 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Home (EN, DE, IT, ES, RU) -->
   <url>
     <loc>https://redberry.com.de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/" />
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://redberry.com.de/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/it/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/" />
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/" />
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Setup Guide (EN, DE, IT, ES, RU) -->
+  <url>
     <loc>https://redberry.com.de/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/guide" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/guide" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/guide" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/guide" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/guide" />
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://redberry.com.de/de/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/guide" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/guide" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/guide" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/guide" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/guide" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/it/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/guide" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/guide" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/guide" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/guide" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/guide" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/es/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/guide" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/guide" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/guide" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/guide" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/guide" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/ru/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/guide" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/guide" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/guide" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/guide" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/guide" />
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Hardware Checklist (EN, DE, IT, ES, RU) -->
+  <url>
     <loc>https://redberry.com.de/hardware</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/hardware" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/hardware" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/hardware" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/hardware" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/hardware" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/hardware" />
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://redberry.com.de/de/hardware</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/hardware" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/hardware" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/hardware" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/hardware" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/hardware" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/hardware" />
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/it/hardware</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/hardware" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/hardware" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/hardware" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/hardware" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/hardware" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/hardware" />
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/es/hardware</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/hardware" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/hardware" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/hardware" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/hardware" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/hardware" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/hardware" />
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/ru/hardware</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/hardware" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/hardware" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/hardware" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/hardware" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/hardware" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/hardware" />
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Download (EN, DE, IT, ES, RU) -->
+  <url>
     <loc>https://redberry.com.de/download</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/download" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/download" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/download" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/download" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/download" />
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://redberry.com.de/de/download</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/download" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/download" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/download" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/download" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/download" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/it/download</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/download" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/download" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/download" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/download" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/download" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/es/download</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/download" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/download" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/download" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/download" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/download" />
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://redberry.com.de/ru/download</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://redberry.com.de/download" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://redberry.com.de/de/download" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://redberry.com.de/it/download" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://redberry.com.de/es/download" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://redberry.com.de/ru/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://redberry.com.de/download" />
+    <priority>0.9</priority>
+  </url>
+
   <url>
     <loc>https://redberry.com.de/llms.txt</loc>
     <priority>0.6</priority>

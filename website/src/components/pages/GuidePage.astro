@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SponsorSection from '../SponsorSection.astro';
+import { SITE } from '../../data/site';
+import { getTranslations, localizedPath, type Locale } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const g = t.guide;
+---
+
+<BaseLayout lang={lang} pageKey="guide">
+  <section class="page-header" aria-labelledby="guide-heading">
+    <div class="container">
+      <span class="badge">{g.badge}</span>
+      <h1 id="guide-heading">{g.heading}</h1>
+      <p class="lead">{g.lead}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-heading">
+    <div class="container container--narrow">
+      <h2 id="steps-heading">{g.stepsHeading}</h2>
+
+      <ol class="guide-list">
+        <li class="guide-step" id="step-1">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">1</span>
+            <h3 class="guide-step-title">
+              {g.step1.titleBeforeCode}<code>.img.xz</code>{g.step1.titleAfterCode}
+            </h3>
+          </div>
+          <p>
+            {g.step1.bodyBeforeLink}<a href={localizedPath(lang, 'download')}>{g.step1.bodyLinkText}</a>{g.step1.bodyAfterLink}
+          </p>
+          <div class="callout">
+            <span class="callout-title">{g.step1.calloutTitle}</span>
+            <p>
+              {g.step1.calloutBodyBeforeStrong}<strong>{g.step1.calloutStrong}</strong>{g.step1.calloutBodyAfterStrong}
+            </p>
+          </div>
+          <div class="btn-group">
+            <a class="btn btn--primary btn--sm" href={localizedPath(lang, 'download')}>
+              {g.step1.btnDownload}
+            </a>
+            <a
+              class="btn btn--secondary btn--sm"
+              href={SITE.imagerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {g.step1.btnImager}
+            </a>
+          </div>
+        </li>
+
+        <li class="guide-step" id="step-2">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">2</span>
+            <h3 class="guide-step-title">{g.step2.title}</h3>
+          </div>
+          <p>
+            {g.step2.introBeforeStrong}<strong>{g.step2.introStrong}</strong>{g.step2.introAfterStrong}
+          </p>
+
+          <div class="tabs" data-tabs>
+            <div class="tablist" role="tablist" aria-label={t.a11y.osTabsLabel}>
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-windows"
+                aria-selected="true"
+                aria-controls="panel-windows"
+                tabindex="0"
+              >
+                {g.step2.tabs.windows}
+              </button>
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-macos"
+                aria-selected="false"
+                aria-controls="panel-macos"
+                tabindex="-1"
+              >
+                {g.step2.tabs.macos}
+              </button>
+              <button
+                type="button"
+                class="tab-button"
+                role="tab"
+                id="tab-linux"
+                aria-selected="false"
+                aria-controls="panel-linux"
+                tabindex="-1"
+              >
+                {g.step2.tabs.linux}
+              </button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" tabindex="0">
+              <ol class="checklist">
+                {g.step2.windowsSteps.map((step) => <li>{step}</li>)}
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-macos" aria-labelledby="tab-macos" tabindex="0" hidden>
+              <ol class="checklist">
+                {g.step2.macosSteps.map((step) => <li>{step}</li>)}
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" tabindex="0" hidden>
+              <ol class="checklist">
+                {g.step2.linuxSteps.map((step) => <li>{step}</li>)}
+              </ol>
+            </div>
+          </div>
+
+          <div class="callout callout--success">
+            <span class="callout-title">{g.step2.calloutTitle}</span>
+            <p>{g.step2.calloutBody}</p>
+          </div>
+        </li>
+
+        <li class="guide-step" id="step-3">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">3</span>
+            <h3 class="guide-step-title">{g.step3.title}</h3>
+          </div>
+          <ol class="checklist">
+            {g.step3.items.map((item) => <li>{item}</li>)}
+          </ol>
+        </li>
+
+        <li class="guide-step" id="step-4">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">4</span>
+            <h3 class="guide-step-title">
+              {g.step4.titleBeforeCode}<code>http://redberry.local</code>{g.step4.titleAfterCode}
+            </h3>
+          </div>
+          <p>{g.step4.intro}</p>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span>{g.step4.codeHeader}</span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-target="url-redberry"
+                data-copy-label={t.a11y.copyButton}
+                data-copied-label={t.a11y.copiedButton}
+              >
+                {t.a11y.copyButton}
+              </button>
+            </div>
+            <pre><code id="url-redberry">http://redberry.local</code></pre>
+          </div>
+          <p>
+            {g.step4.noPasswordBeforeStrong}<strong>{g.step4.noPasswordStrong}</strong>{g.step4.noPasswordAfterStrong}
+          </p>
+          <div class="callout callout--neutral">
+            <span class="callout-title">
+              {g.step4.calloutTitleBeforeCode}<code>redberry.local</code>{g.step4.calloutTitleAfterCode}
+            </span>
+            <p>
+              {g.step4.calloutBodyBeforeCode1}<code>redberry</code>{g.step4.calloutBodyBetween}<code>http://192.168.1.42</code>{g.step4.calloutBodyAfterCode2}
+            </p>
+          </div>
+        </li>
+
+        <li class="guide-step" id="step-5">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">5</span>
+            <h3 class="guide-step-title">{g.step5.title}</h3>
+          </div>
+          <ol class="checklist">
+            {g.step5.items.map((item) => <li>{item}</li>)}
+          </ol>
+        </li>
+
+        <li class="guide-step" id="step-6">
+          <div class="guide-step-header">
+            <span class="guide-step-badge">6</span>
+            <h3 class="guide-step-title">{g.step6.title}</h3>
+          </div>
+          <p>{g.step6.intro}</p>
+          <ul class="checklist">
+            <li>
+              <strong>{g.step6.authStrong}</strong>{g.step6.authBody}
+            </li>
+            <li>
+              <strong>{g.step6.otaStrong}</strong>{g.step6.otaBody}
+            </li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="faq" aria-labelledby="faq-heading">
+    <div class="container container--narrow">
+      <div class="section-header">
+        <h2 id="faq-heading">{g.faqHeading}</h2>
+        <p>{g.faqSubtitle}</p>
+      </div>
+
+      <div class="faq-list">
+        {
+          g.faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.question}</summary>
+              <div class="faq-content">
+                <p>{faq.answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection lang={lang} />
+  <script src="../../scripts/tabs.ts"></script>
+</BaseLayout>
