@@ -99,6 +99,7 @@ export const pl: Translations = {
   'metrics.loadingValue': 'Ładowanie…',
   'metrics.cpuTitle': 'Użycie CPU',
   'metrics.cpuAria': 'Użycie CPU {pct} procent',
+  'metrics.cpuWarmup': 'Start: wysokie użycie CPU przez 2–3 min to norma',
   'metrics.ramTitle': 'Pamięć (RAM)',
   'metrics.ramAria': 'Pamięć wykorzystana w {pct} procentach',
   'metrics.ramSub': 'Przydzielono: {allocated} · Wolne: {free}',

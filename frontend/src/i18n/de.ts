@@ -97,6 +97,7 @@ export const de = {
   'metrics.loadingValue': 'Wird geladen…',
   'metrics.cpuTitle': 'CPU-Auslastung',
   'metrics.cpuAria': 'CPU-Auslastung {pct} Prozent',
+  'metrics.cpuWarmup': 'Startphase: Hohe CPU-Last für 2–3 Min. normal',
   'metrics.ramTitle': 'Arbeitsspeicher',
   'metrics.ramAria': 'Arbeitsspeicher {pct} Prozent belegt',
   'metrics.ramSub': 'Zugewiesen: {allocated} · Frei: {free}',

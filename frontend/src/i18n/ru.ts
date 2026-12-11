@@ -99,6 +99,7 @@ export const ru: Translations = {
   'metrics.loadingValue': 'Загрузка…',
   'metrics.cpuTitle': 'Нагрузка ЦП',
   'metrics.cpuAria': 'Нагрузка ЦП {pct} процентов',
+  'metrics.cpuWarmup': 'Запуск: высокая нагрузка ЦП 2–3 мин — норма',
   'metrics.ramTitle': 'Память (ОЗУ)',
   'metrics.ramAria': 'Память использована на {pct} процентов',
   'metrics.ramSub': 'Выделено: {allocated} · Свободно: {free}',

@@ -35,6 +35,13 @@ export function SystemMetricsBar({ metrics, instances }: SystemMetricsBarProps) 
   const ramPct = Math.min(100, Math.max(0, Math.round(metrics.ram_used_percent)));
   const diskPct = Math.min(100, Math.max(0, Math.round(metrics.disk_used_percent)));
   const runningCount = instances.filter((i) => i.runtime.status === 'running').length;
+  const isWarmingUp = instances.some(
+    (i) =>
+      i.runtime.status === 'starting' ||
+      (i.runtime.status === 'running' && i.runtime.uptime_seconds < 180)
+  );
+  const cpuProgressClass =
+    isWarmingUp && cpuPct >= 85 ? 'rb-progress rb-progress--warn' : progressVariant(cpuPct);
 
   return (
     <section aria-label={t('metrics.sectionLabel')} className="metrics-grid">
@@ -45,12 +52,17 @@ export function SystemMetricsBar({ metrics, instances }: SystemMetricsBarProps) 
         </div>
         <div className="metric-card__value">{cpuPct} %</div>
         <progress
-          className={progressVariant(cpuPct)}
+          className={cpuProgressClass}
           value={cpuPct}
           max={100}
           aria-label={t('metrics.cpuAria', { pct: cpuPct })}
         />
-        <span className="metric-card__sub">{metrics.platform}</span>
+        <span
+          className={isWarmingUp ? 'metric-card__sub metric-card__sub--info' : 'metric-card__sub'}
+          title={t('metrics.cpuWarmup')}
+        >
+          {isWarmingUp ? t('metrics.cpuWarmup') : metrics.platform}
+        </span>
       </article>
 
       <article className="metric-card">

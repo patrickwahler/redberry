@@ -99,6 +99,7 @@ export const zh: Translations = {
   'metrics.loadingValue': '正在加载…',
   'metrics.cpuTitle': 'CPU 使用率',
   'metrics.cpuAria': 'CPU 使用率 {pct}%',
+  'metrics.cpuWarmup': '启动阶段：前 2-3 分钟高 CPU 占用属正常现象',
   'metrics.ramTitle': '内存 (RAM)',
   'metrics.ramAria': '内存已使用 {pct}%',
   'metrics.ramSub': '已分配：{allocated} · 可用：{free}',

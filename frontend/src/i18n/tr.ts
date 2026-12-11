@@ -99,6 +99,7 @@ export const tr: Translations = {
   'metrics.loadingValue': 'Yükleniyor…',
   'metrics.cpuTitle': 'CPU Kullanımı',
   'metrics.cpuAria': 'CPU kullanımı yüzde {pct}',
+  'metrics.cpuWarmup': 'Başlatma: ilk 2-3 dk yüksek CPU kullanımı normaldir',
   'metrics.ramTitle': 'Bellek (RAM)',
   'metrics.ramAria': 'Bellek kullanımı yüzde {pct}',
   'metrics.ramSub': 'Ayrılan: {allocated} · Boş: {free}',

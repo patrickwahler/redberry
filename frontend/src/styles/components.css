@@ -137,6 +137,11 @@
   color: var(--text-muted);
 }
 
+.metric-card__sub--info {
+  color: var(--status-info);
+  font-weight: 600;
+}
+
 /* Badges (Never rely on color alone — always pair with text + icon/dot) */
 .badge {
   display: inline-flex;

@@ -99,6 +99,7 @@ export const ja: Translations = {
   'metrics.loadingValue': '読み込み中…',
   'metrics.cpuTitle': 'CPU 使用率',
   'metrics.cpuAria': 'CPU 使用率 {pct} パーセント',
+  'metrics.cpuWarmup': '起動中：最初の2〜3分の高CPU負荷は正常です',
   'metrics.ramTitle': 'メモリ (RAM)',
   'metrics.ramAria': 'メモリ使用率 {pct} パーセント',
   'metrics.ramSub': '割当済: {allocated} · 空き: {free}',
