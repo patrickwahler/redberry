@@ -83,7 +83,7 @@
 .brand-mark {
   width: 2rem;
   height: 2rem;
-  border-radius: var(--radius-sm);
+  border-radius: 22%;
   overflow: hidden;
   display: inline-flex;
   align-items: center;

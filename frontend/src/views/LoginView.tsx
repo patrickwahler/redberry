@@ -63,7 +63,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
 
         <div className="auth-card__brand">
           <span className="brand-mark">
-            <img src="/logo.jpg" alt="" className="brand-mark__img" width={32} height={32} />
+            <img src="/logo.png" alt="" className="brand-mark__img" width={32} height={32} />
           </span>
           <div>
             <h1>{t('login.title')}</h1>

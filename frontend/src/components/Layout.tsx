@@ -95,7 +95,7 @@ export function Layout({
 
           <a href="/" className="brand-link" onClick={(e) => handleLinkClick(e, '/')}>
             <span className="brand-mark">
-              <img src="/logo.jpg" alt="" className="brand-mark__img" width={30} height={30} />
+              <img src="/logo.png" alt="" className="brand-mark__img" width={30} height={30} />
             </span>
             <span>{t('app.name')}</span>
             <span className="brand-tag">{t('app.tagline')}</span>
@@ -164,7 +164,7 @@ export function Layout({
           <div className="sidebar-header">
             <span className="brand-link">
               <span className="brand-mark">
-                <img src="/logo.jpg" alt="" className="brand-mark__img" width={30} height={30} />
+                <img src="/logo.png" alt="" className="brand-mark__img" width={30} height={30} />
               </span>
               <span>{t('app.name')}</span>
             </span>
