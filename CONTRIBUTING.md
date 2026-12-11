@@ -13,4 +13,5 @@ PRs, bug reports, translations and ideas are always welcome.
 ```bash
 cd backend && go vet ./... && go test ./...
 cd ../frontend && npx tsc --noEmit && npm run build
+cd ../website && npm run build
 ```

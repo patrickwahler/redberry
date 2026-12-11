@@ -1,0 +1,3 @@
+# Cloudflare Pages Redirects
+/anleitung  /guide  301
+/releases   https://github.com/patrickwahler/redberry/releases/latest  302

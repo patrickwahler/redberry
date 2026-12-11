@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SponsorSection from '../components/SponsorSection.astro';
+import { HARDWARE_ITEMS, SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Home"
+  description="RedBerry turns your Raspberry Pi 4 or 5 into a lightweight, open-source Minecraft server — flash the SD card, boot, and play."
+  currentPath="/"
+>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">Open Source · MIT License · Raspberry Pi 4 &amp; 5</span>
+        <h1 id="hero-heading">Turn your Raspberry Pi into a Minecraft server — ready in 5 minutes.</h1>
+        <p class="lead">
+          RedBerry is a lightweight, completely free operating system image for your Raspberry Pi.
+          Flash your SD card, plug it in, and manage multiple Vanilla or PaperMC worlds right from
+          your browser at <code>http://redberry.local</code>.
+        </p>
+        <div class="btn-group">
+          <a class="btn btn--primary" href="/download">Download Image ({SITE.version})</a>
+          <a class="btn btn--secondary" href="/guide">Step-by-Step Setup Guide</a>
+        </div>
+
+        <div class="hero-stats" aria-label="Key highlights">
+          <div class="stat-item">
+            <span class="stat-value">~20 MB</span>
+            <span class="stat-label">RAM used by Go backend</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">1-Click</span>
+            <span class="stat-label">OTA updates with rollback</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">Multi-Instance</span>
+            <span class="stat-label">with built-in RAM Guard</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">WCAG 2.2 AA</span>
+            <span class="stat-label">Accessible Light &amp; Dark UI</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="preview-card" aria-label="Sample view of the RedBerry Dashboard">
+        <div class="preview-bar">
+          <span class="preview-dots" aria-hidden="true">
+            <span class="preview-dot"></span>
+            <span class="preview-dot"></span>
+            <span class="preview-dot"></span>
+          </span>
+          <span>http://redberry.local</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-metrics">
+            <div class="preview-metric">
+              <span class="preview-metric-label">CPU Load</span>
+              <span class="preview-metric-value">18%</span>
+            </div>
+            <div class="preview-metric">
+              <span class="preview-metric-label">Free RAM</span>
+              <span class="preview-metric-value">4.2 GB</span>
+            </div>
+            <div class="preview-metric">
+              <span class="preview-metric-label">Temperature</span>
+              <span class="preview-metric-value">47 °C</span>
+            </div>
+          </div>
+
+          <div class="preview-instance">
+            <div>
+              <span class="preview-instance-name">Family Survival</span>
+              <span class="preview-instance-meta">PaperMC 1.21.4 · Port 25565 · 3.0 GB RAM</span>
+            </div>
+            <span class="status-pill">Online · 5/12</span>
+          </div>
+
+          <div class="preview-instance">
+            <div>
+              <span class="preview-instance-name">Creative Sandbox</span>
+              <span class="preview-instance-meta">Vanilla 1.21.4 · Port 25566 · 2.0 GB RAM</span>
+            </div>
+            <span class="status-pill status-pill--idle">Stopped</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="features" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="features-heading">Engineered for maximum performance on Raspberry Pi</h2>
+        <p>
+          No bloated web stack, no Docker overhead, and no terminal required: RedBerry gets the
+          most out of your Pi hardware.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">01</span>
+          <h3>Plug &amp; Play <code>.img.xz</code></h3>
+          <p>
+            Ready-to-flash 64-bit Raspberry Pi image. Write it with the official Raspberry Pi
+            Imager — Java 21, mDNS (<code>redberry.local</code>), and the server daemon work out of the box.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">02</span>
+          <h3>~20 MB RAM Go Backend</h3>
+          <p>
+            The single static Go binary uses minimal memory and almost zero idle CPU, leaving as
+            much RAM as possible for your Minecraft worlds.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">03</span>
+          <h3>Multi-Instance &amp; RAM Guard</h3>
+          <p>
+            Run multiple Minecraft servers side by side on separate ports. The built-in RAM Guard
+            prevents memory overcommit so your Pi stays rock-solid.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">04</span>
+          <h3>Vanilla &amp; PaperMC</h3>
+          <p>
+            Download official Mojang Vanilla releases or high-performance PaperMC directly in the
+            browser — with a full searchable editor for every <code>server.properties</code> option.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">05</span>
+          <h3>1-Click OTA Updates</h3>
+          <p>
+            Update RedBerry right from the web UI. Application binaries (<code>/opt/redberry</code>)
+            and worlds (<code>/var/lib/redberry</code>) are strictly separated, with automatic rollback.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">06</span>
+          <h3>Light/Dark &amp; Accessible</h3>
+          <p>
+            Built to WCAG 2.2 AA standards from day one: high-contrast Light and Dark themes, full
+            keyboard navigation, and a clean responsive layout on desktop and mobile.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="quickstart-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="quickstart-heading">From blank SD card to playing in 3 steps</h2>
+        <p>
+          No Linux experience needed and not a single terminal command to type.
+        </p>
+      </div>
+
+      <ol class="steps-overview">
+        <li class="step-card">
+          <span class="step-number" aria-hidden="true">1</span>
+          <h3>Flash the image</h3>
+          <p>
+            Download <code>{SITE.imageFilename}</code> and flash it onto your microSD card using
+            the official Raspberry Pi Imager.
+          </p>
+        </li>
+        <li class="step-card">
+          <span class="step-number" aria-hidden="true">2</span>
+          <h3>Plug in &amp; boot</h3>
+          <p>
+            Insert the microSD card, connect Ethernet and USB-C power, and wait 1–2 minutes for
+            the first boot to complete.
+          </p>
+        </li>
+        <li class="step-card">
+          <span class="step-number" aria-hidden="true">3</span>
+          <h3>Create &amp; play</h3>
+          <p>
+            Open <code>http://redberry.local</code>, create your first Vanilla or PaperMC instance,
+            accept the EULA, and join from Minecraft.
+          </p>
+        </li>
+      </ol>
+
+      <div class="card-footer">
+        <a class="btn btn--primary" href="/guide">Read the Full Step-by-Step Guide</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="hardware" aria-labelledby="hardware-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="hardware-heading">What you need: Hardware Checklist</h2>
+        <p>
+          For reliable 24/7 operation without world corruption, we recommend these five components.
+          See our dedicated hardware page for sizing guidance and Pi 4 vs. Pi 5 comparisons.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        {
+          HARDWARE_ITEMS.map((item) => (
+            <article class="card">
+              <span class="badge badge--neutral">{item.badge}</span>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="card-footer">
+        <a class="btn btn--secondary" href="/hardware">View Full Hardware Checklist &amp; Recommendations</a>
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection />
+</BaseLayout>

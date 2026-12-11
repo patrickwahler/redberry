@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SponsorSection from '../components/SponsorSection.astro';
+import { HARDWARE_ITEMS } from '../data/site';
+---
+
+<BaseLayout
+  title="Hardware Checklist"
+  description="Recommended hardware for running a RedBerry Raspberry Pi Minecraft server: Raspberry Pi 4/5, A2 microSD card, official power supply, cooling, and Ethernet."
+  currentPath="/hardware"
+>
+  <section class="page-header" aria-labelledby="hardware-page-heading">
+    <div class="container">
+      <span class="badge">Recommended Hardware · Raspberry Pi 4 &amp; 5</span>
+      <h1 id="hardware-page-heading">Hardware Checklist for Your Minecraft Server</h1>
+      <p class="lead">
+        RedBerry runs on any 64-bit Raspberry Pi 4 or Raspberry Pi 5. Pairing your board with a
+        reliable power supply, active cooling, and a fast A2 microSD card keeps your server fast
+        and stable 24/7.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="checklist-heading">
+    <div class="container">
+      <h2 id="checklist-heading">The 5 Essential Components</h2>
+
+      <div class="card-grid">
+        {
+          HARDWARE_ITEMS.map((item) => (
+            <article class="card" id={item.id}>
+              <span class="badge badge--neutral">{item.category} · {item.badge}</span>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              <ul class="checklist">
+                {item.specs.map((spec) => <li>{spec}</li>)}
+              </ul>
+              <div class="card-footer">
+                <a
+                  class="btn btn--secondary btn--sm"
+                  href={item.affiliateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.affiliateLabel}
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="disclosure-note">
+        <strong>Transparency note:</strong> Links marked with <code>*</code> are recommended
+        hardware references and may be configured as affiliate links in the future at no extra cost
+        to you. RedBerry itself is always 100% free and open source.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="comparison-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="comparison-heading">Which Raspberry Pi fits your player group?</h2>
+        <p>
+          Typical sizing guidelines for modern Minecraft versions (1.21+) running PaperMC with a
+          balanced view distance (<code>view-distance=8</code> to <code>10</code>).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption>Performance comparison of supported Raspberry Pi models for RedBerry</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Recommended Players</th>
+              <th scope="col">Concurrent Instances</th>
+              <th scope="col">Typical Power Draw</th>
+              <th scope="col">Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Raspberry Pi 4 (4 GB)</th>
+              <td>4–8 players</td>
+              <td>1 instance (up to ~2.8 GB RAM)</td>
+              <td>~4–6 W</td>
+              <td>Great entry point for small friend groups</td>
+            </tr>
+            <tr>
+              <th scope="row">Raspberry Pi 4 (8 GB)</th>
+              <td>6–12 players</td>
+              <td>1–2 instances</td>
+              <td>~5–7 W</td>
+              <td>Extra headroom for backups and a second world</td>
+            </tr>
+            <tr>
+              <th scope="row">Raspberry Pi 5 (4 GB)</th>
+              <td>6–12 players</td>
+              <td>1 instance (up to ~2.8 GB RAM)</td>
+              <td>~5–9 W</td>
+              <td>Much faster chunk generation and world saves</td>
+            </tr>
+            <tr>
+              <th scope="row">Raspberry Pi 5 (8 GB)</th>
+              <td>10–20+ players</td>
+              <td>2–3 concurrent instances</td>
+              <td>~6–10 W</td>
+              <td>Best overall choice for smooth performance</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer">
+        <div class="btn-group">
+          <a class="btn btn--primary" href="/download">Download RedBerry Image</a>
+          <a class="btn btn--secondary" href="/guide">Continue to Setup Guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SponsorSection />
+</BaseLayout>
