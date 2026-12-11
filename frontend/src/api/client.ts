@@ -1,4 +1,8 @@
 import type {
+  AddonInstallResponse,
+  AddonItem,
+  AddonListResponse,
+  AddonSearchResponse,
   AppSettings,
   AuthStatus,
   Backup,
@@ -44,7 +48,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (method !== 'GET' && method !== 'HEAD') {
     headers.set('X-RedBerry-Request', '1');
-    if (options.body && !headers.has('Content-Type')) {
+    if (options.body && !headers.has('Content-Type') && !(options.body instanceof FormData)) {
       headers.set('Content-Type', 'application/json');
     }
   }
@@ -171,6 +175,37 @@ export const api = {
     request<T>(`/api/instances/${encodeURIComponent(id)}/lists/${encodeURIComponent(type)}`, {
       method: 'PUT',
       body: JSON.stringify(entries),
+    }),
+
+  // Addons (Plugins & Mods)
+  listAddons: (id: string) =>
+    request<AddonListResponse>(`/api/instances/${encodeURIComponent(id)}/addons`),
+  uploadAddon: (id: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<AddonItem>(`/api/instances/${encodeURIComponent(id)}/addons/upload`, {
+      method: 'POST',
+      body: form,
+    });
+  },
+  toggleAddon: (id: string, filename: string) =>
+    request<AddonItem>(
+      `/api/instances/${encodeURIComponent(id)}/addons/${encodeURIComponent(filename)}/toggle`,
+      { method: 'POST' }
+    ),
+  deleteAddon: (id: string, filename: string) =>
+    request<{ deleted: boolean }>(
+      `/api/instances/${encodeURIComponent(id)}/addons/${encodeURIComponent(filename)}`,
+      { method: 'DELETE' }
+    ),
+  searchAddons: (id: string, query: string, limit = 12) =>
+    request<AddonSearchResponse>(
+      `/api/instances/${encodeURIComponent(id)}/addons/search?q=${encodeURIComponent(query)}&limit=${limit}`
+    ),
+  installAddon: (id: string, projectId: string) =>
+    request<AddonInstallResponse>(`/api/instances/${encodeURIComponent(id)}/addons/install`, {
+      method: 'POST',
+      body: JSON.stringify({ project_id: projectId }),
     }),
 
   // Backups

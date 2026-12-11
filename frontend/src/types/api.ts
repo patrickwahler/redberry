@@ -237,3 +237,44 @@ export interface UpdaterApplyResult {
   db_backup_path?: string;
   message: string;
 }
+
+export type AddonKind = 'plugins' | 'mods' | 'none';
+
+export interface AddonItem {
+  filename: string;
+  name: string;
+  enabled: boolean;
+  size_bytes: number;
+  modified_at: string;
+}
+
+export interface AddonListResponse {
+  supported: boolean;
+  kind: AddonKind;
+  engine: string;
+  mc_version: string;
+  items: AddonItem[];
+}
+
+export interface AddonSearchHit {
+  project_id: string;
+  slug: string;
+  title: string;
+  description: string;
+  author: string;
+  downloads: number;
+  icon_url: string;
+}
+
+export interface AddonSearchResponse {
+  engine: string;
+  mc_version: string;
+  kind: 'plugins' | 'mods';
+  hits: AddonSearchHit[];
+}
+
+export interface AddonInstallResponse {
+  item: AddonItem;
+  version_number: string;
+  required_dependencies?: string[];
+}

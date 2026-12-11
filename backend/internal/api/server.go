@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/patrickwahler/redberry/internal/addons"
 	"github.com/patrickwahler/redberry/internal/auth"
 	"github.com/patrickwahler/redberry/internal/backups"
 	"github.com/patrickwahler/redberry/internal/config"
@@ -20,7 +21,7 @@ import (
 )
 
 const (
-	cspHeaderValue   = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	cspHeaderValue   = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://cdn.modrinth.com; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 	maxJSONBodyBytes = 1 * 1024 * 1024 // 1 MiB
 )
 
@@ -33,6 +34,7 @@ type Dependencies struct {
 	Versions  *versions.Provider
 	Auth      *auth.Service
 	Instances *instances.Manager
+	Addons    *addons.Manager
 	Backups   *backups.Manager
 	Updater   *updater.Updater
 	Logger    *slog.Logger
@@ -50,6 +52,10 @@ func NewServer(deps Dependencies) *Server {
 	logger := deps.Logger
 	if logger == nil {
 		logger = slog.Default()
+	}
+
+	if deps.Addons == nil && deps.Instances != nil {
+		deps.Addons = addons.NewManager(deps.Instances, addons.Options{Logger: logger})
 	}
 
 	s := &Server{
@@ -107,6 +113,14 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("PUT /api/instances/{id}/properties", s.handleUpdateProperties)
 	s.mux.HandleFunc("GET /api/instances/{id}/lists/{type}", s.handleGetList)
 	s.mux.HandleFunc("PUT /api/instances/{id}/lists/{type}", s.handleUpdateList)
+
+	// Plugins & Mods (Addons)
+	s.mux.HandleFunc("GET /api/instances/{id}/addons", s.handleListAddons)
+	s.mux.HandleFunc("POST /api/instances/{id}/addons/upload", s.handleUploadAddon)
+	s.mux.HandleFunc("POST /api/instances/{id}/addons/{filename}/toggle", s.handleToggleAddon)
+	s.mux.HandleFunc("DELETE /api/instances/{id}/addons/{filename}", s.handleDeleteAddon)
+	s.mux.HandleFunc("GET /api/instances/{id}/addons/search", s.handleSearchAddons)
+	s.mux.HandleFunc("POST /api/instances/{id}/addons/install", s.handleInstallAddon)
 
 	// Backups
 	s.mux.HandleFunc("GET /api/instances/{id}/backups", s.handleListBackups)

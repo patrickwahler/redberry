@@ -3,6 +3,7 @@ import { ArrowLeftIcon, PlayIcon, RefreshIcon, StopIcon } from '../components/Ic
 import { useI18n, type TranslationKey } from '../i18n';
 import type { InstanceView } from '../types/api';
 import { engineLabel, getHostDisplay, statusLabel } from '../utils/format';
+import { AddonsTab } from './tabs/AddonsTab';
 import { BackupsTab } from './tabs/BackupsTab';
 import { ConsoleTab } from './tabs/ConsoleTab';
 import { ListsTab } from './tabs/ListsTab';
@@ -25,6 +26,7 @@ const TABS: Array<{ id: string; labelKey: TranslationKey }> = [
   { id: 'console', labelKey: 'detail.tabConsole' },
   { id: 'properties', labelKey: 'detail.tabProperties' },
   { id: 'lists', labelKey: 'detail.tabLists' },
+  { id: 'addons', labelKey: 'detail.tabAddons' },
   { id: 'backups', labelKey: 'detail.tabBackups' },
   { id: 'options', labelKey: 'detail.tabOptions' },
 ];
@@ -202,20 +204,36 @@ export function InstanceDetailView({
 
         <div
           role="tabpanel"
-          id="panel-backups"
-          aria-labelledby="tab-backups"
+          id="panel-addons"
+          aria-labelledby="tab-addons"
           hidden={activeIndex !== 3}
         >
-          {activeIndex === 3 && <BackupsTab instance={instance} onAnnounce={onAnnounce} />}
+          {activeIndex === 3 && (
+            <AddonsTab
+              instance={instance}
+              busy={isTransitioning}
+              onRestart={onRestart}
+              onAnnounce={onAnnounce}
+            />
+          )}
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-backups"
+          aria-labelledby="tab-backups"
+          hidden={activeIndex !== 4}
+        >
+          {activeIndex === 4 && <BackupsTab instance={instance} onAnnounce={onAnnounce} />}
         </div>
 
         <div
           role="tabpanel"
           id="panel-options"
           aria-labelledby="tab-options"
-          hidden={activeIndex !== 4}
+          hidden={activeIndex !== 5}
         >
-          {activeIndex === 4 && (
+          {activeIndex === 5 && (
             <OptionsTab
               instance={instance}
               onUpdated={onUpdated}

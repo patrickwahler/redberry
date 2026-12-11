@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/patrickwahler/redberry/internal/addons"
 	"github.com/patrickwahler/redberry/internal/api"
 	"github.com/patrickwahler/redberry/internal/auth"
 	"github.com/patrickwahler/redberry/internal/backups"
@@ -85,6 +86,7 @@ func run(args []string) int {
 	verProvider := versions.NewProvider()
 	authSvc := auth.NewService(st)
 	instMgr := instances.NewManager(cfg.InstancesDir(), st, guard, verProvider, logger)
+	addonsMgr := addons.NewManager(instMgr, addons.Options{Logger: logger})
 	backupTarget := backups.NewLocalTarget(cfg.BackupsDir())
 	backupMgr := backups.NewManager(st, instMgr, backupTarget)
 
@@ -110,6 +112,7 @@ func run(args []string) int {
 		Versions:  verProvider,
 		Auth:      authSvc,
 		Instances: instMgr,
+		Addons:    addonsMgr,
 		Backups:   backupMgr,
 		Updater:   upd,
 		Logger:    logger,

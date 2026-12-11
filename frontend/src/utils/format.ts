@@ -51,6 +51,18 @@ export function formatNumber1(val: number, lang: Lang = 'en'): string {
   return formatDecimal(val, lang);
 }
 
+export function formatCompactNumber(val: number, lang: Lang = 'en'): string {
+  if (!Number.isFinite(val) || val < 0) return '0';
+  try {
+    return new Intl.NumberFormat(getLocale(lang), {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(val);
+  } catch {
+    return formatInteger(val, lang);
+  }
+}
+
 export function formatMB(mb: number, lang: Lang = 'en'): string {
   if (!Number.isFinite(mb) || mb < 0) return '0 MB';
   if (mb >= 1024) {
