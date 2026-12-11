@@ -522,4 +522,36 @@ export const tr: Translations = {
   'addons.depsWarningTitle': 'Gerekli bağımlılıklar algılandı',
   'addons.depsWarningBody':
     'Bu proje ayrıca şu bağımlılık proje kimliklerini gerektirir: {deps}. Henüz yüklü değillerse lütfen bunları da kurun.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Sunucu yeniden başlatılsın mı?',
+  'restart.confirmDesc':
+    '"{name}" sunucusunu yeniden başlatmak istediğinizden emin misiniz? Sunucu geçici olarak çevrimdışı olacaktır.',
+  'restart.confirmDescPlayers':
+    '"{name}" sunucusunu yeniden başlatmak istediğinizden emin misiniz? Şu anda {count} oyuncu çevrimiçi ve bağlantıları kesilecektir.',
+  'restart.confirmBtn': 'Şimdi yeniden başlat',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Dünya İçe Aktar',
+  'worldImport.subtitle':
+    'Bu örneğin mevcut dünyasını değiştirmek için level.dat içeren bir .zip veya .tar.gz dünya arşivi yükleyin.',
+  'worldImport.runningNotice':
+    'Bir dünya arşivi içe aktarmadan önce sunucuyu durdurun.',
+  'worldImport.fileLabel': 'Dünya arşivi (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Önce mevcut dünyanın otomatik yedeğini oluştur',
+  'worldImport.submitBtn': 'Dünyayı İçe Aktar',
+  'worldImport.importingBtn': 'İçe aktarılıyor…',
+  'worldImport.workingStatus':
+    'Dünya arşivi yükleniyor ve çıkarılıyor… Bu biraz zaman alabilir.',
+  'worldImport.confirmTitle': 'Mevcut dünya değiştirilsin mi?',
+  'worldImport.confirmDescWithBackup':
+    '"{name}" için mevcut dünya "{filename}" ile değiştirilecek. Önce mevcut dünyanın otomatik bir yedeği oluşturulacaktır.',
+  'worldImport.confirmDescNoBackup':
+    '"{name}" için mevcut dünya, önceden yedek oluşturulmadan kalıcı olarak "{filename}" ile değiştirilecektir.',
+  'worldImport.confirmBtn': 'İçe aktar ve dünyayı değiştir',
+  'worldImport.successWithBackup':
+    '"{level}" dünyası başarıyla içe aktarıldı ({files} dosya çıkarıldı). Otomatik yedek oluşturuldu: {backup}.',
+  'worldImport.successNoBackup':
+    '"{level}" dünyası başarıyla içe aktarıldı ({files} dosya çıkarıldı).',
+  'worldImport.error': 'Dünya içe aktarılamadı.',
 };

@@ -125,9 +125,17 @@ func (l *LocalTarget) Delete(_ context.Context, instanceID, filename string) err
 
 // Manager coordinates creating, listing, restoring, and deleting instance backups.
 type Manager struct {
-	store     *store.Store
-	instances *instances.Manager
-	target    BackupTarget
+	store        *store.Store
+	instances    *instances.Manager
+	target       BackupTarget
+	isActiveHook func(string) bool
+}
+
+func (m *Manager) isInstanceActive(instanceID string) bool {
+	if m.isActiveHook != nil {
+		return m.isActiveHook(instanceID)
+	}
+	return m.instances.IsActive(instanceID)
 }
 
 // NewManager creates a Backup Manager.
@@ -194,7 +202,7 @@ func (m *Manager) RestoreBackup(ctx context.Context, instanceID, backupID string
 	if _, err := m.store.GetInstance(ctx, instanceID); err != nil {
 		return err
 	}
-	if m.instances.IsActive(instanceID) {
+	if m.isInstanceActive(instanceID) {
 		return ErrBackupRunning
 	}
 
@@ -253,8 +261,15 @@ func archiveDirectory(srcDir string, dst io.Writer) error {
 		if path == srcDir {
 			return nil
 		}
-		// Skip temporary files and symlinks for safety.
-		if strings.HasPrefix(info.Name(), ".redberry-") || info.Mode()&os.ModeSymlink != 0 {
+		// Skip temporary/staging files and symlinks for safety.
+		name := info.Name()
+		if strings.HasPrefix(name, ".redberry-") ||
+			strings.HasPrefix(name, ".world-import-") ||
+			strings.HasPrefix(name, ".world-old-") ||
+			info.Mode()&os.ModeSymlink != 0 {
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 

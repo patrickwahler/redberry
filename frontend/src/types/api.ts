@@ -210,6 +210,15 @@ export interface Backup {
   created_at: string;
 }
 
+export interface WorldImportResult {
+  imported: boolean;
+  level_name: string;
+  files_extracted: number;
+  size_bytes: number;
+  backup_created: boolean;
+  backup_filename?: string;
+}
+
 export interface AppSettings {
   system_ram_buffer_mb?: string;
   theme?: string;

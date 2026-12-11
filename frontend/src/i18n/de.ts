@@ -526,6 +526,38 @@ export const de = {
   'addons.depsWarningTitle': 'Erforderliche Abhängigkeiten erkannt',
   'addons.depsWarningBody':
     'Dieses Projekt benötigt zusätzlich folgende Abhängigkeiten (Projekt-IDs): {deps}. Bitte installiere diese ebenfalls, falls sie noch fehlen.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Server neu starten?',
+  'restart.confirmDesc':
+    'Soll „{name}“ wirklich neu gestartet werden? Der Server ist kurzzeitig nicht erreichbar.',
+  'restart.confirmDescPlayers':
+    'Soll „{name}“ wirklich neu gestartet werden? Derzeit sind {count} Spieler online und werden getrennt.',
+  'restart.confirmBtn': 'Jetzt neu starten',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Welt importieren',
+  'worldImport.subtitle':
+    'Lade ein .zip- oder .tar.gz-Weltarchiv (mit level.dat) hoch, um die aktuelle Welt dieser Instanz zu ersetzen.',
+  'worldImport.runningNotice':
+    'Stoppe den Server zuerst, bevor du ein Weltarchiv importierst.',
+  'worldImport.fileLabel': 'Weltarchiv (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Vorher automatisch ein Backup der aktuellen Welt erstellen',
+  'worldImport.submitBtn': 'Welt importieren',
+  'worldImport.importingBtn': 'Importiere…',
+  'worldImport.workingStatus':
+    'Weltarchiv wird hochgeladen und entpackt… Dies kann einen Moment dauern.',
+  'worldImport.confirmTitle': 'Aktuelle Welt ersetzen?',
+  'worldImport.confirmDescWithBackup':
+    'Die aktuelle Welt von „{name}“ wird durch „{filename}“ ersetzt. Vorher wird automatisch ein Backup der aktuellen Welt erstellt.',
+  'worldImport.confirmDescNoBackup':
+    'Die aktuelle Welt von „{name}“ wird unwiderruflich durch „{filename}“ ersetzt, ohne vorher ein Backup zu erstellen.',
+  'worldImport.confirmBtn': 'Importieren & Welt ersetzen',
+  'worldImport.successWithBackup':
+    'Welt „{level}“ erfolgreich importiert ({files} Dateien entpackt). Automatisches Backup erstellt: {backup}.',
+  'worldImport.successNoBackup':
+    'Welt „{level}“ erfolgreich importiert ({files} Dateien entpackt).',
+  'worldImport.error': 'Welt konnte nicht importiert werden.',
 } as const;
 
 export type TranslationKey = keyof typeof de;

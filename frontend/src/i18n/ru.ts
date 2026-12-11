@@ -522,4 +522,36 @@ export const ru: Translations = {
   'addons.depsWarningTitle': 'Обнаружены обязательные зависимости',
   'addons.depsWarningBody':
     'Для этого проекта также требуются следующие зависимости (ID проектов): {deps}. Установите их, если они еще не установлены.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Перезапустить сервер?',
+  'restart.confirmDesc':
+    'Вы действительно хотите перезапустить «{name}»? Сервер временно станет недоступен.',
+  'restart.confirmDescPlayers':
+    'Вы действительно хотите перезапустить «{name}»? Сейчас на сервере {count} игрок(ов), их соединение будет прервано.',
+  'restart.confirmBtn': 'Перезапустить сейчас',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Импорт мира',
+  'worldImport.subtitle':
+    'Загрузите архив мира .zip или .tar.gz (содержащий level.dat), чтобы заменить текущий мир этого сервера.',
+  'worldImport.runningNotice':
+    'Сначала остановите сервер, прежде чем импортировать архив мира.',
+  'worldImport.fileLabel': 'Архив мира (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Сначала автоматически создать резервную копию текущего мира',
+  'worldImport.submitBtn': 'Импортировать мир',
+  'worldImport.importingBtn': 'Импорт…',
+  'worldImport.workingStatus':
+    'Загрузка и распаковка архива мира… Это может занять некоторое время.',
+  'worldImport.confirmTitle': 'Заменить текущий мир?',
+  'worldImport.confirmDescWithBackup':
+    'Текущий мир «{name}» будет заменён файлом «{filename}». Перед этим будет автоматически создана резервная копия текущего мира.',
+  'worldImport.confirmDescNoBackup':
+    'Текущий мир «{name}» будет безвозвратно заменён файлом «{filename}» без создания резервной копии.',
+  'worldImport.confirmBtn': 'Импортировать и заменить мир',
+  'worldImport.successWithBackup':
+    'Мир «{level}» успешно импортирован (распаковано файлов: {files}). Создана автокопия: {backup}.',
+  'worldImport.successNoBackup':
+    'Мир «{level}» успешно импортирован (распаковано файлов: {files}).',
+  'worldImport.error': 'Не удалось импортировать мир.',
 };

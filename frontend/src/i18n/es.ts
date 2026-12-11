@@ -522,4 +522,36 @@ export const es: Translations = {
   'addons.depsWarningTitle': 'Dependencias obligatorias detectadas',
   'addons.depsWarningBody':
     'Este proyecto también requiere los siguientes IDs de dependencia: {deps}. Instálalos si aún no están presentes.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': '¿Reiniciar servidor?',
+  'restart.confirmDesc':
+    '¿Seguro que deseas reiniciar "{name}"? El servidor quedará temporalmente fuera de línea.',
+  'restart.confirmDescPlayers':
+    '¿Seguro que deseas reiniciar "{name}"? Actualmente hay {count} jugador(es) en línea y serán desconectados.',
+  'restart.confirmBtn': 'Reiniciar ahora',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Importar mundo',
+  'worldImport.subtitle':
+    'Sube un archivo de mundo .zip o .tar.gz (que contenga level.dat) para reemplazar el mundo actual de esta instancia.',
+  'worldImport.runningNotice':
+    'Detén primero el servidor antes de importar un archivo de mundo.',
+  'worldImport.fileLabel': 'Archivo de mundo (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Crear automáticamente una copia de seguridad del mundo actual primero',
+  'worldImport.submitBtn': 'Importar mundo',
+  'worldImport.importingBtn': 'Importando…',
+  'worldImport.workingStatus':
+    'Subiendo y extrayendo el archivo del mundo… Esto puede tardar un momento.',
+  'worldImport.confirmTitle': '¿Reemplazar el mundo actual?',
+  'worldImport.confirmDescWithBackup':
+    'El mundo actual de "{name}" será reemplazado por "{filename}". Primero se creará una copia de seguridad automática del mundo actual.',
+  'worldImport.confirmDescNoBackup':
+    'El mundo actual de "{name}" será reemplazado permanentemente por "{filename}" sin crear antes una copia de seguridad.',
+  'worldImport.confirmBtn': 'Importar y reemplazar mundo',
+  'worldImport.successWithBackup':
+    'Mundo "{level}" importado correctamente ({files} archivos extraídos). Copia de seguridad automática creada: {backup}.',
+  'worldImport.successNoBackup':
+    'Mundo "{level}" importado correctamente ({files} archivos extraídos).',
+  'worldImport.error': 'Error al importar el mundo.',
 };

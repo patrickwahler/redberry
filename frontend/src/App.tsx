@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { api, InsufficientRAMError } from './api/client';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { CreateInstanceDialog } from './components/CreateInstanceDialog';
 import { Layout } from './components/Layout';
 import { RamOverloadDialog } from './components/RamOverloadDialog';
@@ -49,6 +50,7 @@ export function App() {
   const [busyInstanceId, setBusyInstanceId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [ramDialog, setRamDialog] = useState<RamDialogState | null>(null);
+  const [restartTarget, setRestartTarget] = useState<InstanceView | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
@@ -258,14 +260,22 @@ export function App() {
     handleStopById(inst.id).catch(() => {});
   };
 
-  const handleRestart = async (inst: InstanceView) => {
+  const requestRestart = (inst: InstanceView) => {
+    setRestartTarget(inst);
+  };
+
+  const handleConfirmRestart = async () => {
+    if (!restartTarget) return;
+    const inst = restartTarget;
     setBusyInstanceId(inst.id);
     setGlobalError(null);
     try {
       const updated = await api.restartInstance(inst.id);
       setInstances((prev) => prev.map((i) => (i.id === inst.id ? updated : i)));
       announce(t('app.announceRestarting', { name: inst.name }));
+      setRestartTarget(null);
     } catch (err) {
+      setRestartTarget(null);
       if (err instanceof InsufficientRAMError) {
         setRamDialog({
           payload: err.payload,
@@ -313,6 +323,9 @@ export function App() {
   const activeInstance = instanceMatch
     ? instances.find((i) => i.id === instanceMatch)
     : undefined;
+  const activeRestartTarget = restartTarget
+    ? (instances.find((i) => i.id === restartTarget.id) ?? restartTarget)
+    : null;
 
   return (
     <Layout
@@ -359,7 +372,7 @@ export function App() {
           onBack={() => navigate('/')}
           onStart={handleStart}
           onStop={handleStop}
-          onRestart={handleRestart}
+          onRestart={requestRestart}
           onUpdated={(updated) =>
             setInstances((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
           }
@@ -377,7 +390,7 @@ export function App() {
           busyInstanceId={busyInstanceId}
           onStart={handleStart}
           onStop={handleStop}
-          onRestart={handleRestart}
+          onRestart={requestRestart}
           onOpenInstance={(id) => navigate(`/instances/${encodeURIComponent(id)}`)}
           onOpenCreate={() => setCreateOpen(true)}
           onNavigateSettings={() => navigate('/settings')}
@@ -402,6 +415,26 @@ export function App() {
         onClose={() => setRamDialog(null)}
         onStopInstance={handleStopById}
         onRetryStart={handleRetryStart}
+      />
+
+      <ConfirmDialog
+        open={Boolean(activeRestartTarget)}
+        title={t('restart.confirmTitle')}
+        description={
+          activeRestartTarget
+            ? activeRestartTarget.runtime.players_online > 0
+              ? t('restart.confirmDescPlayers', {
+                  name: activeRestartTarget.name,
+                  count: activeRestartTarget.runtime.players_online,
+                })
+              : t('restart.confirmDesc', { name: activeRestartTarget.name })
+            : ''
+        }
+        confirmLabel={t('restart.confirmBtn')}
+        danger
+        busy={Boolean(activeRestartTarget && busyInstanceId === activeRestartTarget.id)}
+        onConfirm={handleConfirmRestart}
+        onCancel={() => setRestartTarget(null)}
       />
     </Layout>
   );

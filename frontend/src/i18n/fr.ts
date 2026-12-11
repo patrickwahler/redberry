@@ -522,4 +522,36 @@ export const fr: Translations = {
   'addons.depsWarningTitle': 'Dépendances requises détectées',
   'addons.depsWarningBody':
     'Ce projet nécessite également les IDs de dépendance suivants : {deps}. Veuillez les installer s’ils ne sont pas encore présents.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Redémarrer le serveur ?',
+  'restart.confirmDesc':
+    'Voulez-vous vraiment redémarrer « {name} » ? Le serveur sera temporairement hors ligne.',
+  'restart.confirmDescPlayers':
+    'Voulez-vous vraiment redémarrer « {name} » ? {count} joueur(s) sont actuellement en ligne et seront déconnectés.',
+  'restart.confirmBtn': 'Redémarrer maintenant',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Importer un monde',
+  'worldImport.subtitle':
+    'Téléversez une archive de monde .zip ou .tar.gz (contenant level.dat) pour remplacer le monde actuel de cette instance.',
+  'worldImport.runningNotice':
+    'Arrêtez d’abord le serveur avant d’importer une archive de monde.',
+  'worldImport.fileLabel': 'Archive de monde (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Créer automatiquement une sauvegarde du monde actuel au préalable',
+  'worldImport.submitBtn': 'Importer le monde',
+  'worldImport.importingBtn': 'Importation…',
+  'worldImport.workingStatus':
+    'Téléversement et extraction de l’archive du monde… Cela peut prendre un moment.',
+  'worldImport.confirmTitle': 'Remplacer le monde actuel ?',
+  'worldImport.confirmDescWithBackup':
+    'Le monde actuel de « {name} » sera remplacé par « {filename} ». Une sauvegarde automatique du monde actuel sera d’abord créée.',
+  'worldImport.confirmDescNoBackup':
+    'Le monde actuel de « {name} » sera remplacé définitivement par « {filename} » sans sauvegarde préalable.',
+  'worldImport.confirmBtn': 'Importer et remplacer le monde',
+  'worldImport.successWithBackup':
+    'Monde « {level} » importé avec succès ({files} fichiers extraits). Sauvegarde automatique créée : {backup}.',
+  'worldImport.successNoBackup':
+    'Monde « {level} » importé avec succès ({files} fichiers extraits).',
+  'worldImport.error': 'Échec de l’importation du monde.',
 };

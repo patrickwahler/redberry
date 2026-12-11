@@ -522,4 +522,36 @@ export const pt: Translations = {
   'addons.depsWarningTitle': 'Dependências obrigatórias detectadas',
   'addons.depsWarningBody':
     'Este projeto também requer os seguintes IDs de dependência: {deps}. Instale-os caso ainda não estejam presentes.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Reiniciar servidor?',
+  'restart.confirmDesc':
+    'Tem certeza de que deseja reiniciar "{name}"? O servidor ficará temporariamente offline.',
+  'restart.confirmDescPlayers':
+    'Tem certeza de que deseja reiniciar "{name}"? Há {count} jogador(es) online no momento que serão desconectados.',
+  'restart.confirmBtn': 'Reiniciar agora',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Importar mundo',
+  'worldImport.subtitle':
+    'Envie um arquivo de mundo .zip ou .tar.gz (contendo level.dat) para substituir o mundo atual desta instância.',
+  'worldImport.runningNotice':
+    'Pare o servidor primeiro antes de importar um arquivo de mundo.',
+  'worldImport.fileLabel': 'Arquivo do mundo (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Criar automaticamente um backup do mundo atual primeiro',
+  'worldImport.submitBtn': 'Importar mundo',
+  'worldImport.importingBtn': 'Importando…',
+  'worldImport.workingStatus':
+    'Enviando e extraindo o arquivo do mundo… Isso pode levar um momento.',
+  'worldImport.confirmTitle': 'Substituir mundo atual?',
+  'worldImport.confirmDescWithBackup':
+    'O mundo atual de "{name}" será substituído por "{filename}". Um backup automático do mundo atual será criado primeiro.',
+  'worldImport.confirmDescNoBackup':
+    'O mundo atual de "{name}" será substituído permanentemente por "{filename}" sem criar um backup primeiro.',
+  'worldImport.confirmBtn': 'Importar e substituir mundo',
+  'worldImport.successWithBackup':
+    'Mundo "{level}" importado com sucesso ({files} arquivos extraídos). Backup automático criado: {backup}.',
+  'worldImport.successNoBackup':
+    'Mundo "{level}" importado com sucesso ({files} arquivos extraídos).',
+  'worldImport.error': 'Falha ao importar o mundo.',
 };

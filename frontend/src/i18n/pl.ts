@@ -522,4 +522,36 @@ export const pl: Translations = {
   'addons.depsWarningTitle': 'Wykryto wymagane zależności',
   'addons.depsWarningBody':
     'Ten projekt wymaga również następujących ID zależności: {deps}. Zainstaluj je, jeśli jeszcze ich nie ma.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Uruchomić serwer ponownie?',
+  'restart.confirmDesc':
+    'Czy na pewno chcesz ponownie uruchomić „{name}”? Serwer będzie chwilowo niedostępny.',
+  'restart.confirmDescPlayers':
+    'Czy na pewno chcesz ponownie uruchomić „{name}”? Obecnie online jest {count} graczy — zostaną oni rozłączeni.',
+  'restart.confirmBtn': 'Uruchom ponownie teraz',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Importuj świat',
+  'worldImport.subtitle':
+    'Prześlij archiwum świata .zip lub .tar.gz (zawierające plik level.dat), aby zastąpić obecny świat tej instancji.',
+  'worldImport.runningNotice':
+    'Zatrzymaj najpierw serwer, zanim zaimportujesz archiwum świata.',
+  'worldImport.fileLabel': 'Archiwum świata (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Automatycznie utwórz najpierw kopię zapasową obecnego świata',
+  'worldImport.submitBtn': 'Importuj świat',
+  'worldImport.importingBtn': 'Importowanie…',
+  'worldImport.workingStatus':
+    'Przesyłanie i rozpakowywanie archiwum świata… To może chwilę potrwać.',
+  'worldImport.confirmTitle': 'Zastąpić obecny świat?',
+  'worldImport.confirmDescWithBackup':
+    'Obecny świat instancji „{name}” zostanie zastąpiony plikiem „{filename}”. Najpierw zostanie automatycznie utworzona kopia zapasowa obecnego świata.',
+  'worldImport.confirmDescNoBackup':
+    'Obecny świat instancji „{name}” zostanie trwale zastąpiony plikiem „{filename}” bez tworzenia kopii zapasowej.',
+  'worldImport.confirmBtn': 'Importuj i zastąp świat',
+  'worldImport.successWithBackup':
+    'Świat „{level}” został pomyślnie zaimportowany (rozpakowano plików: {files}). Utworzono automatyczną kopię: {backup}.',
+  'worldImport.successNoBackup':
+    'Świat „{level}” został pomyślnie zaimportowany (rozpakowano plików: {files}).',
+  'worldImport.error': 'Nie udało się zaimportować świata.',
 };

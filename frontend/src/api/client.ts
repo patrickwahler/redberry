@@ -18,6 +18,7 @@ import type {
   UpdaterApplyResult,
   UpdaterStatus,
   VersionList,
+  WorldImportResult,
 } from '../types/api';
 
 export class ApiError extends Error {
@@ -225,6 +226,18 @@ export const api = {
       `/api/instances/${encodeURIComponent(id)}/backups/${encodeURIComponent(backupId)}`,
       { method: 'DELETE' }
     ),
+  importWorld: (id: string, file: File, createBackup = true) => {
+    const form = new FormData();
+    form.append('create_backup', createBackup ? 'true' : 'false');
+    form.append('file', file);
+    return request<WorldImportResult>(
+      `/api/instances/${encodeURIComponent(id)}/world/import?create_backup=${createBackup ? 'true' : 'false'}`,
+      {
+        method: 'POST',
+        body: form,
+      }
+    );
+  },
 
   // OTA Updater (gracefully handles 404/501/503 when updater service is not active)
   getUpdaterStatus: async (forceRefresh = false): Promise<UpdaterStatus> => {

@@ -512,4 +512,36 @@ export const zh: Translations = {
   'addons.depsWarningTitle': '检测到必需依赖项',
   'addons.depsWarningBody':
     '此项目还需要以下依赖项目 ID：{deps}。如尚未安装，请一并安装。',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': '重启服务器？',
+  'restart.confirmDesc':
+    '确定要重启“{name}”吗？服务器将暂时离线。',
+  'restart.confirmDescPlayers':
+    '确定要重启“{name}”吗？当前有 {count} 名玩家在线，他们将会断开连接。',
+  'restart.confirmBtn': '立即重启',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': '导入世界',
+  'worldImport.subtitle':
+    '上传包含 level.dat 的 .zip 或 .tar.gz 世界压缩包，以替换此实例的当前世界。',
+  'worldImport.runningNotice':
+    '导入世界压缩包前，请先停止服务器。',
+  'worldImport.fileLabel': '世界压缩包（.zip、.tar.gz、.tgz）',
+  'worldImport.backupCheckbox': '替换前自动备份当前世界',
+  'worldImport.submitBtn': '导入世界',
+  'worldImport.importingBtn': '正在导入…',
+  'worldImport.workingStatus':
+    '正在上传并解压世界压缩包… 请稍候。',
+  'worldImport.confirmTitle': '替换当前世界？',
+  'worldImport.confirmDescWithBackup':
+    '“{name}”的当前世界将被“{filename}”替换。替换前将自动创建当前世界的备份。',
+  'worldImport.confirmDescNoBackup':
+    '“{name}”的当前世界将被“{filename}”永久替换，且不会提前创建备份。',
+  'worldImport.confirmBtn': '导入并替换世界',
+  'worldImport.successWithBackup':
+    '世界“{level}”导入成功（已解压 {files} 个文件）。已创建自动备份：{backup}。',
+  'worldImport.successNoBackup':
+    '世界“{level}”导入成功（已解压 {files} 个文件）。',
+  'worldImport.error': '导入世界失败。',
 };

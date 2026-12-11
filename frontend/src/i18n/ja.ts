@@ -522,4 +522,36 @@ export const ja: Translations = {
   'addons.depsWarningTitle': '必須の依存関係が検出されました',
   'addons.depsWarningBody':
     'このプロジェクトには次の依存プロジェクト ID も必要です: {deps}。まだ導入していない場合はインストールしてください。',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'サーバーを再起動しますか？',
+  'restart.confirmDesc':
+    '「{name}」を再起動してもよろしいですか？サーバーは一時的にオフラインになります。',
+  'restart.confirmDescPlayers':
+    '「{name}」を再起動してもよろしいですか？現在 {count} 人のプレイヤーがオンラインであり、切断されます。',
+  'restart.confirmBtn': '今すぐ再起動',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'ワールドをインポート',
+  'worldImport.subtitle':
+    'level.dat を含む .zip または .tar.gz 形式のワールドアーカイブをアップロードして、このインスタンスの現在のワールドを置き換えます。',
+  'worldImport.runningNotice':
+    'ワールドアーカイブをインポートする前に、まずサーバーを停止してください。',
+  'worldImport.fileLabel': 'ワールドアーカイブ (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': '実行前に現在のワールドのバックアップを自動作成する',
+  'worldImport.submitBtn': 'ワールドをインポート',
+  'worldImport.importingBtn': 'インポート中…',
+  'worldImport.workingStatus':
+    'ワールドアーカイブをアップロード・展開しています… しばらくお待ちください。',
+  'worldImport.confirmTitle': '現在のワールドを置き換えますか？',
+  'worldImport.confirmDescWithBackup':
+    '「{name}」の現在のワールドを「{filename}」で置き換えます。先に現在のワールドの自動バックアップが作成されます。',
+  'worldImport.confirmDescNoBackup':
+    'バックアップを作成せずに、「{name}」の現在のワールドを「{filename}」で完全に置き換えます。',
+  'worldImport.confirmBtn': 'インポートして置換',
+  'worldImport.successWithBackup':
+    'ワールド「{level}」をインポートしました（展開ファイル数: {files}）。自動バックアップを作成しました: {backup}。',
+  'worldImport.successNoBackup':
+    'ワールド「{level}」をインポートしました（展開ファイル数: {files}）。',
+  'worldImport.error': 'ワールドのインポートに失敗しました。',
 };

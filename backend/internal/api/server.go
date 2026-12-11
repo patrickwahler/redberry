@@ -122,11 +122,12 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/instances/{id}/addons/search", s.handleSearchAddons)
 	s.mux.HandleFunc("POST /api/instances/{id}/addons/install", s.handleInstallAddon)
 
-	// Backups
+	// Backups & World Import
 	s.mux.HandleFunc("GET /api/instances/{id}/backups", s.handleListBackups)
 	s.mux.HandleFunc("POST /api/instances/{id}/backups", s.handleCreateBackup)
 	s.mux.HandleFunc("POST /api/instances/{id}/backups/{backupId}/restore", s.handleRestoreBackup)
 	s.mux.HandleFunc("DELETE /api/instances/{id}/backups/{backupId}", s.handleDeleteBackup)
+	s.mux.HandleFunc("POST /api/instances/{id}/world/import", s.handleImportWorld)
 
 	// OTA Updater
 	s.mux.HandleFunc("GET /api/updater/status", s.handleUpdaterStatus)

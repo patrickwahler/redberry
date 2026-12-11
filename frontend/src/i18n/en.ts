@@ -522,4 +522,36 @@ export const en: Translations = {
   'addons.depsWarningTitle': 'Required dependencies detected',
   'addons.depsWarningBody':
     'This project also requires the following dependency project IDs: {deps}. Please install them if they are not already present.',
+
+  // Restart Confirmation Dialog
+  'restart.confirmTitle': 'Restart server?',
+  'restart.confirmDesc':
+    'Are you sure you want to restart "{name}"? The server will temporarily go offline.',
+  'restart.confirmDescPlayers':
+    'Are you sure you want to restart "{name}"? {count} player(s) are currently online and will be disconnected.',
+  'restart.confirmBtn': 'Restart now',
+
+  // World Import (Backups Tab)
+  'worldImport.heading': 'Import World',
+  'worldImport.subtitle':
+    'Upload a .zip or .tar.gz world archive (containing level.dat) to replace the current world of this instance.',
+  'worldImport.runningNotice':
+    'Stop the server first before importing a world archive.',
+  'worldImport.fileLabel': 'World archive (.zip, .tar.gz, .tgz)',
+  'worldImport.backupCheckbox': 'Automatically create a backup of the current world first',
+  'worldImport.submitBtn': 'Import World',
+  'worldImport.importingBtn': 'Importing…',
+  'worldImport.workingStatus':
+    'Uploading and extracting world archive… This may take a moment.',
+  'worldImport.confirmTitle': 'Replace current world?',
+  'worldImport.confirmDescWithBackup':
+    'The current world of "{name}" will be replaced with "{filename}". An automatic backup of the current world will be created first.',
+  'worldImport.confirmDescNoBackup':
+    'The current world of "{name}" will be permanently replaced with "{filename}" without creating a backup first.',
+  'worldImport.confirmBtn': 'Import & replace world',
+  'worldImport.successWithBackup':
+    'World "{level}" imported successfully ({files} files extracted). Automatic backup created: {backup}.',
+  'worldImport.successNoBackup':
+    'World "{level}" imported successfully ({files} files extracted).',
+  'worldImport.error': 'Failed to import world.',
 };
