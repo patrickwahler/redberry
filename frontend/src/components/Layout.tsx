@@ -5,7 +5,6 @@ import type { AuthStatus } from '../types/api';
 import type { ThemeMode } from '../utils/theme';
 import { DotGridBackground } from './DotGridBackground';
 import {
-  BerryIcon,
   BookIcon,
   CloseIcon,
   LogoutIcon,
@@ -96,7 +95,7 @@ export function Layout({
 
           <a href="/" className="brand-link" onClick={(e) => handleLinkClick(e, '/')}>
             <span className="brand-mark">
-              <BerryIcon />
+              <img src="/logo.jpg" alt="" className="brand-mark__img" width={30} height={30} />
             </span>
             <span>{t('app.name')}</span>
             <span className="brand-tag">{t('app.tagline')}</span>
@@ -165,7 +164,7 @@ export function Layout({
           <div className="sidebar-header">
             <span className="brand-link">
               <span className="brand-mark">
-                <BerryIcon />
+                <img src="/logo.jpg" alt="" className="brand-mark__img" width={30} height={30} />
               </span>
               <span>{t('app.name')}</span>
             </span>

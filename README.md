@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/favicon.svg" alt="RedBerry Logo" width="84" height="84" />
+<img src="docs/assets/redberry-logo.jpg" alt="RedBerry Logo" width="96" height="96" />
 
 # RedBerry
 

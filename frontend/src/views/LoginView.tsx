@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { api } from '../api/client';
-import { BerryIcon, MoonIcon, SunIcon } from '../components/Icons';
+import { MoonIcon, SunIcon } from '../components/Icons';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { useI18n } from '../i18n';
 import type { AuthStatus } from '../types/api';
@@ -63,7 +63,7 @@ export function LoginView({ theme, onToggleTheme, onLoggedIn }: LoginViewProps) 
 
         <div className="auth-card__brand">
           <span className="brand-mark">
-            <BerryIcon />
+            <img src="/logo.jpg" alt="" className="brand-mark__img" width={32} height={32} />
           </span>
           <div>
             <h1>{t('login.title')}</h1>
