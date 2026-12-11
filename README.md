@@ -124,7 +124,6 @@ On your home Wi-Fi/LAN, players connect to `redberry.local:25565` (or your Pi's 
 - `backend/` - Go daemon, SQLite store, REST/SSE API, process & RAM manager, auto-Java 21/25 manager, OTA updater
 - `frontend/` - Preact + TypeScript admin UI (EN/DE, Light/Dark, embedded into the Go binary)
 - `pi-image/` - Reproducible `pi-gen` (Debian Trixie 64-bit) image builder, hardened systemd units, Avahi (`redberry.local`), Docker build script
-- `website/` - Static documentation, hardware checklist & download website (Astro, includes [`llms.txt`](./website/public/llms.txt))
 
 ## Building Locally
 
