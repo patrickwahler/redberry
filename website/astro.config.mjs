@@ -2,8 +2,7 @@ import { defineConfig } from 'astro/config';
 
 const siteUrl =
   process.env.SITE_URL ||
-  process.env.CF_PAGES_URL ||
-  'https://redberry.bitekenny.com';
+  'https://redberry.com.de';
 
 export default defineConfig({
   site: siteUrl,

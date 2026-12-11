@@ -17,4 +17,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://redberry.bitekenny.com/sitemap.xml
+Sitemap: https://redberry.com.de/sitemap.xml

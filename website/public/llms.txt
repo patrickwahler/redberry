@@ -28,6 +28,7 @@ RedBerry turns a Raspberry Pi 4 (4 GB+) or Raspberry Pi 5 (8 GB recommended) int
 - License: MIT (100% open source, no paywalls).
 
 ## Links
+- Official Website: https://redberry.com.de/
 - GitHub Repository: https://github.com/patrickwahler/redberry
 - Latest Releases (.img.xz & OTA): https://github.com/patrickwahler/redberry/releases/latest
 - Creator Website: https://bitekenny.com/
