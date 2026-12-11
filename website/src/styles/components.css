@@ -280,7 +280,47 @@
 
 /* Hero Section */
 .hero {
+  position: relative;
   padding-block: var(--space-7) var(--space-8);
+  background-image:
+    linear-gradient(to bottom, transparent 76%, var(--bg-page) 100%),
+    linear-gradient(
+      110deg,
+      rgba(248, 250, 252, 0.92) 0%,
+      rgba(248, 250, 252, 0.78) 55%,
+      rgba(248, 250, 252, 0.86) 100%
+    ),
+    url('/hero-bg.jpg');
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-theme='dark'] .hero {
+  background-image:
+    linear-gradient(to bottom, transparent 74%, var(--bg-page) 100%),
+    linear-gradient(
+      110deg,
+      rgba(11, 14, 20, 0.84) 0%,
+      rgba(11, 14, 20, 0.64) 55%,
+      rgba(11, 14, 20, 0.78) 100%
+    ),
+    url('/hero-bg.jpg');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .hero {
+    background-image:
+      linear-gradient(to bottom, transparent 74%, var(--bg-page) 100%),
+      linear-gradient(
+        110deg,
+        rgba(11, 14, 20, 0.84) 0%,
+        rgba(11, 14, 20, 0.64) 55%,
+        rgba(11, 14, 20, 0.78) 100%
+      ),
+      url('/hero-bg.jpg');
+  }
 }
 
 .hero-grid {
