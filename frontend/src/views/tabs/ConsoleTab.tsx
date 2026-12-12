@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../api/client';
+import { ConsoleCommandFlyout } from '../../components/ConsoleCommandFlyout';
 import { useI18n } from '../../i18n';
 import type { ConsoleLine, InstanceView } from '../../types/api';
 import { formatMB, formatNumber1, formatTime, formatUptime } from '../../utils/format';
@@ -19,6 +20,7 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
   const [sending, setSending] = useState(false);
   const [cmdError, setCmdError] = useState<string | null>(null);
   const outputRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setLines([]);
@@ -55,20 +57,49 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
     }
   }, [lines, autoScroll]);
 
-  const handleSendCommand = async (e: Event) => {
-    e.preventDefault();
-    const trimmed = command.trim();
+  const executeCommand = async (raw: string, clearInput: boolean) => {
+    const trimmed = raw.trim();
     if (!trimmed) return;
     setSending(true);
     setCmdError(null);
     try {
       await api.sendCommand(instance.id, trimmed);
-      setCommand('');
+      if (clearInput) {
+        setCommand('');
+      }
     } catch (err) {
       setCmdError(err instanceof Error ? err.message : t('console.sendError'));
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSendCommand = async (e: Event) => {
+    e.preventDefault();
+    await executeCommand(command, true);
+  };
+
+  const handleInsertCommand = (cmd: string) => {
+    setCommand(cmd);
+    setCmdError(null);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      const placeholderMatch = /<[^>]+>/.exec(cmd);
+      if (placeholderMatch && placeholderMatch.index !== undefined) {
+        el.setSelectionRange(
+          placeholderMatch.index,
+          placeholderMatch.index + placeholderMatch[0].length
+        );
+      } else {
+        el.setSelectionRange(cmd.length, cmd.length);
+      }
+    });
+  };
+
+  const handleRunCommand = (cmd: string) => {
+    void executeCommand(cmd, false);
   };
 
   const isRunning =
@@ -164,29 +195,38 @@ export function ConsoleTab({ instance }: ConsoleTabProps) {
         )}
       </div>
 
-      <form className="console-form" onSubmit={handleSendCommand}>
-        <label htmlFor="console-cmd-input" className="sr-only">
-          {t('console.cmdLabel')}
-        </label>
-        <input
-          id="console-cmd-input"
-          type="text"
-          className="form-input"
-          value={command}
-          onInput={(e) => setCommand((e.target as HTMLInputElement).value)}
-          placeholder={
-            isRunning ? t('console.cmdPlaceholderRunning') : t('console.cmdPlaceholderStopped')
-          }
-          disabled={!isRunning || sending}
+      <div className="console-input-area">
+        <ConsoleCommandFlyout
+          isRunning={isRunning}
+          sending={sending}
+          onInsertCommand={handleInsertCommand}
+          onRunCommand={handleRunCommand}
         />
-        <button
-          type="submit"
-          className="btn btn--primary"
-          disabled={!isRunning || sending || !command.trim()}
-        >
-          {sending ? t('console.sending') : t('console.send')}
-        </button>
-      </form>
+        <form className="console-form" onSubmit={handleSendCommand}>
+          <label htmlFor="console-cmd-input" className="sr-only">
+            {t('console.cmdLabel')}
+          </label>
+          <input
+            ref={inputRef}
+            id="console-cmd-input"
+            type="text"
+            className="form-input"
+            value={command}
+            onInput={(e) => setCommand((e.target as HTMLInputElement).value)}
+            placeholder={
+              isRunning ? t('console.cmdPlaceholderRunning') : t('console.cmdPlaceholderStopped')
+            }
+            disabled={!isRunning || sending}
+          />
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={!isRunning || sending || !command.trim()}
+          >
+            {sending ? t('console.sending') : t('console.send')}
+          </button>
+        </form>
+      </div>
 
       {cmdError && (
         <div className="alert alert--error" role="alert">
