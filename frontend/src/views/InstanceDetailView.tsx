@@ -61,8 +61,9 @@ export function InstanceDetailView({
 
   const st = instance.runtime.status;
   const isRunning = st === 'running';
-  const isTransitioning =
-    busy || st === 'starting' || st === 'stopping' || st === 'downloading';
+  const isStarting = st === 'starting';
+  const isStartDisabled = busy || st === 'stopping' || st === 'downloading';
+  const isTransitioning = isStartDisabled || isStarting;
 
   const handleTabKeyDown = (e: KeyboardEvent, idx: number) => {
     let nextIdx = idx;
@@ -117,23 +118,13 @@ export function InstanceDetailView({
         </div>
 
         <div className="btn-group">
-          {!isRunning ? (
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => onStart(instance)}
-              disabled={isTransitioning}
-            >
-              <PlayIcon />
-              <span>{t('detail.btnStart')}</span>
-            </button>
-          ) : (
+          {isRunning ? (
             <>
               <button
                 type="button"
                 className="btn btn--danger"
                 onClick={() => onStop(instance)}
-                disabled={isTransitioning}
+                disabled={busy}
               >
                 <StopIcon />
                 <span>{t('detail.btnStop')}</span>
@@ -142,12 +133,32 @@ export function InstanceDetailView({
                 type="button"
                 className="btn"
                 onClick={() => onRestart(instance)}
-                disabled={isTransitioning}
+                disabled={busy}
               >
                 <RefreshIcon />
                 <span>{t('detail.btnRestart')}</span>
               </button>
             </>
+          ) : isStarting ? (
+            <button
+              type="button"
+              className="btn btn--danger"
+              onClick={() => onStop(instance)}
+              disabled={busy}
+            >
+              <StopIcon />
+              <span>{t('detail.btnCancelStart')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => onStart(instance)}
+              disabled={isStartDisabled}
+            >
+              <PlayIcon />
+              <span>{t('detail.btnStart')}</span>
+            </button>
           )}
         </div>
       </div>

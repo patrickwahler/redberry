@@ -127,11 +127,10 @@ export function DashboardView({
             {instances.map((inst) => {
               const st = inst.runtime.status;
               const isRunning = st === 'running';
-              const isBusy =
-                busyInstanceId === inst.id ||
-                st === 'starting' ||
-                st === 'stopping' ||
-                st === 'downloading';
+              const isStarting = st === 'starting';
+              const isBusy = busyInstanceId === inst.id;
+              const isStartDisabled =
+                isBusy || st === 'stopping' || st === 'downloading';
 
               return (
                 <article
@@ -207,18 +206,7 @@ export function DashboardView({
 
                   <div className="card__footer">
                     <div className="btn-group">
-                      {!isRunning ? (
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={() => onStart(inst)}
-                          disabled={isBusy}
-                          aria-label={t('dashboard.ariaStart', { name: inst.name })}
-                        >
-                          <PlayIcon />
-                          <span>{t('dashboard.btnStart')}</span>
-                        </button>
-                      ) : (
+                      {isRunning ? (
                         <>
                           <button
                             type="button"
@@ -241,6 +229,28 @@ export function DashboardView({
                             <span>{t('dashboard.btnRestart')}</span>
                           </button>
                         </>
+                      ) : isStarting ? (
+                        <button
+                          type="button"
+                          className="btn btn--danger btn--sm"
+                          onClick={() => onStop(inst)}
+                          disabled={isBusy}
+                          aria-label={t('dashboard.ariaCancelStart', { name: inst.name })}
+                        >
+                          <StopIcon />
+                          <span>{t('dashboard.btnCancelStart')}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() => onStart(inst)}
+                          disabled={isStartDisabled}
+                          aria-label={t('dashboard.ariaStart', { name: inst.name })}
+                        >
+                          <PlayIcon />
+                          <span>{t('dashboard.btnStart')}</span>
+                        </button>
                       )}
                     </div>
 

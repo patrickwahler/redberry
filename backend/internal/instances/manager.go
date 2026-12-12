@@ -213,6 +213,7 @@ type managedProcess struct {
 	pid              int32
 	startedAt        time.Time
 	doneCh           chan struct{}
+	startCancel      context.CancelFunc
 	players          map[string]struct{}
 	console          *consoleHub
 }
@@ -668,24 +669,44 @@ func (m *Manager) Start(ctx context.Context, id string) error {
 		if localBin, ok := m.javaMgr.ResolveLocal(reqMajor); ok {
 			javaBin = localBin
 		} else {
+			dlCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 			mp.mu.Lock()
 			mp.status = StatusStarting
 			mp.lastError = ""
+			mp.startCancel = cancel
 			mp.mu.Unlock()
 
 			instCopy := *inst
 			go func() {
-				dlCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
-				defer cancel()
+				defer func() {
+					cancel()
+					mp.mu.Lock()
+					mp.startCancel = nil
+					mp.mu.Unlock()
+				}()
 				resolved, err := m.javaMgr.EnsureJava(dlCtx, reqMajor, func(msg string) {
 					mp.console.append("[RedBerry] " + msg)
 				})
 				if err != nil {
 					mp.mu.Lock()
+					if errors.Is(err, context.Canceled) || mp.status == StatusStopped || mp.status == StatusStopping {
+						mp.status = StatusStopped
+						mp.lastError = ""
+						mp.mu.Unlock()
+						mp.console.append("[RedBerry] Startup cancelled.")
+						return
+					}
 					mp.status = StatusError
 					mp.lastError = err.Error()
 					mp.mu.Unlock()
 					mp.console.append(fmt.Sprintf("[RedBerry] ERROR: %v", err))
+					return
+				}
+				mp.mu.Lock()
+				aborted := mp.status != StatusStarting
+				mp.mu.Unlock()
+				if aborted {
+					mp.console.append("[RedBerry] Startup cancelled.")
 					return
 				}
 				if err := m.launchJavaProcess(&instCopy, dir, mp, resolved); err != nil {
@@ -799,7 +820,8 @@ func (m *Manager) Stop(ctx context.Context, id string) error {
 	}
 
 	mp.mu.Lock()
-	if mp.status != StatusRunning && mp.status != StatusStarting {
+	prevStatus := mp.status
+	if prevStatus != StatusRunning && prevStatus != StatusStarting {
 		mp.mu.Unlock()
 		return ErrInstanceNotRunning
 	}
@@ -807,14 +829,40 @@ func (m *Manager) Stop(ctx context.Context, id string) error {
 	stdin := mp.stdin
 	cmd := mp.cmd
 	doneCh := mp.doneCh
+	startCancel := mp.startCancel
 	mp.mu.Unlock()
 
-	mp.console.append("[RedBerry] Sending graceful stop command...")
+	// If the instance is still provisioning Java before the JVM has spawned, cancel immediately.
+	if cmd == nil && doneCh == nil {
+		if startCancel != nil {
+			startCancel()
+		}
+		mp.mu.Lock()
+		if mp.cmd == nil {
+			mp.status = StatusStopped
+			mp.lastError = ""
+		}
+		mp.mu.Unlock()
+		mp.console.append("[RedBerry] Startup cancelled by user.")
+		return nil
+	}
+
+	if prevStatus == StatusStarting {
+		mp.console.append("[RedBerry] Aborting server startup...")
+	} else {
+		mp.console.append("[RedBerry] Sending graceful stop command...")
+	}
 	if stdin != nil {
 		_, _ = io.WriteString(stdin, "stop\n")
 	}
 
-	timer := time.NewTimer(StopGracePeriod)
+	grace := StopGracePeriod
+	if prevStatus == StatusStarting {
+		// During early startup Minecraft often does not process stdin "stop" yet;
+		// use a shorter grace period before terminating the JVM cleanly.
+		grace = 5 * time.Second
+	}
+	timer := time.NewTimer(grace)
 	defer timer.Stop()
 
 	select {
