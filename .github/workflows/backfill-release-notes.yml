@@ -1,0 +1,76 @@
+name: Backfill GitHub Release Notes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/backfill-release-notes.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    name: Populate Release Notes from Git History
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update existing GitHub Releases with commit changelogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mapfile -t TAGS < <(git tag --sort=v:refname | grep '^v')
+
+          PREV=""
+          for TAG in "${TAGS[@]}"; do
+            if ! gh release view "${TAG}" >/dev/null 2>&1; then
+              echo "Skipping ${TAG} (no GitHub Release found)"
+              PREV="${TAG}"
+              continue
+            fi
+
+            if [ -n "${PREV}" ]; then
+              RANGE="${PREV}..${TAG}"
+            else
+              RANGE="${TAG}"
+            fi
+
+            FEATS="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -E '^- feat(\([^)]+\))?:' || true)"
+            FIXES="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -E '^- fix(\([^)]+\))?:' || true)"
+            OTHER="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -Ev '^- (feat|fix)(\([^)]+\))?:' || true)"
+
+            {
+              echo "## What's Changed"
+              echo ""
+              if [ -n "${FEATS}" ]; then
+                echo "### Features"
+                echo "${FEATS}"
+                echo ""
+              fi
+              if [ -n "${FIXES}" ]; then
+                echo "### Fixes"
+                echo "${FIXES}"
+                echo ""
+              fi
+              if [ -n "${OTHER}" ]; then
+                echo "### Improvements & Maintenance"
+                echo "${OTHER}"
+                echo ""
+              fi
+              if [ -n "${PREV}" ]; then
+                echo "**Full Changelog**: https://github.com/${REPO}/compare/${PREV}...${TAG}"
+              fi
+            } > notes.md
+
+            echo "Updating release notes for ${TAG} (range: ${RANGE})"
+            gh release edit "${TAG}" --notes-file notes.md
+            PREV="${TAG}"
+          done
