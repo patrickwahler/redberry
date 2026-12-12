@@ -1,0 +1,7 @@
+[Unit]
+Description=Apply RedBerry hostname change
+After=systemd-hostnamed.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/redberry/apply-hostname.sh

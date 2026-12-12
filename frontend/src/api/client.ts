@@ -12,8 +12,10 @@ import type {
   InstanceView,
   InsufficientRAMPayload,
   ListType,
+  NetworkInfo,
   PropertySchema,
   SystemMetrics,
+  UpdateHostnameResponse,
   UpdateInstanceInput,
   UpdaterApplyResult,
   UpdaterStatus,
@@ -91,6 +93,12 @@ export const api = {
   // Health & System
   getHealth: () => request<HealthResponse>('/api/health'),
   getMetrics: () => request<SystemMetrics>('/api/system/metrics'),
+  getNetworkInfo: () => request<NetworkInfo>('/api/system/network'),
+  updateHostname: (hostname: string) =>
+    request<UpdateHostnameResponse>('/api/system/hostname', {
+      method: 'PUT',
+      body: JSON.stringify({ hostname }),
+    }),
   getSettings: () => request<AppSettings>('/api/settings'),
   updateSettings: (body: { system_ram_buffer_mb?: number; theme?: string }) =>
     request<AppSettings>('/api/settings', {

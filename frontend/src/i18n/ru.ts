@@ -574,4 +574,36 @@ export const ru: Translations = {
   'worldImport.successNoBackup':
     'Мир «{level}» успешно импортирован (распаковано файлов: {files}).',
   'worldImport.error': 'Не удалось импортировать мир.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Сеть и имя хоста',
+  'settings.netMultiPiHint':
+    'Несколько Raspberry Pi в одной локальной сети? Avahi автоматически нумерует их (например, redberry.local, redberry-2.local), либо вы можете задать собственное фиксированное имя хоста.',
+  'settings.netLoading': 'Загрузка сетевой информации…',
+  'settings.netLoadError': 'Не удалось загрузить сетевую информацию.',
+  'settings.netMdnsLabel': 'Текущий адрес mDNS',
+  'settings.netIpLabel': 'IP-адреса в локальной сети',
+  'settings.netIpNone': 'Локальный IP не обнаружен',
+  'settings.netHostnameLabel': 'Пользовательское имя хоста',
+  'settings.netHostnamePlaceholder': 'например, redberry-kids',
+  'settings.netHostnamePreview': 'Предпросмотр нового адреса:',
+  'settings.netHostnameHint':
+    '2–32 символа: строчные латинские буквы (a–z), цифры (0–9) и дефисы (-). Должно начинаться и заканчиваться буквой или цифрой.',
+  'settings.netErrLength': 'Имя хоста должно содержать от 2 до 32 символов.',
+  'settings.netErrLocalhost': 'Имя хоста «localhost» зарезервировано и запрещено.',
+  'settings.netErrChars':
+    'Допускаются только строчные буквы (a–z), цифры (0–9) и дефисы (-); начало и конец — буква или цифра.',
+  'settings.netSaveBtn': 'Сохранить имя хоста',
+  'settings.netSavingBtn': 'Сохранение имени хоста…',
+  'settings.netSshInfo':
+    'Смена имени хоста в 1 клик требует образ Pi v1.0.21+. На старых образах или Linux-серверах измените имя хоста по SSH:',
+  'settings.netCopyCmd': 'Копировать команду',
+  'settings.netCopied': 'Скопировано!',
+  'settings.netConfirmTitle': 'Изменить имя хоста?',
+  'settings.netConfirmDesc':
+    'Адрес .local этого Raspberry Pi изменится на {url}. После этого нужно открыть новый URL в браузере.',
+  'settings.netConfirmBtn': 'Изменить имя хоста',
+  'settings.netSuccessNotice':
+    'Имя хоста изменено на «{hostname}»! Откройте Raspberry Pi по новому адресу:',
+  'settings.netUpdateError': 'Не удалось изменить имя хоста.',
 };

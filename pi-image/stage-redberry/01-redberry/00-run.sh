@@ -22,6 +22,7 @@ install -m 0755 files/redberry "${ROOTFS_DIR}/opt/redberry/redberry"
 install -d -m 0755 "${ROOTFS_DIR}/usr/local/libexec/redberry"
 install -m 0755 files/healthcheck-rollback.sh "${ROOTFS_DIR}/usr/local/libexec/redberry/healthcheck-rollback.sh"
 install -m 0755 files/firstboot.sh "${ROOTFS_DIR}/usr/local/libexec/redberry/firstboot.sh"
+install -m 0755 files/apply-hostname.sh "${ROOTFS_DIR}/usr/local/libexec/redberry/apply-hostname.sh"
 
 # Optional environment override file (never overwritten on OTA updates)
 cat >"${ROOTFS_DIR}/etc/redberry/redberry.env" <<'EOF'
@@ -35,6 +36,8 @@ chmod 0640 "${ROOTFS_DIR}/etc/redberry/redberry.env"
 install -d -m 0755 "${ROOTFS_DIR}/etc/systemd/system"
 install -m 0644 files/redberry.service "${ROOTFS_DIR}/etc/systemd/system/redberry.service"
 install -m 0644 files/redberry-firstboot.service "${ROOTFS_DIR}/etc/systemd/system/redberry-firstboot.service"
+install -m 0644 files/redberry-hostname.path "${ROOTFS_DIR}/etc/systemd/system/redberry-hostname.path"
+install -m 0644 files/redberry-hostname.service "${ROOTFS_DIR}/etc/systemd/system/redberry-hostname.service"
 
 # Avahi mDNS service advertisement (http://redberry.local)
 install -d -m 0755 "${ROOTFS_DIR}/etc/avahi/services"
@@ -51,5 +54,6 @@ chown -R redberry:redberry /opt/redberry /var/lib/redberry /etc/redberry
 # Enable services for automatic startup (UFW firewall rules are applied safely on first boot)
 systemctl enable avahi-daemon.service
 systemctl enable redberry-firstboot.service
+systemctl enable redberry-hostname.path
 systemctl enable redberry.service
 EOF

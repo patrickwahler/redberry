@@ -564,4 +564,36 @@ export const zh: Translations = {
   'worldImport.successNoBackup':
     '世界“{level}”导入成功（已解压 {files} 个文件）。',
   'worldImport.error': '导入世界失败。',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': '网络与主机名',
+  'settings.netMultiPiHint':
+    '同一局域网内运行了多台 Raspberry Pi？Avahi 会自动编号（例如 redberry.local、redberry-2.local），或者你也可以在此指定固定的自定义主机名。',
+  'settings.netLoading': '正在加载网络信息…',
+  'settings.netLoadError': '加载网络信息失败。',
+  'settings.netMdnsLabel': '当前 mDNS 地址',
+  'settings.netIpLabel': '局域网 IP 地址',
+  'settings.netIpNone': '未检测到局域网 IP',
+  'settings.netHostnameLabel': '自定义主机名',
+  'settings.netHostnamePlaceholder': '例如 redberry-kids',
+  'settings.netHostnamePreview': '新地址预览：',
+  'settings.netHostnameHint':
+    '2–32 个字符：仅限小写字母 (a–z)、数字 (0–9) 和连字符 (-)，且必须以字母或数字开头和结尾。',
+  'settings.netErrLength': '主机名长度必须为 2 到 32 个字符。',
+  'settings.netErrLocalhost': '主机名“localhost”为系统保留名称，不能使用。',
+  'settings.netErrChars':
+    '仅允许小写字母 (a–z)、数字 (0–9) 和连字符 (-)，且必须以字母或数字开头和结尾。',
+  'settings.netSaveBtn': '保存主机名',
+  'settings.netSavingBtn': '正在保存主机名…',
+  'settings.netSshInfo':
+    '一键更改主机名需要 Pi 镜像 v1.0.21+。在旧版镜像或 Linux 主机上，可通过 SSH 手动更改：',
+  'settings.netCopyCmd': '复制命令',
+  'settings.netCopied': '已复制！',
+  'settings.netConfirmTitle': '确认更改主机名？',
+  'settings.netConfirmDesc':
+    '此 Raspberry Pi 的 .local 地址将更改为 {url}。更改后你需要在浏览器中打开新的 URL。',
+  'settings.netConfirmBtn': '立即更改主机名',
+  'settings.netSuccessNotice':
+    '主机名已更改为“{hostname}”！请点击下方新地址访问你的 Raspberry Pi：',
+  'settings.netUpdateError': '更改主机名失败。',
 };

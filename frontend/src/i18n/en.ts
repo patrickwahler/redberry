@@ -574,4 +574,36 @@ export const en: Translations = {
   'worldImport.successNoBackup':
     'World "{level}" imported successfully ({files} files extracted).',
   'worldImport.error': 'Failed to import world.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Network & Hostname',
+  'settings.netMultiPiHint':
+    'Running multiple Raspberry Pis on the same LAN? Avahi auto-numbers them (e.g. redberry.local, redberry-2.local), or you can assign a fixed custom hostname here.',
+  'settings.netLoading': 'Loading network information…',
+  'settings.netLoadError': 'Failed to load network information.',
+  'settings.netMdnsLabel': 'Current mDNS Address',
+  'settings.netIpLabel': 'LAN IP Addresses',
+  'settings.netIpNone': 'No LAN IP detected',
+  'settings.netHostnameLabel': 'Custom Hostname',
+  'settings.netHostnamePlaceholder': 'e.g. redberry-kids',
+  'settings.netHostnamePreview': 'New address preview:',
+  'settings.netHostnameHint':
+    '2–32 characters: lowercase letters (a–z), digits (0–9), and hyphens (-). Must start and end with a letter or digit.',
+  'settings.netErrLength': 'Hostname must be between 2 and 32 characters.',
+  'settings.netErrLocalhost': 'The hostname "localhost" is reserved and not allowed.',
+  'settings.netErrChars':
+    'Only lowercase letters (a–z), digits (0–9), and hyphens (-) are allowed; must start and end with a letter or digit.',
+  'settings.netSaveBtn': 'Save Hostname',
+  'settings.netSavingBtn': 'Saving hostname…',
+  'settings.netSshInfo':
+    '1-click hostname changes require Pi image v1.0.21+. On older images or Linux hosts, you can change the hostname via SSH:',
+  'settings.netCopyCmd': 'Copy command',
+  'settings.netCopied': 'Copied!',
+  'settings.netConfirmTitle': 'Change hostname?',
+  'settings.netConfirmDesc':
+    'This Raspberry Pi’s .local address will change to {url}. You will need to open the new URL in your browser.',
+  'settings.netConfirmBtn': 'Change hostname now',
+  'settings.netSuccessNotice':
+    'Hostname updated to "{hostname}"! Open your Raspberry Pi at its new address:',
+  'settings.netUpdateError': 'Failed to update hostname.',
 };

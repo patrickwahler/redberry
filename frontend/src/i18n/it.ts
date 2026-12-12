@@ -574,4 +574,36 @@ export const it: Translations = {
   'worldImport.successNoBackup':
     'Mondo "{level}" importato con successo ({files} file estratti).',
   'worldImport.error': 'Impossibile importare il mondo.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Rete & Hostname',
+  'settings.netMultiPiHint':
+    'Hai più Raspberry Pi nella stessa LAN? Avahi li numera automaticamente (es. redberry.local, redberry-2.local), oppure puoi impostare qui un hostname fisso personalizzato.',
+  'settings.netLoading': 'Caricamento informazioni di rete…',
+  'settings.netLoadError': 'Impossibile caricare le informazioni di rete.',
+  'settings.netMdnsLabel': 'Indirizzo mDNS attuale',
+  'settings.netIpLabel': 'Indirizzi IP LAN',
+  'settings.netIpNone': 'Nessun IP LAN rilevato',
+  'settings.netHostnameLabel': 'Hostname personalizzato',
+  'settings.netHostnamePlaceholder': 'es. redberry-kids',
+  'settings.netHostnamePreview': 'Anteprima del nuovo indirizzo:',
+  'settings.netHostnameHint':
+    '2–32 caratteri: lettere minuscole (a–z), cifre (0–9) e trattini (-). Deve iniziare e terminare con una lettera o una cifra.',
+  'settings.netErrLength': 'L’hostname deve avere tra 2 e 32 caratteri.',
+  'settings.netErrLocalhost': 'L’hostname "localhost" è riservato e non consentito.',
+  'settings.netErrChars':
+    'Sono consentiti solo lettere minuscole (a–z), cifre (0–9) e trattini (-); deve iniziare e finire con una lettera o una cifra.',
+  'settings.netSaveBtn': 'Salva hostname',
+  'settings.netSavingBtn': 'Salvataggio hostname…',
+  'settings.netSshInfo':
+    'La modifica dell’hostname con 1 clic richiede l’immagine Pi v1.0.21+. Su immagini precedenti o host Linux puoi cambiare l’hostname via SSH:',
+  'settings.netCopyCmd': 'Copia comando',
+  'settings.netCopied': 'Copiato!',
+  'settings.netConfirmTitle': 'Cambiare hostname?',
+  'settings.netConfirmDesc':
+    'L’indirizzo .local di questo Raspberry Pi cambierà in {url}. Dovrai aprire il nuovo URL nel browser.',
+  'settings.netConfirmBtn': 'Cambia hostname ora',
+  'settings.netSuccessNotice':
+    'Hostname aggiornato a "{hostname}"! Apri il tuo Raspberry Pi al nuovo indirizzo:',
+  'settings.netUpdateError': 'Impossibile aggiornare l’hostname.',
 };

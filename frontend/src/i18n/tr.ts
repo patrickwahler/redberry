@@ -574,4 +574,36 @@ export const tr: Translations = {
   'worldImport.successNoBackup':
     '"{level}" dünyası başarıyla içe aktarıldı ({files} dosya çıkarıldı).',
   'worldImport.error': 'Dünya içe aktarılamadı.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Ağ ve Ana Bilgisayar Adı',
+  'settings.netMultiPiHint':
+    'Aynı yerel ağda birden fazla Raspberry Pi mi çalıştırıyorsunuz? Avahi bunları otomatik numaralandırır (örn. redberry.local, redberry-2.local) veya buradan sabit bir özel ana bilgisayar adı atayabilirsiniz.',
+  'settings.netLoading': 'Ağ bilgileri yükleniyor…',
+  'settings.netLoadError': 'Ağ bilgileri yüklenemedi.',
+  'settings.netMdnsLabel': 'Mevcut mDNS Adresi',
+  'settings.netIpLabel': 'LAN IP Adresleri',
+  'settings.netIpNone': 'LAN IP adresi algılanmadı',
+  'settings.netHostnameLabel': 'Özel Ana Bilgisayar Adı',
+  'settings.netHostnamePlaceholder': 'örn. redberry-kids',
+  'settings.netHostnamePreview': 'Yeni adres önizlemesi:',
+  'settings.netHostnameHint':
+    '2–32 karakter: küçük harfler (a–z), rakamlar (0–9) ve tire (-). Bir harf veya rakamla başlayıp bitmelidir.',
+  'settings.netErrLength': 'Ana bilgisayar adı 2 ile 32 karakter arasında olmalıdır.',
+  'settings.netErrLocalhost': '"localhost" ana bilgisayar adı ayrılmıştır ve kullanılamaz.',
+  'settings.netErrChars':
+    'Yalnızca küçük harfler (a–z), rakamlar (0–9) ve tire (-) kullanılabilir; harf veya rakamla başlayıp bitmelidir.',
+  'settings.netSaveBtn': 'Ana Bilgisayar Adını Kaydet',
+  'settings.netSavingBtn': 'Kaydediliyor…',
+  'settings.netSshInfo':
+    'Tek tıkla ana bilgisayar adı değişikliği Pi imajı v1.0.21+ gerektirir. Eski imajlarda veya Linux sunucularında SSH ile değiştirebilirsiniz:',
+  'settings.netCopyCmd': 'Komutu kopyala',
+  'settings.netCopied': 'Kopyalandı!',
+  'settings.netConfirmTitle': 'Ana bilgisayar adı değiştirilsin mi?',
+  'settings.netConfirmDesc':
+    'Bu Raspberry Pi’nin .local adresi {url} olarak değişecek. Ardından tarayıcınızda yeni URL’yi açmanız gerekecek.',
+  'settings.netConfirmBtn': 'Şimdi değiştir',
+  'settings.netSuccessNotice':
+    'Ana bilgisayar adı "{hostname}" olarak güncellendi! Raspberry Pi’nizi yeni adresinden açın:',
+  'settings.netUpdateError': 'Ana bilgisayar adı güncellenemedi.',
 };

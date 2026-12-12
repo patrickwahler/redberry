@@ -574,4 +574,36 @@ export const ja: Translations = {
   'worldImport.successNoBackup':
     'ワールド「{level}」をインポートしました（展開ファイル数: {files}）。',
   'worldImport.error': 'ワールドのインポートに失敗しました。',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'ネットワークとホスト名',
+  'settings.netMultiPiHint':
+    '同じ LAN 内に複数の Raspberry Pi がありますか？Avahi が自動で番号を割り当てます（例: redberry.local、redberry-2.local）が、ここで固定のカスタムホスト名を設定することもできます。',
+  'settings.netLoading': 'ネットワーク情報を読み込み中…',
+  'settings.netLoadError': 'ネットワーク情報の読み込みに失敗しました。',
+  'settings.netMdnsLabel': '現在の mDNS アドレス',
+  'settings.netIpLabel': 'LAN IP アドレス',
+  'settings.netIpNone': 'LAN IP が検出されませんでした',
+  'settings.netHostnameLabel': 'カスタムホスト名',
+  'settings.netHostnamePlaceholder': '例: redberry-kids',
+  'settings.netHostnamePreview': '新しいアドレスのプレビュー:',
+  'settings.netHostnameHint':
+    '2〜32 文字：半角小文字 (a–z)、数字 (0–9)、ハイフン (-) が使えます。先頭と末尾は英数字である必要があります。',
+  'settings.netErrLength': 'ホスト名は 2〜32 文字で入力してください。',
+  'settings.netErrLocalhost': 'ホスト名「localhost」は予約されているため使用できません。',
+  'settings.netErrChars':
+    '半角小文字 (a–z)、数字 (0–9)、ハイフン (-) のみ使用できます。先頭と末尾は英数字にしてください。',
+  'settings.netSaveBtn': 'ホスト名を保存',
+  'settings.netSavingBtn': 'ホスト名を保存中…',
+  'settings.netSshInfo':
+    'ワンクリックでのホスト名変更には Pi イメージ v1.0.21+ が必要です。古いイメージや Linux サーバーでは SSH から変更できます：',
+  'settings.netCopyCmd': 'コマンドをコピー',
+  'settings.netCopied': 'コピーしました！',
+  'settings.netConfirmTitle': 'ホスト名を変更しますか？',
+  'settings.netConfirmDesc':
+    'この Raspberry Pi の .local アドレスが {url} に変更されます。変更後はブラウザで新しい URL を開く必要があります。',
+  'settings.netConfirmBtn': '今すぐホスト名を変更',
+  'settings.netSuccessNotice':
+    'ホスト名を「{hostname}」に変更しました！新しいアドレスで Raspberry Pi を開いてください：',
+  'settings.netUpdateError': 'ホスト名の変更に失敗しました。',
 };

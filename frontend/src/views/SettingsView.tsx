@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api/client';
-import { LogoutIcon, RefreshIcon, ShieldIcon } from '../components/Icons';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { GlobeIcon, LogoutIcon, RefreshIcon, ShieldIcon } from '../components/Icons';
 import { useI18n } from '../i18n';
-import type { AuthStatus, UpdaterStatus } from '../types/api';
+import type { AuthStatus, NetworkInfo, UpdaterStatus } from '../types/api';
+
+const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/;
+
+function normalizeHostname(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/\.local\.?$/i, '');
+}
 
 interface SettingsViewProps {
   authStatus: AuthStatus;
@@ -39,6 +49,16 @@ export function SettingsView({
   const [updaterError, setUpdaterError] = useState<string | null>(null);
   const [updaterNotice, setUpdaterNotice] = useState<string | null>(null);
 
+  const [network, setNetwork] = useState<NetworkInfo | null>(null);
+  const [netLoading, setNetLoading] = useState(true);
+  const [netError, setNetError] = useState<string | null>(null);
+  const [hostnameInput, setHostnameInput] = useState('');
+  const [hostnameTouched, setHostnameTouched] = useState(false);
+  const [netSaving, setNetSaving] = useState(false);
+  const [confirmHostnameOpen, setConfirmHostnameOpen] = useState(false);
+  const [netSuccess, setNetSuccess] = useState<{ hostname: string; mdnsUrl: string } | null>(null);
+  const [sshCopied, setSshCopied] = useState(false);
+
   useEffect(() => {
     api
       .getSettings()
@@ -52,6 +72,17 @@ export function SettingsView({
         setSysError(err instanceof Error ? err.message : t('settings.sysLoadError'));
       })
       .finally(() => setSysLoading(false));
+
+    api
+      .getNetworkInfo()
+      .then((info) => {
+        setNetwork(info);
+        setHostnameInput(info.hostname);
+      })
+      .catch((err) => {
+        setNetError(err instanceof Error ? err.message : t('settings.netLoadError'));
+      })
+      .finally(() => setNetLoading(false));
 
     loadUpdaterStatus(false);
   }, []);
@@ -175,6 +206,79 @@ export function SettingsView({
     } catch (err) {
       setUpdaterError(err instanceof Error ? err.message : t('settings.updaterApplyError'));
       setUpdating(false);
+    }
+  };
+
+  const normalizedHostname = normalizeHostname(hostnameInput);
+
+  const validateHostname = (value: string): string | null => {
+    if (value.length < 2 || value.length > 32) {
+      return t('settings.netErrLength');
+    }
+    if (value === 'localhost') {
+      return t('settings.netErrLocalhost');
+    }
+    if (!HOSTNAME_RE.test(value)) {
+      return t('settings.netErrChars');
+    }
+    return null;
+  };
+
+  const hostnameValidationError = validateHostname(normalizedHostname);
+  const showHostnameError = hostnameTouched && hostnameInput.trim().length > 0 && hostnameValidationError !== null;
+  const previewHostname = normalizedHostname || network?.hostname || 'redberry';
+  const previewUrl = `http://${previewHostname}.local`;
+  const sshTargetName =
+    normalizedHostname && !hostnameValidationError ? normalizedHostname : 'redberry-2';
+  const sshCommand = `sudo hostnamectl set-hostname ${sshTargetName} && sudo systemctl restart avahi-daemon`;
+
+  const handleHostnameSubmit = (e: Event) => {
+    e.preventDefault();
+    setHostnameTouched(true);
+    setNetError(null);
+    if (!network?.can_change_hostname) return;
+    if (hostnameValidationError) return;
+    if (normalizedHostname === network.hostname) return;
+    setConfirmHostnameOpen(true);
+  };
+
+  const handleConfirmHostnameChange = async () => {
+    setNetSaving(true);
+    setNetError(null);
+    setNetSuccess(null);
+    try {
+      const res = await api.updateHostname(normalizedHostname);
+      setNetwork((prev) =>
+        prev
+          ? { ...prev, hostname: res.hostname, mdns_url: res.mdns_url }
+          : {
+              hostname: res.hostname,
+              mdns_url: res.mdns_url,
+              ip_addresses: [],
+              can_change_hostname: true,
+            }
+      );
+      setHostnameInput(res.hostname);
+      setHostnameTouched(false);
+      setConfirmHostnameOpen(false);
+      setNetSuccess({ hostname: res.hostname, mdnsUrl: res.mdns_url });
+      onAnnounce(t('settings.netSuccessNotice', { hostname: res.hostname }));
+    } catch (err) {
+      setConfirmHostnameOpen(false);
+      setNetError(err instanceof Error ? err.message : t('settings.netUpdateError'));
+    } finally {
+      setNetSaving(false);
+    }
+  };
+
+  const handleCopySshCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(sshCommand);
+      setSshCopied(true);
+      onAnnounce(t('settings.netCopied'));
+      window.setTimeout(() => setSshCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable
     }
   };
 
@@ -361,7 +465,142 @@ export function SettingsView({
           </form>
         </section>
 
-        {/* 3. RedBerry Updates (OTA) */}
+        {/* 3. Network & Hostname */}
+        <section className="card" aria-labelledby="network-settings-heading">
+          <div className="card__header">
+            <div className="inline-row">
+              <GlobeIcon />
+              <h2 id="network-settings-heading">{t('settings.netHeading')}</h2>
+            </div>
+          </div>
+
+          <p className="form-hint">{t('settings.netMultiPiHint')}</p>
+
+          {netError && (
+            <div className="alert alert--error" role="alert">
+              <span>{netError}</span>
+            </div>
+          )}
+
+          {netSuccess && (
+            <div className="alert alert--ok network-success-banner" role="status" aria-live="polite">
+              <span>{t('settings.netSuccessNotice', { hostname: netSuccess.hostname })}</span>
+              <a href={netSuccess.mdnsUrl} className="network-success-link mono">
+                {netSuccess.mdnsUrl}
+              </a>
+            </div>
+          )}
+
+          {netLoading ? (
+            <p role="status" aria-live="polite">
+              {t('settings.netLoading')}
+            </p>
+          ) : network ? (
+            <div className="dialog-body">
+              <div className="network-info-grid">
+                <div className="network-info-item">
+                  <span className="network-info-item__label">{t('settings.netMdnsLabel')}</span>
+                  <span className="network-info-item__value">
+                    <a href={network.mdns_url} className="network-link mono">
+                      {network.mdns_url}
+                    </a>
+                  </span>
+                </div>
+                <div className="network-info-item">
+                  <span className="network-info-item__label">{t('settings.netIpLabel')}</span>
+                  {network.ip_addresses && network.ip_addresses.length > 0 ? (
+                    <div className="network-ip-list">
+                      {network.ip_addresses.map((ip) => (
+                        <a key={ip} href={`http://${ip}`} className="network-ip-badge mono">
+                          {`http://${ip}`}
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="network-info-item__value mono">{t('settings.netIpNone')}</span>
+                  )}
+                </div>
+              </div>
+
+              <form className="dialog-body" onSubmit={handleHostnameSubmit} noValidate>
+                <div className="form-field">
+                  <label htmlFor="hostname-input" className="form-label">
+                    {t('settings.netHostnameLabel')}
+                  </label>
+                  <input
+                    id="hostname-input"
+                    type="text"
+                    className="form-input mono"
+                    value={hostnameInput}
+                    placeholder={t('settings.netHostnamePlaceholder')}
+                    maxLength={40}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellcheck={false}
+                    disabled={netSaving}
+                    aria-invalid={showHostnameError ? 'true' : undefined}
+                    aria-describedby={
+                      showHostnameError
+                        ? 'hostname-error hostname-preview hostname-hint'
+                        : 'hostname-preview hostname-hint'
+                    }
+                    onInput={(e) => {
+                      setHostnameInput((e.target as HTMLInputElement).value);
+                      if (!hostnameTouched) setHostnameTouched(true);
+                    }}
+                    onBlur={() => setHostnameTouched(true)}
+                  />
+                  <p id="hostname-preview" className="network-preview">
+                    {t('settings.netHostnamePreview')}{' '}
+                    <code className="network-preview__url mono">{previewUrl}</code>
+                  </p>
+                  {showHostnameError && (
+                    <span id="hostname-error" className="form-error" role="alert">
+                      {hostnameValidationError}
+                    </span>
+                  )}
+                  <span id="hostname-hint" className="form-hint">
+                    {t('settings.netHostnameHint')}
+                  </span>
+                </div>
+
+                {!network.can_change_hostname && (
+                  <div className="alert alert--info network-ssh-alert" role="note">
+                    <span>{t('settings.netSshInfo')}</span>
+                    <div className="network-ssh-row">
+                      <code className="network-ssh-cmd mono">{sshCommand}</code>
+                      <button
+                        type="button"
+                        className="btn btn--sm"
+                        onClick={handleCopySshCommand}
+                      >
+                        {sshCopied ? t('settings.netCopied') : t('settings.netCopyCmd')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <button
+                    type="submit"
+                    className="btn btn--primary"
+                    disabled={
+                      !network.can_change_hostname ||
+                      netSaving ||
+                      !normalizedHostname ||
+                      normalizedHostname === network.hostname ||
+                      hostnameValidationError !== null
+                    }
+                  >
+                    {netSaving ? t('settings.netSavingBtn') : t('settings.netSaveBtn')}
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : null}
+        </section>
+
+        {/* 4. RedBerry Updates (OTA) */}
         <section
           className={updating ? 'card card--updater card--updating' : 'card card--updater'}
           aria-labelledby="sec-updater-heading"
@@ -494,6 +733,16 @@ export function SettingsView({
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        open={confirmHostnameOpen}
+        title={t('settings.netConfirmTitle')}
+        description={t('settings.netConfirmDesc', { url: previewUrl })}
+        confirmLabel={t('settings.netConfirmBtn')}
+        busy={netSaving}
+        onConfirm={handleConfirmHostnameChange}
+        onCancel={() => setConfirmHostnameOpen(false)}
+      />
     </>
   );
 }

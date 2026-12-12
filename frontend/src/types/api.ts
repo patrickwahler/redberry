@@ -287,3 +287,16 @@ export interface AddonInstallResponse {
   version_number: string;
   required_dependencies?: string[];
 }
+
+export interface NetworkInfo {
+  hostname: string;
+  mdns_url: string;
+  ip_addresses: string[];
+  can_change_hostname: boolean;
+}
+
+export interface UpdateHostnameResponse {
+  hostname: string;
+  mdns_url: string;
+  applied: boolean;
+}

@@ -574,4 +574,36 @@ export const fr: Translations = {
   'worldImport.successNoBackup':
     'Monde « {level} » importé avec succès ({files} fichiers extraits).',
   'worldImport.error': 'Échec de l’importation du monde.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Réseau et nom d’hôte',
+  'settings.netMultiPiHint':
+    'Plusieurs Raspberry Pi sur le même réseau local ? Avahi les numérote automatiquement (ex. redberry.local, redberry-2.local), ou vous pouvez définir un nom d’hôte fixe ici.',
+  'settings.netLoading': 'Chargement des informations réseau…',
+  'settings.netLoadError': 'Impossible de charger les informations réseau.',
+  'settings.netMdnsLabel': 'Adresse mDNS actuelle',
+  'settings.netIpLabel': 'Adresses IP locales (LAN)',
+  'settings.netIpNone': 'Aucune IP locale détectée',
+  'settings.netHostnameLabel': 'Nom d’hôte personnalisé',
+  'settings.netHostnamePlaceholder': 'ex. redberry-kids',
+  'settings.netHostnamePreview': 'Aperçu de la nouvelle adresse :',
+  'settings.netHostnameHint':
+    '2 à 32 caractères : lettres minuscules (a–z), chiffres (0–9) et tirets (-). Doit commencer et finir par une lettre ou un chiffre.',
+  'settings.netErrLength': 'Le nom d’hôte doit contenir entre 2 et 32 caractères.',
+  'settings.netErrLocalhost': 'Le nom d’hôte « localhost » est réservé et interdit.',
+  'settings.netErrChars':
+    'Seuls les lettres minuscules (a–z), chiffres (0–9) et tirets (-) sont autorisés ; doit commencer et finir par une lettre ou un chiffre.',
+  'settings.netSaveBtn': 'Enregistrer le nom d’hôte',
+  'settings.netSavingBtn': 'Enregistrement du nom d’hôte…',
+  'settings.netSshInfo':
+    'Le changement de nom d’hôte en 1 clic nécessite l’image Pi v1.0.21+. Sur les anciennes images ou serveurs Linux, utilisez SSH :',
+  'settings.netCopyCmd': 'Copier la commande',
+  'settings.netCopied': 'Copié !',
+  'settings.netConfirmTitle': 'Changer le nom d’hôte ?',
+  'settings.netConfirmDesc':
+    'L’adresse .local de ce Raspberry Pi deviendra {url}. Vous devrez ouvrir cette nouvelle URL dans votre navigateur.',
+  'settings.netConfirmBtn': 'Changer le nom d’hôte',
+  'settings.netSuccessNotice':
+    'Nom d’hôte mis à jour vers « {hostname} » ! Ouvrez votre Raspberry Pi à sa nouvelle adresse :',
+  'settings.netUpdateError': 'Impossible de mettre à jour le nom d’hôte.',
 };

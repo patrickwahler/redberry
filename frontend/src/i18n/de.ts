@@ -578,6 +578,38 @@ export const de = {
   'worldImport.successNoBackup':
     'Welt „{level}“ erfolgreich importiert ({files} Dateien entpackt).',
   'worldImport.error': 'Welt konnte nicht importiert werden.',
+
+  // Network & Hostname (Settings)
+  'settings.netHeading': 'Netzwerk & Hostname',
+  'settings.netMultiPiHint':
+    'Mehrere Raspberry Pis im selben LAN? Avahi nummeriert automatisch (z. B. redberry.local, redberry-2.local), oder du vergibst hier einen eigenen festen Hostnamen.',
+  'settings.netLoading': 'Netzwerkinformationen werden geladen…',
+  'settings.netLoadError': 'Netzwerkinformationen konnten nicht geladen werden.',
+  'settings.netMdnsLabel': 'Aktuelle mDNS-Adresse',
+  'settings.netIpLabel': 'LAN-IP-Adressen',
+  'settings.netIpNone': 'Keine LAN-IP erkannt',
+  'settings.netHostnameLabel': 'Benutzerdefinierter Hostname',
+  'settings.netHostnamePlaceholder': 'z. B. redberry-kids',
+  'settings.netHostnamePreview': 'Vorschau der neuen Adresse:',
+  'settings.netHostnameHint':
+    '2–32 Zeichen: Kleinbuchstaben (a–z), Ziffern (0–9) und Bindestriche (-). Muss mit Buchstabe oder Ziffer beginnen und enden.',
+  'settings.netErrLength': 'Der Hostname muss zwischen 2 und 32 Zeichen lang sein.',
+  'settings.netErrLocalhost': 'Der Hostname „localhost“ ist reserviert und nicht erlaubt.',
+  'settings.netErrChars':
+    'Nur Kleinbuchstaben (a–z), Ziffern (0–9) und Bindestriche (-) sind erlaubt; Start und Ende müssen Buchstabe oder Ziffer sein.',
+  'settings.netSaveBtn': 'Hostname speichern',
+  'settings.netSavingBtn': 'Speichere Hostname…',
+  'settings.netSshInfo':
+    '1-Klick-Hostname-Änderungen erfordern das Pi-Image v1.0.21+. Auf älteren Images oder Linux-Servern kannst du den Hostnamen per SSH ändern:',
+  'settings.netCopyCmd': 'Befehl kopieren',
+  'settings.netCopied': 'Kopiert!',
+  'settings.netConfirmTitle': 'Hostname wirklich ändern?',
+  'settings.netConfirmDesc':
+    'Die .local-Adresse dieses Raspberry Pi ändert sich zu {url}. Danach musst du die neue URL im Browser öffnen.',
+  'settings.netConfirmBtn': 'Hostname jetzt ändern',
+  'settings.netSuccessNotice':
+    'Hostname wurde zu „{hostname}“ geändert! Öffne deinen Raspberry Pi jetzt unter der neuen Adresse:',
+  'settings.netUpdateError': 'Hostname konnte nicht geändert werden.',
 } as const;
 
 export type TranslationKey = keyof typeof de;
