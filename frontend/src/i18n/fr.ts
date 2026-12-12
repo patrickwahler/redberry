@@ -606,4 +606,31 @@ export const fr: Translations = {
   'settings.netSuccessNotice':
     'Nom d’hôte mis à jour vers « {hostname} » ! Ouvrez votre Raspberry Pi à sa nouvelle adresse :',
   'settings.netUpdateError': 'Impossible de mettre à jour le nom d’hôte.',
+
+  // Changelog
+  'nav.changelog': 'Changelog',
+  'title.changelog': 'Changelog — RedBerry',
+  'changelog.title': 'Changelog',
+  'changelog.subtitle': 'Toutes les versions de RedBerry, nouveautés et corrections en un coup d’œil.',
+  'changelog.refresh': 'Actualiser',
+  'changelog.refreshing': 'Actualisation…',
+  'changelog.githubReleases': 'Releases GitHub',
+  'changelog.updateBannerAria': 'Mise à jour RedBerry disponible',
+  'changelog.updateBannerTitle': 'La mise à jour {version} est disponible',
+  'changelog.updateBannerDesc':
+    'Version installée : {current}. Vous pouvez installer la version {version} directement dans les Paramètres.',
+  'changelog.updateBannerBtn': 'Aller aux Paramètres et Mises à jour',
+  'changelog.loading': 'Chargement du journal des modifications…',
+  'changelog.errorFallback': 'Impossible de charger le journal des modifications.',
+  'changelog.retry': 'Réessayer',
+  'changelog.emptyTitle': 'Aucune version trouvée',
+  'changelog.emptyDesc': 'Aucune version publiée n’est disponible pour le moment.',
+  'changelog.listAria': 'Liste des versions de RedBerry',
+  'changelog.cachedAt': 'Dernière mise à jour : {date}',
+  'changelog.installedBadge': 'Installée',
+  'changelog.prereleaseBadge': 'Pré-version',
+  'changelog.publishedOn': 'Publié le {date}',
+  'changelog.viewOnGithub': 'Voir sur GitHub',
+  'changelog.openReleaseAria': 'Ouvrir la version {tag} sur GitHub',
+  'changelog.noNotes': 'Aucune note de version n’a été fournie pour cette release.',
 };

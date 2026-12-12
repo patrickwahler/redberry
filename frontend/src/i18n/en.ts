@@ -606,4 +606,31 @@ export const en: Translations = {
   'settings.netSuccessNotice':
     'Hostname updated to "{hostname}"! Open your Raspberry Pi at its new address:',
   'settings.netUpdateError': 'Failed to update hostname.',
+
+  // Changelog
+  'nav.changelog': 'Changelog',
+  'title.changelog': 'Changelog — RedBerry',
+  'changelog.title': 'Changelog',
+  'changelog.subtitle': 'All RedBerry releases, new features, and bug fixes at a glance.',
+  'changelog.refresh': 'Refresh',
+  'changelog.refreshing': 'Refreshing…',
+  'changelog.githubReleases': 'GitHub Releases',
+  'changelog.updateBannerAria': 'Available RedBerry update',
+  'changelog.updateBannerTitle': 'Update {version} is available',
+  'changelog.updateBannerDesc':
+    'Currently installed: {current}. You can install version {version} directly in Settings.',
+  'changelog.updateBannerBtn': 'Go to Settings & Updates',
+  'changelog.loading': 'Loading changelog…',
+  'changelog.errorFallback': 'Failed to load changelog.',
+  'changelog.retry': 'Retry',
+  'changelog.emptyTitle': 'No releases found',
+  'changelog.emptyDesc': 'There are currently no published releases available.',
+  'changelog.listAria': 'List of RedBerry releases',
+  'changelog.cachedAt': 'Last updated: {date}',
+  'changelog.installedBadge': 'Installed',
+  'changelog.prereleaseBadge': 'Pre-release',
+  'changelog.publishedOn': 'Published on {date}',
+  'changelog.viewOnGithub': 'View on GitHub',
+  'changelog.openReleaseAria': 'Open release {tag} on GitHub',
+  'changelog.noNotes': 'No release notes were provided for this version.',
 };

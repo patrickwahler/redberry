@@ -42,9 +42,10 @@ type Dependencies struct {
 
 // Server exposes the RedBerry HTTP API and embedded Web UI.
 type Server struct {
-	deps   Dependencies
-	mux    *http.ServeMux
-	logger *slog.Logger
+	deps      Dependencies
+	mux       *http.ServeMux
+	logger    *slog.Logger
+	changelog *changelogCache
 }
 
 // NewServer constructs a configured API Server with security and auth middleware.
@@ -59,9 +60,10 @@ func NewServer(deps Dependencies) *Server {
 	}
 
 	s := &Server{
-		deps:   deps,
-		mux:    http.NewServeMux(),
-		logger: logger,
+		deps:      deps,
+		mux:       http.NewServeMux(),
+		logger:    logger,
+		changelog: &changelogCache{},
 	}
 	s.registerRoutes()
 	return s
@@ -83,6 +85,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/system/stream", s.handleSystemStream)
 	s.mux.HandleFunc("GET /api/system/network", s.handleGetNetwork)
 	s.mux.HandleFunc("PUT /api/system/hostname", s.handleUpdateHostname)
+	s.mux.HandleFunc("GET /api/system/changelog", s.handleGetChangelog)
 	s.mux.HandleFunc("GET /api/settings", s.handleGetSettings)
 	s.mux.HandleFunc("PUT /api/settings", s.handleUpdateSettings)
 

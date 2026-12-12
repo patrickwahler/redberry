@@ -6,6 +6,7 @@ import type {
   AppSettings,
   AuthStatus,
   Backup,
+  ChangelogResponse,
   CreateInstanceInput,
   EngineType,
   HealthResponse,
@@ -94,6 +95,10 @@ export const api = {
   getHealth: () => request<HealthResponse>('/api/health'),
   getMetrics: () => request<SystemMetrics>('/api/system/metrics'),
   getNetworkInfo: () => request<NetworkInfo>('/api/system/network'),
+  getChangelog: (forceRefresh = false) =>
+    request<ChangelogResponse>(
+      forceRefresh ? '/api/system/changelog?refresh=true' : '/api/system/changelog'
+    ),
   updateHostname: (hostname: string) =>
     request<UpdateHostnameResponse>('/api/system/hostname', {
       method: 'PUT',

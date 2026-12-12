@@ -300,3 +300,19 @@ export interface UpdateHostnameResponse {
   mdns_url: string;
   applied: boolean;
 }
+
+export interface ChangelogRelease {
+  tag: string;
+  name: string;
+  published_at: string;
+  body: string;
+  html_url: string;
+  prerelease: boolean;
+}
+
+export interface ChangelogResponse {
+  current_version: string;
+  repo_url: string;
+  cached_at: string;
+  releases: ChangelogRelease[];
+}

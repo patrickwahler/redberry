@@ -18,6 +18,7 @@ import {
   subscribeSystemTheme,
   type ThemeMode,
 } from './utils/theme';
+import { ChangelogView } from './views/ChangelogView';
 import { DashboardView } from './views/DashboardView';
 import { HelpView } from './views/HelpView';
 import { InstanceDetailView } from './views/InstanceDetailView';
@@ -93,6 +94,8 @@ export function App() {
       document.title = t('title.settings');
     } else if (path === '/help') {
       document.title = t('title.help');
+    } else if (path === '/changelog') {
+      document.title = t('title.changelog');
     } else if (path.startsWith('/instances/')) {
       const id = decodeURIComponent(path.slice('/instances/'.length));
       const found = instances.find((i) => i.id === id);
@@ -365,6 +368,12 @@ export function App() {
         />
       ) : path === '/help' ? (
         <HelpView />
+      ) : path === '/changelog' ? (
+        <ChangelogView
+          currentVersion={appVersion}
+          availableUpdate={availableUpdate}
+          onNavigateSettings={() => navigate('/settings')}
+        />
       ) : instanceMatch !== null ? (
         <InstanceDetailView
           instance={activeInstance}

@@ -606,4 +606,31 @@ export const tr: Translations = {
   'settings.netSuccessNotice':
     'Ana bilgisayar adı "{hostname}" olarak güncellendi! Raspberry Pi’nizi yeni adresinden açın:',
   'settings.netUpdateError': 'Ana bilgisayar adı güncellenemedi.',
+
+  // Changelog
+  'nav.changelog': 'Değişiklik Günlüğü',
+  'title.changelog': 'Değişiklik Günlüğü — RedBerry',
+  'changelog.title': 'Değişiklik Günlüğü',
+  'changelog.subtitle': 'Tüm RedBerry sürümleri, yeni özellikler ve hata düzeltmeleri bir arada.',
+  'changelog.refresh': 'Yenile',
+  'changelog.refreshing': 'Yenileniyor…',
+  'changelog.githubReleases': 'GitHub Sürümleri',
+  'changelog.updateBannerAria': 'Kullanılabilir RedBerry güncellemesi',
+  'changelog.updateBannerTitle': '{version} güncellemesi mevcut',
+  'changelog.updateBannerDesc':
+    'Şu an yüklü: {current}. {version} sürümünü doğrudan Ayarlar bölümünden yükleyebilirsiniz.',
+  'changelog.updateBannerBtn': 'Ayarlar ve Güncellemelere Git',
+  'changelog.loading': 'Değişiklik günlüğü yükleniyor…',
+  'changelog.errorFallback': 'Değişiklik günlüğü yüklenemedi.',
+  'changelog.retry': 'Tekrar Dene',
+  'changelog.emptyTitle': 'Sürüm bulunamadı',
+  'changelog.emptyDesc': 'Şu anda yayınlanmış bir sürüm bulunmuyor.',
+  'changelog.listAria': 'RedBerry sürümleri listesi',
+  'changelog.cachedAt': 'Son güncelleme: {date}',
+  'changelog.installedBadge': 'Yüklü',
+  'changelog.prereleaseBadge': 'Ön Sürüm',
+  'changelog.publishedOn': 'Yayınlanma: {date}',
+  'changelog.viewOnGithub': 'GitHub’da Görüntüle',
+  'changelog.openReleaseAria': '{tag} sürümünü GitHub’da aç',
+  'changelog.noNotes': 'Bu sürüm için sürüm notu eklenmemiş.',
 };

@@ -7,6 +7,7 @@ import { DotGridBackground } from './DotGridBackground';
 import {
   BookIcon,
   CloseIcon,
+  HistoryIcon,
   LogoutIcon,
   MenuIcon,
   MoonIcon,
@@ -73,6 +74,7 @@ export function Layout({
   const isDashboard = currentPath === '/' || currentPath.startsWith('/instances/');
   const isSettings = currentPath === '/settings';
   const isHelp = currentPath === '/help';
+  const isChangelog = currentPath === '/changelog';
 
   return (
     <div className="app-shell">
@@ -212,6 +214,17 @@ export function Layout({
                 >
                   <BookIcon />
                   <span>{t('nav.help')}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/changelog"
+                  className="sidebar-nav__link"
+                  aria-current={isChangelog ? 'page' : undefined}
+                  onClick={(e) => handleLinkClick(e, '/changelog')}
+                >
+                  <HistoryIcon />
+                  <span>{t('nav.changelog')}</span>
                 </a>
               </li>
             </ul>

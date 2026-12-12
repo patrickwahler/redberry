@@ -596,4 +596,31 @@ export const zh: Translations = {
   'settings.netSuccessNotice':
     '主机名已更改为“{hostname}”！请点击下方新地址访问你的 Raspberry Pi：',
   'settings.netUpdateError': '更改主机名失败。',
+
+  // Changelog
+  'nav.changelog': '更新日志',
+  'title.changelog': '更新日志 — RedBerry',
+  'changelog.title': '更新日志',
+  'changelog.subtitle': '一览所有 RedBerry 发布版本、新功能与错误修复。',
+  'changelog.refresh': '刷新',
+  'changelog.refreshing': '刷新中…',
+  'changelog.githubReleases': 'GitHub 发布页',
+  'changelog.updateBannerAria': '可用的 RedBerry 更新',
+  'changelog.updateBannerTitle': '新版本 {version} 可用',
+  'changelog.updateBannerDesc':
+    '当前已安装：{current}。你可以直接在设置中安装 {version} 版本。',
+  'changelog.updateBannerBtn': '前往设置与更新',
+  'changelog.loading': '正在加载更新日志…',
+  'changelog.errorFallback': '无法加载更新日志。',
+  'changelog.retry': '重试',
+  'changelog.emptyTitle': '未找到发布版本',
+  'changelog.emptyDesc': '目前没有已发布的版本。',
+  'changelog.listAria': 'RedBerry 发布版本列表',
+  'changelog.cachedAt': '最后更新：{date}',
+  'changelog.installedBadge': '已安装',
+  'changelog.prereleaseBadge': '预发布版',
+  'changelog.publishedOn': '发布于 {date}',
+  'changelog.viewOnGithub': '在 GitHub 查看',
+  'changelog.openReleaseAria': '在 GitHub 打开版本 {tag}',
+  'changelog.noNotes': '此版本未提供更新说明。',
 };

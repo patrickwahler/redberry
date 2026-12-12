@@ -606,4 +606,31 @@ export const ru: Translations = {
   'settings.netSuccessNotice':
     'Имя хоста изменено на «{hostname}»! Откройте Raspberry Pi по новому адресу:',
   'settings.netUpdateError': 'Не удалось изменить имя хоста.',
+
+  // Changelog
+  'nav.changelog': 'История изменений',
+  'title.changelog': 'История изменений — RedBerry',
+  'changelog.title': 'История изменений',
+  'changelog.subtitle': 'Все релизы RedBerry, новые функции и исправления ошибок.',
+  'changelog.refresh': 'Обновить',
+  'changelog.refreshing': 'Обновление…',
+  'changelog.githubReleases': 'Релизы на GitHub',
+  'changelog.updateBannerAria': 'Доступно обновление RedBerry',
+  'changelog.updateBannerTitle': 'Доступно обновление {version}',
+  'changelog.updateBannerDesc':
+    'Сейчас установлено: {current}. Вы можете установить версию {version} прямо в Настройках.',
+  'changelog.updateBannerBtn': 'Перейти в Настройки и обновления',
+  'changelog.loading': 'Загрузка истории изменений…',
+  'changelog.errorFallback': 'Не удалось загрузить историю изменений.',
+  'changelog.retry': 'Повторить',
+  'changelog.emptyTitle': 'Релизы не найдены',
+  'changelog.emptyDesc': 'Опубликованных релизов пока нет.',
+  'changelog.listAria': 'Список релизов RedBerry',
+  'changelog.cachedAt': 'Последнее обновление: {date}',
+  'changelog.installedBadge': 'Установлено',
+  'changelog.prereleaseBadge': 'Предрелиз',
+  'changelog.publishedOn': 'Опубликовано {date}',
+  'changelog.viewOnGithub': 'Открыть на GitHub',
+  'changelog.openReleaseAria': 'Открыть релиз {tag} на GitHub',
+  'changelog.noNotes': 'Для этого релиза примечания не указаны.',
 };

@@ -610,6 +610,33 @@ export const de = {
   'settings.netSuccessNotice':
     'Hostname wurde zu „{hostname}“ geändert! Öffne deinen Raspberry Pi jetzt unter der neuen Adresse:',
   'settings.netUpdateError': 'Hostname konnte nicht geändert werden.',
+
+  // Changelog
+  'nav.changelog': 'Changelog',
+  'title.changelog': 'Changelog — RedBerry',
+  'changelog.title': 'Changelog',
+  'changelog.subtitle': 'Alle RedBerry-Releases, Neuerungen und Fehlerbehebungen im Überblick.',
+  'changelog.refresh': 'Aktualisieren',
+  'changelog.refreshing': 'Aktualisiert…',
+  'changelog.githubReleases': 'GitHub Releases',
+  'changelog.updateBannerAria': 'Verfügbares RedBerry-Update',
+  'changelog.updateBannerTitle': 'Update {version} ist verfügbar',
+  'changelog.updateBannerDesc':
+    'Aktuell installiert: {current}. Du kannst Version {version} direkt in den Einstellungen installieren.',
+  'changelog.updateBannerBtn': 'Zu Einstellungen & Updates',
+  'changelog.loading': 'Changelog wird geladen…',
+  'changelog.errorFallback': 'Changelog konnte nicht geladen werden.',
+  'changelog.retry': 'Erneut versuchen',
+  'changelog.emptyTitle': 'Keine Releases gefunden',
+  'changelog.emptyDesc': 'Derzeit liegen keine veröffentlichten Releases vor.',
+  'changelog.listAria': 'Liste der RedBerry-Releases',
+  'changelog.cachedAt': 'Zuletzt aktualisiert: {date}',
+  'changelog.installedBadge': 'Installiert',
+  'changelog.prereleaseBadge': 'Vorabversion',
+  'changelog.publishedOn': 'Veröffentlicht am {date}',
+  'changelog.viewOnGithub': 'Auf GitHub öffnen',
+  'changelog.openReleaseAria': 'Release {tag} auf GitHub öffnen',
+  'changelog.noNotes': 'Für dieses Release wurden keine Hinweise hinterlegt.',
 } as const;
 
 export type TranslationKey = keyof typeof de;

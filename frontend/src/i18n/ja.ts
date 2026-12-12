@@ -606,4 +606,31 @@ export const ja: Translations = {
   'settings.netSuccessNotice':
     'ホスト名を「{hostname}」に変更しました！新しいアドレスで Raspberry Pi を開いてください：',
   'settings.netUpdateError': 'ホスト名の変更に失敗しました。',
+
+  // Changelog
+  'nav.changelog': '変更履歴',
+  'title.changelog': '変更履歴 — RedBerry',
+  'changelog.title': '変更履歴',
+  'changelog.subtitle': 'RedBerry の全リリース、新機能、不具合修正の一覧。',
+  'changelog.refresh': '更新',
+  'changelog.refreshing': '更新中…',
+  'changelog.githubReleases': 'GitHub リリース',
+  'changelog.updateBannerAria': '利用可能な RedBerry アップデート',
+  'changelog.updateBannerTitle': 'アップデート {version} が利用可能です',
+  'changelog.updateBannerDesc':
+    '現在のバージョン: {current}。設定画面からバージョン {version} を直接インストールできます。',
+  'changelog.updateBannerBtn': '設定とアップデートへ',
+  'changelog.loading': '変更履歴を読み込み中…',
+  'changelog.errorFallback': '変更履歴を読み込めませんでした。',
+  'changelog.retry': '再試行',
+  'changelog.emptyTitle': 'リリースが見つかりません',
+  'changelog.emptyDesc': '現在公開されているリリースはありません。',
+  'changelog.listAria': 'RedBerry リリース一覧',
+  'changelog.cachedAt': '最終更新: {date}',
+  'changelog.installedBadge': 'インストール済み',
+  'changelog.prereleaseBadge': 'プレリリース',
+  'changelog.publishedOn': '公開日: {date}',
+  'changelog.viewOnGithub': 'GitHub で見る',
+  'changelog.openReleaseAria': 'リリース {tag} を GitHub で開く',
+  'changelog.noNotes': 'このリリースのリリースノートはありません。',
 };
