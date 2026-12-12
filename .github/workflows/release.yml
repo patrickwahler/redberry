@@ -136,6 +136,7 @@ jobs:
             pi-gen-work/stage-redberry/01-redberry/00-run.sh \
             pi-gen-work/stage-redberry/01-redberry/files/healthcheck-rollback.sh \
             pi-gen-work/stage-redberry/01-redberry/files/firstboot.sh \
+            pi-gen-work/stage-redberry/01-redberry/files/apply-hostname.sh \
             pi-gen-work/stage-redberry/01-redberry/files/redberry
 
           cd pi-gen-work
@@ -167,16 +168,64 @@ jobs:
     needs: [build-ota]
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
+      - name: Checkout repository (full history for changelog)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download OTA artifacts
         uses: actions/download-artifact@v4
         with:
           name: ota-artifacts
           path: release-out
 
+      - name: Generate release notes from git commits
+        env:
+          CURRENT_TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          PREV_TAG="$(git tag --sort=-v:refname | grep -Fx -A1 "${CURRENT_TAG}" | tail -n1 || true)"
+          if [ "${PREV_TAG}" = "${CURRENT_TAG}" ]; then
+            PREV_TAG=""
+          fi
+          if [ -n "${PREV_TAG}" ]; then
+            RANGE="${PREV_TAG}..${CURRENT_TAG}"
+          else
+            RANGE="${CURRENT_TAG}"
+          fi
+
+          FEATS="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -E '^- feat(\([^)]+\))?:' || true)"
+          FIXES="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -E '^- fix(\([^)]+\))?:' || true)"
+          OTHER="$(git log "${RANGE}" --no-merges --pretty=format:"- %s" | grep -Ev '^- (feat|fix)(\([^)]+\))?:' || true)"
+
+          {
+            echo "## What's Changed"
+            echo ""
+            if [ -n "${FEATS}" ]; then
+              echo "### Features"
+              echo "${FEATS}"
+              echo ""
+            fi
+            if [ -n "${FIXES}" ]; then
+              echo "### Fixes"
+              echo "${FIXES}"
+              echo ""
+            fi
+            if [ -n "${OTHER}" ]; then
+              echo "### Improvements & Maintenance"
+              echo "${OTHER}"
+              echo ""
+            fi
+            if [ -n "${PREV_TAG}" ]; then
+              echo "**Full Changelog**: https://github.com/${REPO}/compare/${PREV_TAG}...${CURRENT_TAG}"
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
       - name: Publish OTA tarball & checksums to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: release-notes.md
           files: |
             release-out/redberry-linux-arm64.tar.gz
             release-out/checksums.txt
